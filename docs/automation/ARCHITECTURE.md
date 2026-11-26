@@ -75,7 +75,15 @@ approved content → DOCX (parser round-trip OK) → upload to Drive folder "AI 
 - The importer already does the last-moment exact duplicate check; AUTO_COURSE does its own fuzzy check before upload.
 - Upload happens only after content approval (review mode) or after validation + threshold (controlled auto mode),
   because `autoPost=true` posts anything in the folder.
-- **Who uploads (decided 2026-11-26, owner chose "sign in as owner"):** the robot service account has no Drive storage
+- **Update 2026-11-26 (owner): the course folders will move to a Google Workspace Shared Drive later.** In a Shared
+  Drive files belong to the drive, not to the uploader, so the robot service account (added as a Content manager
+  member) can upload directly and **no owner sign-in is needed**. The upload adapter is therefore built with two
+  credential modes chosen per brand in config: `service_account` (Shared Drive, preferred) and `oauth_owner`
+  (fallback, below). Until the move, Milestones 1–3 do not need either.
+  - After the move, run `bin/drive-check.php` (read-only). Folder ids survive a move, but the existing importer lists
+    folders without `corpora=allDrives`; if the check shows 0 files listed, the shared `GoogleApi::listFolder()` needs
+    that parameter before the next import run, or importing stops silently.
+- **Fallback — who uploads if the folders stay in My Drive (owner chose "sign in as owner" first):** the robot service account has no Drive storage
   (quota 0) and cannot create files in the owner's My Drive. Uploads therefore use a one-time OAuth sign-in by the
   account that owns the course folders, with the narrowest scope `drive.file` (the app only sees files and folders it
   created itself — not the rest of the owner's Drive).

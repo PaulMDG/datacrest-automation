@@ -39,4 +39,5 @@ The older `new.` staging sites still share the LIVE database and are not used fo
   scope drive.file), copy its JSON to /etc/datacrest-automation/google-oauth-client.json, then run
   `php8.5 /var/www/datacrest-automation/bin/google-oauth-setup.php start` → open link as the folder owner → Allow →
   `… finish '<address>'` → `… check`.
-- Status: waiting for the owner (OAuth client not created yet).
+- Status: NOT needed if the folders move to a Shared Drive (owner plans this). Only use if they stay in My Drive.
+- After moving folders to the Shared Drive: add the robot as Content manager, then run `php8.5 /var/www/datacrest-automation/bin/drive-check.php` (read-only).
