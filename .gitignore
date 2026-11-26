@@ -1,0 +1,10 @@
+/vendor/
+/build/
+/.phpunit.cache/
+.env
+*.env
+google-service-account.json
+*.pem
+*.key
+*.log
+composer.phar
