@@ -1,0 +1,24 @@
+{
+    "name": "datacrest/automation",
+    "description": "Datacrest Automation – shared CodeIgniter 4 module (Phase One: AUTO_COURSE)",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.2"
+    },
+    "require-dev": {
+        "codeigniter4/framework": "4.7.6",
+        "phpunit/phpunit": "^10.5"
+    },
+    "autoload": {
+        "psr-4": { "Datacrest\\Automation\\": "src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "Datacrest\\Automation\\Tests\\": "tests/" }
+    },
+    "config": {
+        "platform": { "php": "8.2.0" },
+        "sort-packages": true
+    },
+    "scripts": { "test": "phpunit" }
+}

@@ -8,3 +8,5 @@ google-service-account.json
 *.key
 *.log
 composer.phar
+.env.testing
+.phpunit.cache/
