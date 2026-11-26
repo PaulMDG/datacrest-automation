@@ -33,3 +33,7 @@ permissions UI, summary e-mail command. Staging only; live untouched.
 Milestone 6 (2026-11-27): branch `milestone-6-hardening`; DEPLOYMENT.md + ADMIN_GUIDE.md; automation:uninstall replaces the
 unsafe migrate:rollback instructions (staging incident: site batch 1 rolled back on auto_stg_da, restored from dump the same
 minute); clean reinstall of DA staging by the runbook. Live untouched.
+
+SFA go-live (2026-11-26 22:00 UTC, owner authorised): module live on skillsforafrica.org from /opt/datacrest-automation/current
+(release-2026-11-27d); 18 tables in skills_connect; publishing OFF; cron not yet installed; pilot with real AI done
+(3 recommendations, 2 courses; prompt/scoring fixes b–d from the pilot). Details and undo: GOLIVE_SFA.md.
