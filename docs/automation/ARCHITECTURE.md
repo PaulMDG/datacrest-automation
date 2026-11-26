@@ -75,6 +75,19 @@ approved content → DOCX (parser round-trip OK) → upload to Drive folder "AI 
 - The importer already does the last-moment exact duplicate check; AUTO_COURSE does its own fuzzy check before upload.
 - Upload happens only after content approval (review mode) or after validation + threshold (controlled auto mode),
   because `autoPost=true` posts anything in the folder.
+- **Who uploads (decided 2026-11-26, owner chose "sign in as owner"):** the robot service account has no Drive storage
+  (quota 0) and cannot create files in the owner's My Drive. Uploads therefore use a one-time OAuth sign-in by the
+  account that owns the course folders, with the narrowest scope `drive.file` (the app only sees files and folders it
+  created itself — not the rest of the owner's Drive).
+  - The app creates its own folder per brand ("AI generated courses – SFA" / "– DA") and shares it with the robot as
+    Viewer, so the existing importer can list and read it. The owner may move these folders anywhere; access is kept.
+  - Refresh token stored outside every web root and outside Git: `/etc/datacrest-automation/google-oauth-token.json`
+    (root:www-data 640). OAuth client file alongside it. The robot key stays as it is for the importer.
+  - The OAuth app must be in "In production" status: Google expires refresh tokens after 7 days for apps left in
+    "Testing". `drive.file` is a non-sensitive scope, so no Google verification is needed.
+  - If the owner revokes access or changes the password, uploads fail safely (job stays at the Upload stage, admins are
+    notified, nothing is posted) until `google-oauth-setup.php` is run again.
+  - Setup tool: `bin/google-oauth-setup.php start|finish|check`.
 - Alternative (not recommended for Phase One): call an extracted `CourseImporter::postOne()` directly — faster, but
   creates a second path into `courses`.
 - Meta description/keywords: left to the importer's `CourseMetaWriter` (no second AI call). AUTO_COURSE's SEO check

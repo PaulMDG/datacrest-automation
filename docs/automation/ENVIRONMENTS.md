@@ -32,3 +32,11 @@ The older `new.` staging sites still share the LIVE database and are not used fo
   /var/www/{skillsforafrica.org,data-afriqueconsultancy.org}/upgrade/build — `main` = build copy baseline
   (tag baseline-pre-auto-course), branch `live-snapshot` / tag live-20261126 = exact live core/app + public code.
   `.env`, keys, vendor and writable are ignored. No remote is configured (nothing leaves the server).
+
+## Google sign-in for uploads (decided 2026-11-26)
+- Secrets folder: /etc/datacrest-automation (root:www-data 750), outside web roots and Git.
+- Owner steps: create a "Desktop app" OAuth client in the robot's Google Cloud project (app published "In production",
+  scope drive.file), copy its JSON to /etc/datacrest-automation/google-oauth-client.json, then run
+  `php8.5 /var/www/datacrest-automation/bin/google-oauth-setup.php start` → open link as the folder owner → Allow →
+  `… finish '<address>'` → `… check`.
+- Status: waiting for the owner (OAuth client not created yet).
