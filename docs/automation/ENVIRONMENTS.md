@@ -51,3 +51,7 @@ their .env. Status page: http://127.0.0.1:8096/admin/automation (SFA) and :8097 
 Cross-brand titles: each staging DB user has SELECT on 7 columns of the other staging DB's `courses` and 2 of `faculties`
 (`automation.crossBrandCode/crossBrandDatabase` in .env). `/var/www/auto-stg/stg_seed_fake_ai.php <core> <areaId>` runs one
 recommendation request with CANNED AI answers (no OpenAI key on staging; real AI calls need explicit authorisation).
+
+## Milestone 3 on staging
+`/var/www/auto-stg/stg_generate_fake_ai.php <core> <recId> [bad]` queues + runs a generation with CANNED AI answers
+(`run:<recId>` only runs queued jobs). DA staging has `auto_course.content.style = {"objectives_label":"Course Objectives"}`.

@@ -84,6 +84,15 @@ class Automation extends BaseConfig
         'auto_course.schedule.per_run'              => 5,
         'auto_course.generation.est_tokens'         => ['in' => 4000, 'out' => 6000],
 
+        // AUTO_COURSE generation (Milestone 3).
+        'auto_course.limits.generations_per_day'    => 10,
+        'auto_course.generation.max_revisions'      => 2,   // automatic AI revisions per course
+        'auto_course.generation.max_manual_revisions' => 3, // staff-requested AI revisions per course
+        'auto_course.quality.threshold'             => 85,
+        'auto_course.quality.weights'               => ['relevance' => 25, 'structure' => 20, 'practical' => 20, 'originality' => 15, 'writing' => 10, 'seo' => 10],
+        'auto_course.specialist_topics'             => \Datacrest\Automation\Modules\AutoCourse\Generate\ContentValidator::DEFAULT_SPECIALIST,
+        'auto_course.content.style'                 => [],  // overrides of ContentStyle::DEFAULT (e.g. DA: objectives_label "Course Objectives")
+
         // Notifications.
         'notify.recipients' => [],
 
@@ -100,6 +109,7 @@ class Automation extends BaseConfig
     public array $jobHandlers = [
         'automation.ping'       => \Datacrest\Automation\Foundation\Jobs\Handlers\PingHandler::class,
         'auto_course.recommend' => \Datacrest\Automation\Modules\AutoCourse\Jobs\RecommendHandler::class,
+        'auto_course.generate'  => \Datacrest\Automation\Modules\AutoCourse\Jobs\GenerateHandler::class,
     ];
 
     public function __construct()

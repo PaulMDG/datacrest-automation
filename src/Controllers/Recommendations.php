@@ -19,20 +19,13 @@ use Throwable;
  * Recommended Courses approval centre. Routes sit behind adminauth + csrf + the automation filter; every action
  * is checked again (module state + permission) inside RecommendationService.
  */
-class Recommendations extends Controller
+class Recommendations extends AutomationController
 {
-    private const BASE = 'admin/automation/recommendations';
-
-    private Container $c;
-    private AutoCourseServices $s;
     private RecommendationService $svc;
 
     public function initController(\CodeIgniter\HTTP\RequestInterface $request, \CodeIgniter\HTTP\ResponseInterface $response, \Psr\Log\LoggerInterface $logger)
     {
         parent::initController($request, $response, $logger);
-        helper(['form', 'url']);
-        $this->c   = Container::shared();
-        $this->s   = AutoCourseServices::for($this->c);
         $this->svc = $this->s->recommendations();
     }
 
@@ -48,7 +41,7 @@ class Recommendations extends Controller
         $page   = max(1, (int) $this->request->getGet('page'));
         $result = $this->svc->search($f, $page, 50);
 
-        return $this->page('list', [
+        return $this->page('recommendations\\list', [
             'filters'   => $f,
             'page'      => $page,
             'rows'      => $result['rows'],
@@ -62,7 +55,7 @@ class Recommendations extends Controller
 
     public function new(): string
     {
-        return $this->page('new', [
+        return $this->page('recommendations\\new', [
             'areas'      => $this->s->analysis()->areas(),
             'durations'  => $this->svc->durations(),
             'audiences'  => (array) $this->c->settings()->get('auto_course.brand.audiences', []),
@@ -99,7 +92,7 @@ class Recommendations extends Controller
         $row = $this->svc->find($id) ?? throw PageNotFoundException::forPageNotFound();
         $uid = $this->userId();
 
-        return $this->page('show', [
+        return $this->page('recommendations\\show', [
             'r'         => $row,
             'history'   => $this->svc->history($id),
             'areas'     => $this->s->analysis()->areaNames(),
@@ -181,45 +174,30 @@ class Recommendations extends Controller
         }
     }
 
-    public function generate(): RedirectResponse
+    /** "Generate Approved Courses": first shows the cost estimate, then queues on confirmation. */
+    public function generate(): RedirectResponse|string
     {
         $ids = array_slice(array_map('intval', (array) $this->request->getPost('ids')), 0, 50);
+        if (! $ids) {
+            return redirect()->to(site_url(self::BASE . '?status=approved'))->with('error', 'Tick the approved recommendations to generate.');
+        }
+        if ($this->request->getPost('confirm') !== '1') {
+            return $this->page('recommendations\\confirm_generate', ['estimate' => $this->svc->generationEstimate($ids),
+                'usedToday' => AutoCourseServices::for($this->c)->generations()->createdToday(),
+                'dailyLimit' => (int) $this->c->settings()->get('auto_course.limits.generations_per_day', 10)]);
+        }
         try {
-            $r = $this->svc->queueGeneration($ids, $this->actor());
+            $r   = $this->svc->queueGeneration($ids, $this->actor());
+            $msg = count($r['queued']) . ' course(s) queued for generation.' . ($r['failed'] ? ' Not queued: ' . implode(' ', array_slice($r['failed'], 0, 5)) : '');
 
-            return redirect()->to(site_url(self::BASE . '?status=queued_for_generation'))->with('success', count($r['queued']) . ' course(s) queued for generation.');
+            return redirect()->to(site_url('admin/automation/courses'))->with($r['failed'] ? 'warning' : 'success', $msg);
         } catch (Throwable $e) {
             return redirect()->to(site_url(self::BASE . '?status=approved'))->with('error', $this->safe($e));
         }
     }
 
-    private function page(string $view, array $data): string
-    {
-        $uid  = $this->userId();
-        $data += [
-            'base'    => self::BASE,
-            'labels'  => StatusMachine::LABELS,
-            'flash'   => ['success' => session()->getFlashdata('success'), 'warning' => session()->getFlashdata('warning'), 'error' => session()->getFlashdata('error')],
-            'can'     => static fn (string $p): bool => Container::shared()->permissions()->has($uid, $p),
-            'brand'   => $this->c->config->brandName ?: $this->c->brandCode(),
-            'paused'  => ! $this->c->gate()->isOperational('AUTO_COURSE'),
-        ];
 
-        return view('templates/admin-header')
-            . view('Datacrest\Automation\Views\recommendations\_nav', $data)
-            . view('Datacrest\Automation\Views\recommendations\\' . $view, $data)
-            . view('templates/admin-footer');
-    }
 
-    private function actor(): Actor
-    {
-        return Actor::user($this->userId(), $this->request->getIPAddress());
-    }
-
-    private function userId(): int
-    {
-        return (int) session()->get('userId');
-    }
 
     private function backQuery(): string
     {
@@ -228,15 +206,4 @@ class Recommendations extends Controller
         return preg_match('/^\?[A-Za-z0-9_=&%+.\-]*$/', $q) ? $q : '';
     }
 
-    /** Messages from our own exceptions are written for admins; anything unexpected is logged and shown generically. */
-    private function safe(Throwable $e): string
-    {
-        if ($e instanceof InvalidArgumentException || $e instanceof \Datacrest\Automation\Modules\AutoCourse\Recommend\TransitionException
-            || $e instanceof ModuleUnavailableException || $e instanceof PermissionDeniedException) {
-            return $e->getMessage();
-        }
-        log_message('error', '[automation] ' . get_class($e) . ': ' . $e->getMessage());
-
-        return 'Something went wrong; nothing was changed. The error was logged.';
-    }
 }

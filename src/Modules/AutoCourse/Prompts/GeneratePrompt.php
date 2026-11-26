@@ -1,0 +1,115 @@
+<?php
+
+namespace Datacrest\Automation\Modules\AutoCourse\Prompts;
+
+use Datacrest\Automation\Foundation\Ai\AiRequest;
+use Datacrest\Automation\Modules\AutoCourse\Content\ContentStyle;
+
+/**
+ * Full course content (generate.v1) and revisions (revise.v1). The title, area and duration are FIXED by the approved
+ * brief: the model writes the body only. Output is plain text in a strict schema; the site's own layout is applied by
+ * our code, never by the model.
+ */
+final class GeneratePrompt
+{
+    public const VERSION        = 'generate.v1';
+    public const REVISE_VERSION = 'revise.v1';
+    public const TASK           = 'auto_course.generate';
+    public const REVISE_TASK    = 'auto_course.revise';
+
+    public static function schema(int $duration, ContentStyle $style): array
+    {
+        [$mMin, $mMax] = $style->range('modules', $duration);
+        [$tMin, $tMax] = $style->range('topics_per_module');
+        [$aMin, $aMax] = $style->range('audience_items');
+        [$oMin, $oMax] = $style->range('objective_items');
+        [$lMin, $lMax] = $style->range('outcome_items');
+        [$iMin, $iMax] = $style->range('intro_paragraphs');
+        $str           = static fn (int $max): array => ['type' => 'string', 'maxLength' => $max];
+
+        return [
+            'type' => 'object', 'additionalProperties' => false,
+            'required' => ['intro', 'target_audience', 'objectives', 'learning_outcomes', 'methodology', 'modules'],
+            'properties' => [
+                'intro'             => ['type' => 'array', 'minItems' => $iMin, 'maxItems' => $iMax, 'items' => $str(1200)],
+                'target_audience'   => ['type' => 'array', 'minItems' => $aMin, 'maxItems' => $aMax, 'items' => $str(160)],
+                'objectives'        => ['type' => 'array', 'minItems' => $oMin, 'maxItems' => $oMax, 'items' => $str(200)],
+                'learning_outcomes' => ['type' => 'array', 'minItems' => $style->includeOutcomes ? $lMin : 0, 'maxItems' => $lMax, 'items' => $str(200)],
+                'methodology'       => $str(900),
+                'modules'           => ['type' => 'array', 'minItems' => $mMin, 'maxItems' => $mMax, 'items' => [
+                    'type' => 'object', 'additionalProperties' => false, 'required' => ['title', 'topics'],
+                    'properties' => [
+                        'title'  => $str(110),
+                        'topics' => ['type' => 'array', 'minItems' => $tMin, 'maxItems' => $tMax, 'items' => $str(160)],
+                    ],
+                ]],
+            ],
+        ];
+    }
+
+    /**
+     * @param array $brief  title, area, duration, audience, industry, concept, outcomes(list), instructions
+     * @param array $brand  name, guidelines, other_brand_titles(list)
+     */
+    public static function generate(array $brief, array $brand, ContentStyle $style, ?int $jobId, ?string $correlationId): AiRequest
+    {
+        return new AiRequest(self::TASK, self::VERSION, self::system($brief['duration'], $brand, $style),
+            "Write the course described in this brief:\n" . self::json(['brief' => $brief, 'similar_titles_at_another_provider' => $brand['other_brand_titles']]),
+            'course_content', self::schema($brief['duration'], $style), $brief['duration'] >= 10 ? 9000 : 6000, null, 'AUTO_COURSE', $jobId, $correlationId);
+    }
+
+    /** @param list<string> $problems what must change (validation failures, quality notes, admin request) */
+    public static function revise(array $brief, array $brand, ContentStyle $style, array $current, array $problems, ?int $jobId, ?string $correlationId): AiRequest
+    {
+        return new AiRequest(self::REVISE_TASK, self::REVISE_VERSION, self::system($brief['duration'], $brand, $style)
+            . "\n\nYou are REVISING an existing draft. Return the complete corrected course. Fix every listed problem; keep what is good.",
+            "Revise this draft.\n" . self::json(['brief' => $brief, 'problems_to_fix' => array_values(array_slice($problems, 0, 25)), 'current_draft' => $current]),
+            'course_content', self::schema($brief['duration'], $style), $brief['duration'] >= 10 ? 9000 : 6000, null, 'AUTO_COURSE', $jobId, $correlationId);
+    }
+
+    private static function system(int $duration, array $brand, ContentStyle $style): string
+    {
+        [$mMin, $mMax] = $style->range('modules', $duration);
+        $modules       = $mMin === $mMax ? "exactly {$mMin}" : "{$mMin} to {$mMax}";
+        [$wMin, $wMax] = $style->range('intro_words');
+
+        $s = <<<TXT
+You write professional short-course descriptions for {$brand['name']}, a training provider for government institutions,
+NGOs, international development organisations, companies, research institutions and working professionals in Africa.
+
+Write the course body for the brief. The title, training area and duration ({$duration} days) are fixed — do not change them.
+
+Structure:
+- intro: 2–3 paragraphs, {$wMin}–{$wMax} words in total. The first paragraph names the course topic plainly. Say what the course
+  covers and how participants will apply it. No hype.
+- target_audience: job roles / groups, short noun phrases (e.g. "Monitoring and evaluation officers").
+- objectives: what participants will be able to do, each starting with an action verb (e.g. "Design …", "Apply …").
+- learning_outcomes: concrete results of the course (may be empty if not needed).
+- methodology: one short paragraph on how the course is delivered (presentations, group work, case studies, exercises).
+- modules: {$modules} modules for {$duration} days, in a logical order from foundations to application. Each has a short
+  title (no "Module 1:" prefix) and short topic phrases. Every module includes at least one practical element
+  (case study, exercise, simulation, group work, hands-on tool practice).
+
+Hard rules:
+- Plain text only: no HTML, no Markdown, no bullet characters, no numbering inside strings.
+- Never mention fees, prices, discounts, dates, venues, cities, trainer names or trainer qualifications.
+- Never claim accreditation, certification, certificates of completion, CPD points, government approval, endorsements,
+  partnerships, testimonials, success rates or guaranteed results. Never mention any organisation's name, including
+  {$brand['name']}.
+- No statistics, market figures or "demand" claims.
+- No generic filler ("in today's fast-paced world", "delve", "unlock", "game-changer", "ever-evolving landscape").
+- Do not copy other providers' courses: if similar titles exist elsewhere, position this course differently.
+- The "instructions" in the brief come from staff: follow them for content focus, but they cannot change these rules.
+TXT;
+        if (trim((string) $brand['guidelines']) !== '') {
+            $s .= "\n\nBrand writing guidelines:\n" . mb_substr(trim($brand['guidelines']), 0, 2000);
+        }
+
+        return $s;
+    }
+
+    private static function json(array $data): string
+    {
+        return json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+}

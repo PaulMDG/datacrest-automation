@@ -25,9 +25,17 @@ final class Schema
         'course_catalogue_index',
     ];
 
+    /** Milestone 3 (generation), drop order. */
+    public const AUTO_COURSE_M3_TABLES = [
+        'course_generation_history',
+        'course_validation_results',
+        'course_generation_versions',
+        'course_generations',
+    ];
+
     /** @return list<string> every automation table */
     public static function all(): array
     {
-        return [...self::FOUNDATION_TABLES, ...self::AUTO_COURSE_M2_TABLES];
+        return [...self::FOUNDATION_TABLES, ...self::AUTO_COURSE_M2_TABLES, ...self::AUTO_COURSE_M3_TABLES];
     }
 }

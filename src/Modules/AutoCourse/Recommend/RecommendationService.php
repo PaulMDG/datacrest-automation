@@ -56,6 +56,8 @@ class RecommendationService
         private readonly AuditLogger $audit,
         private readonly Outbox $outbox,
         private readonly array $jobHandlers,
+        /** @var (\Closure(array $row, Actor $actor): int)|null creates the generation + job (Milestone 3) */
+        private readonly ?\Closure $createGeneration = null,
     ) {
     }
 
@@ -355,8 +357,11 @@ class RecommendationService
         foreach (array_unique(array_map('intval', $ids)) as $id) {
             try {
                 $this->machine->apply($id, 'queue_generation', $actor, null, function (array $row) use ($actor): void {
-                    $this->queue->enqueue(self::MODULE, self::GENERATE_JOB_TYPE, ['recommendation_id' => (int) $row['id'], 'source' => 'recommendation'],
-                        ['idempotency_key' => 'gen:' . $row['rec_uid'], 'created_by' => $actor->userId, 'correlation_id' => $row['rec_uid']]);
+                    try {
+                        ($this->createGeneration)($row, $actor);
+                    } catch (InvalidArgumentException $e) {
+                        throw new TransitionException($e->getMessage());
+                    }
                 });
                 $out['queued'][] = $id;
             } catch (TransitionException $e) {
@@ -367,9 +372,25 @@ class RecommendationService
         return $out;
     }
 
+    /** @return array{items: list<array{id: int, title: string, status: string, ok: bool}>, per_course_usd: ?float, total_usd: ?float} */
+    public function generationEstimate(array $ids): array
+    {
+        $items = [];
+        foreach (array_slice(array_unique(array_map('intval', $ids)), 0, 50) as $id) {
+            $r = $this->find($id);
+            if ($r) {
+                $items[] = ['id' => $id, 'title' => $r['title'], 'status' => $r['status'], 'ok' => $r['status'] === 'approved'];
+            }
+        }
+        $each = $this->estimateGenerationCost();
+        $n    = count(array_filter($items, static fn ($i) => $i['ok']));
+
+        return ['items' => $items, 'per_course_usd' => $each, 'total_usd' => $each === null ? null : round($each * $n, 4)];
+    }
+
     public function generationAvailable(): bool
     {
-        return isset($this->jobHandlers[self::GENERATE_JOB_TYPE]);
+        return isset($this->jobHandlers[self::GENERATE_JOB_TYPE]) && $this->createGeneration !== null;
     }
 
     // ---------------------------------------------------------------- reading

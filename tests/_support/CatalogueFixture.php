@@ -14,7 +14,7 @@ final class CatalogueFixture
         self::drop($db, $prefix);
         $db->query("CREATE TABLE {$prefix}faculties (facultyID INT PRIMARY KEY, facultyName VARCHAR(255))");
         $db->query("CREATE TABLE {$prefix}courses (courseID INT AUTO_INCREMENT PRIMARY KEY, facultyID INT, courseName VARCHAR(255), slug VARCHAR(250),
-            duration FLOAT, status INT DEFAULT 1, dateModified TIMESTAMP NULL)");
+            duration FLOAT, status INT DEFAULT 1, dateModified TIMESTAMP NULL, introText LONGTEXT NULL)");
         foreach (self::AREAS as $id => $n) {
             $db->query("INSERT INTO {$prefix}faculties VALUES (?, ?)", [$id, $n]);
         }
@@ -28,8 +28,9 @@ final class CatalogueFixture
         ];
         foreach ($titles as $area => $list) {
             foreach ($list as $i => $t) {
-                $db->query("INSERT INTO {$prefix}courses (facultyID, courseName, slug, duration, status, dateModified) VALUES (?, ?, ?, ?, 1, '2026-11-01 10:00:00')",
-                    [$area, $t, strtolower(trim(preg_replace('/[^A-Za-z0-9]+/', '-', $t), '-')), $i % 2 ? 10 : 5]);
+                $db->query("INSERT INTO {$prefix}courses (facultyID, courseName, slug, duration, status, dateModified, introText) VALUES (?, ?, ?, ?, 1, '2026-11-01 10:00:00', ?)",
+                    [$area, $t, strtolower(trim(preg_replace('/[^A-Za-z0-9]+/', '-', $t), '-')), $i % 2 ? 10 : 5,
+                     "<p>About {$t}.</p><p><strong>Module 1: Basics of {$t}</strong></p><ul><li>Key terms and definitions used</li><li>Practical exercise on tools</li></ul>"]);
             }
         }
     }

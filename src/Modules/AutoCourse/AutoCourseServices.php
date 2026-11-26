@@ -5,6 +5,8 @@ namespace Datacrest\Automation\Modules\AutoCourse;
 use Datacrest\Automation\Foundation\Container;
 use Datacrest\Automation\Modules\AutoCourse\Catalogue\CatalogueAnalysis;
 use Datacrest\Automation\Modules\AutoCourse\Catalogue\CatalogueIndex;
+use Datacrest\Automation\Modules\AutoCourse\Generate\ContentValidator;
+use Datacrest\Automation\Modules\AutoCourse\Generate\GenerationService;
 use Datacrest\Automation\Modules\AutoCourse\Recommend\DuplicateDetector;
 use Datacrest\Automation\Modules\AutoCourse\Recommend\OpportunityScorer;
 use Datacrest\Automation\Modules\AutoCourse\Recommend\RecommendationService;
@@ -61,6 +63,25 @@ final class AutoCourseServices
             $this->c->settings(), $this->c->gate(), $this->c->queue(), $this->c->ai(), $this->c->prices(),
             $this->index(), $this->analysis(), $this->duplicates(), $this->scorer(), $this->machine(),
             $this->c->audit(), $this->c->outbox(), $this->c->config->jobHandlers,
+            fn (array $row, $actor): int => $this->generations()->createFromRecommendation($row, $actor),
+        );
+    }
+
+    /** Names that must never appear in generated course text (both brands and the platform). */
+    public const BRAND_NAMES = ['Skills for Africa', 'SkillsforAfrica', 'Data-Afrique', 'Data Afrique', 'Dataafrique', 'Datacrest'];
+
+    public function validator(): ContentValidator
+    {
+        return $this->made[__FUNCTION__] ??= new ContentValidator($this->c->db, $this->c->settings(), $this->duplicates(), $this->c->brandCode(),
+            array_values(array_unique(array_filter([...self::BRAND_NAMES, $this->c->config->brandName]))), new \Datacrest\Automation\Modules\AutoCourse\Document\ParserRoundTrip());
+    }
+
+    public function generations(): GenerationService
+    {
+        return $this->made[__FUNCTION__] ??= new GenerationService(
+            $this->c->db, $this->c->clock, $this->c->brandCode(), $this->c->config->brandName ?: $this->c->brandCode(), $this->c->config->timezone,
+            $this->c->settings(), $this->c->gate(), $this->c->queue(), $this->c->ai(), $this->analysis(), $this->duplicates(), $this->validator(),
+            $this->machine(), $this->c->audit(), $this->c->outbox(), $this->recommendations()->estimateGenerationCost(),
         );
     }
 }

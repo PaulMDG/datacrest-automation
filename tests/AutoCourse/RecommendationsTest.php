@@ -199,8 +199,10 @@ final class RecommendationsTest extends AutomationTestCase
         $this->seeInDatabase('automation_event_outbox', ['event_type' => 'CourseRecommendationApproved']);
         $this->assertSame(['created', 'approve'], array_column($svc->history($id), 'action'));
 
-        $this->expectException(InvalidArgumentException::class); // generation is Milestone 3
-        $svc->queueGeneration([$id], Actor::user(1));
+        $q = $svc->queueGeneration([$id], Actor::user(1)); // Milestone 3: generation available
+        $this->assertSame([$id], $q['queued']);
+        $this->seeInDatabase('course_recommendations', ['id' => $id, 'status' => 'queued_for_generation']);
+        $this->assertArrayHasKey($id, $svc->queueGeneration([$id], Actor::user(1))['failed'], 'never queued twice');
     }
 
     public function testRejectedTitleIsNotSuggestedAgainUntilReconsidered(): void

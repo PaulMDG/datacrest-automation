@@ -44,6 +44,8 @@ class StatusMachine
         'published'        => [['generated'], 'published', null],
         'fail'             => [['queued_for_generation', 'generating', 'generated'], 'failed', null],
         'retry'            => [['failed'], 'queued_for_generation', 'auto_course.generate'],
+        'retry_system'     => [['failed'], 'queued_for_generation', null],
+        'content_rejected' => [['generated', 'generating'], 'approved', null],
     ];
 
     private const DECISIONS = ['approve' => 'approved', 'reject' => 'rejected', 'defer' => 'deferred'];
