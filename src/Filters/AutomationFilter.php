@@ -16,6 +16,7 @@ use Datacrest\Automation\Foundation\Modules\PermissionDeniedException;
  *  - module off / not installed → 404 (the feature simply does not exist for visitors)
  *  - POST etc. also need the module not paused
  *  - missing permission → 403
+ *  - 'automation:auto_course.settings,admin' → changes allowed while paused (the settings page must be able to resume)
  */
 class AutomationFilter implements FilterInterface
 {
@@ -31,7 +32,7 @@ class AutomationFilter implements FilterInterface
         }
 
         try {
-            if ($request->getMethod() === 'GET') {
+            if ($request->getMethod() === 'GET' || ($arguments[1] ?? '') === 'admin') {
                 $c->gate()->assertAvailable($module, $userId, $permission);
             } else {
                 $c->gate()->assert($module, $userId, $permission);

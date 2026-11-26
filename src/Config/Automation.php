@@ -117,6 +117,7 @@ class Automation extends BaseConfig
 
         // Notifications.
         'notify.recipients' => [],
+        'notify.digest'     => 'off', // off | daily | weekly (Mondays); sent by automation:digest
 
         // Jobs.
         'jobs.lease_seconds'        => 300,

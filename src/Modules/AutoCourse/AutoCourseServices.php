@@ -15,6 +15,8 @@ use Datacrest\Automation\Foundation\Google\SheetGateway;
 use Datacrest\Automation\Modules\AutoCourse\Document\ParserRoundTrip;
 use Datacrest\Automation\Modules\AutoCourse\Publish\ImporterBridge;
 use Datacrest\Automation\Modules\AutoCourse\Publish\PublishService;
+use Datacrest\Automation\Modules\AutoCourse\Report\DigestService;
+use Datacrest\Automation\Modules\AutoCourse\Report\InsightsService;
 use Datacrest\Automation\Modules\AutoCourse\Catalogue\CatalogueAnalysis;
 use Datacrest\Automation\Modules\AutoCourse\Catalogue\CatalogueIndex;
 use Datacrest\Automation\Modules\AutoCourse\Generate\ContentValidator;
@@ -175,6 +177,20 @@ final class AutoCourseServices
             $this->generations(), $this->importer(), new ParserRoundTrip(), $this->drive(), $this->sheets(), $this->c->audit(), $this->c->notifier(),
             $this->httpGetOverride ?? self::pageFetcher(), $this->schedulerOverride ?? $this->siteScheduler(),
         );
+    }
+
+    // ------------------------------------------------------------------ reporting (Milestone 5)
+
+    public function insights(): InsightsService
+    {
+        return $this->made[__FUNCTION__] ??= new InsightsService($this->c->db, $this->c->clock, $this->c->brandCode(), $this->c->config->timezone,
+            $this->c->settings(), $this->c->gate(), $this->c->queue(), $this->c->budget());
+    }
+
+    public function digest(): DigestService
+    {
+        return $this->made[__FUNCTION__] ??= new DigestService($this->insights(), $this->c->settings(), $this->c->notifier(), $this->c->clock,
+            $this->c->config->timezone, $this->c->config->brandName ?: $this->c->brandCode(), $this->c->config->baseURL ?: (string) config('App')->baseURL);
     }
 
     private static function pageFetcher(): Closure

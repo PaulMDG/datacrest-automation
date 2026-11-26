@@ -18,7 +18,22 @@ final class AutomationRoutes
     {
         $routes->group('admin/automation', ['namespace' => 'Datacrest\Automation\Controllers'], static function (RouteCollection $routes): void {
             $view = ['filter' => ['adminauth', 'csrf', 'automation:auto_course.view']];
-            $routes->get('/', 'Status::index', $view);
+            $routes->get('/', 'Overview::index', $view);
+            $routes->get('health', 'Status::index', $view);
+
+            // Reports (Milestone 5).
+            $routes->get('pipeline', 'Overview::pipeline', $view);
+            $routes->get('published', 'Overview::published', $view);
+            $routes->get('costs', 'Overview::costs', $view);
+            $routes->get('audit', 'Overview::audit', $view);
+
+            // Settings, pause controls, permissions (Milestone 5) — usable while paused, so automation can be resumed.
+            $set = ['filter' => ['adminauth', 'csrf', 'automation:auto_course.settings,admin']];
+            $routes->get('settings', 'Settings::index', $set);
+            $routes->post('settings', 'Settings::save', $set);
+            $routes->post('settings/reset', 'Settings::reset', $set);
+            $routes->post('settings/pause', 'Settings::pause', $set);
+            $routes->post('settings/permissions', 'Settings::permissions', $set);
 
             // Recommended Courses (Milestone 2). Each action re-checks its own permission in the service layer.
             $routes->get('recommendations', 'Recommendations::index', $view);
