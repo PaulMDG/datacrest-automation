@@ -15,10 +15,10 @@ Live code, live databases and the live crontab are untouched. No real AI call wa
    - All three modes use the same job, validation and approval path.
    - Courses are always written in the background, never inside a web request.
 4. **The job** (`auto_course.generate`):
-   - The AI writes the course body (`generate.v1`, strict JSON). The title, area and duration come from the approved brief, and the AI cannot change them.
-   - An independent AI review follows (`review.v1`; a cheaper model can be set for it).
+   - The AI writes the course body (`generate.v1` (v2 since go-live: explicit length limits), strict JSON). The title, area and duration come from the approved brief, and the AI cannot change them.
+   - An independent AI review follows (`review.v1` (now v2); a cheaper model can be set for it).
    - Then come the rule checks and the quality score.
-   - If a blocking check fails or the score is under the threshold, the AI revises (`revise.v1`) with the exact problems listed. This happens at most `auto_course.generation.max_revisions` times (default 2); after that the course goes to **manual review**. It never loops forever.
+   - If a blocking check fails or the score is under the threshold, the AI revises (`revise.v1` (now v2)) with the exact problems listed. This happens at most `auto_course.generation.max_revisions` times (default 2); after that the course goes to **manual review**. It never loops forever.
    - A retried job resumes from the last saved draft rather than writing it again.
    - If the AI review fails, the score falls back to rules only, and the page says so.
 5. **Routing** (`auto_course.publishing_mode`):

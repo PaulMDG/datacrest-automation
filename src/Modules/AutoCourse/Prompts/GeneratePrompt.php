@@ -12,8 +12,8 @@ use Datacrest\Automation\Modules\AutoCourse\Content\ContentStyle;
  */
 final class GeneratePrompt
 {
-    public const VERSION        = 'generate.v1';
-    public const REVISE_VERSION = 'revise.v1';
+    public const VERSION        = 'generate.v2';
+    public const REVISE_VERSION = 'revise.v2';
     public const TASK           = 'auto_course.generate';
     public const REVISE_TASK    = 'auto_course.revise';
 
@@ -89,6 +89,12 @@ Structure:
 - modules: {$modules} modules for {$duration} days, in a logical order from foundations to application. Each has a short
   title (no "Module 1:" prefix) and short topic phrases. Every module includes at least one practical element
   (case study, exercise, simulation, group work, hands-on tool practice).
+
+Length limits (an answer that breaks one is rejected, so stay well inside them):
+- Module title: at most 100 characters.
+- Each topic: a short phrase of 3–12 words, at most 110 characters. A phrase, not a sentence; no full stop.
+- Each target_audience item: at most 140 characters. Each objective / learning outcome: at most 180 characters.
+- Each intro paragraph: at most 1,100 characters. Methodology: at most 800 characters.
 
 Hard rules:
 - Plain text only: no HTML, no Markdown, no bullet characters, no numbering inside strings.
