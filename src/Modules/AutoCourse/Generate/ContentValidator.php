@@ -357,7 +357,10 @@ class ContentValidator
             $seo -= 20;
             $seoWhy[] = "first paragraph is {$fw} words";
         }
-        $orig = max(0, 100 * (1 - max($contentSim, $titleSim * 0.8)));
+        // Title similarity only counts above 0.6: in a catalogue of ~30,000 courses most new titles share some words with an
+        // existing one (calibrated on live SFA, 2026-11-27). Real near-duplicates are blocked earlier (duplicate check ≥ 0.65).
+        $titlePenalty = $titleSim <= 0.6 ? 0.0 : ($titleSim - 0.6) / 0.4;
+        $orig         = max(0, 100 * (1 - max($contentSim, $titlePenalty)));
 
         $b = [
             'relevance'   => ['score' => $blend($aiScore('relevance'), 100 * min(1, $coverage / 0.8)), 'source' => $ai ? 'ai+rules' : 'rules',

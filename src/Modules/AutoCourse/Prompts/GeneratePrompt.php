@@ -12,8 +12,8 @@ use Datacrest\Automation\Modules\AutoCourse\Content\ContentStyle;
  */
 final class GeneratePrompt
 {
-    public const VERSION        = 'generate.v2';
-    public const REVISE_VERSION = 'revise.v2';
+    public const VERSION        = 'generate.v3';
+    public const REVISE_VERSION = 'revise.v3';
     public const TASK           = 'auto_course.generate';
     public const REVISE_TASK    = 'auto_course.revise';
 
@@ -73,6 +73,7 @@ final class GeneratePrompt
         [$mMin, $mMax] = $style->range('modules', $duration);
         $modules       = $mMin === $mMax ? "exactly {$mMin}" : "{$mMin} to {$mMax}";
         [$wMin, $wMax] = $style->range('intro_words');
+        [$tMin, $tMax] = $style->range('topics_per_module');
 
         $s = <<<TXT
 You write professional short-course descriptions for {$brand['name']}, a training provider for government institutions,
@@ -88,8 +89,9 @@ Structure:
 - learning_outcomes: concrete results of the course (may be empty if not needed).
 - methodology: one short paragraph on how the course is delivered (presentations, group work, case studies, exercises).
 - modules: {$modules} modules for {$duration} days, in a logical order from foundations to application. Each has a short
-  title (no "Module 1:" prefix) and short topic phrases. Every module includes at least one practical element
-  (case study, exercise, simulation, group work, hands-on tool practice).
+  title (no "Module 1:" prefix) and {$tMin}–{$tMax} short topic phrases (aim for {$tMax}). In EVERY module, one topic names a
+  concrete practical activity and starts with its type, e.g. "Case study: …", "Exercise: …", "Group work: …",
+  "Simulation: …" or "Hands-on: …", describing what participants actually do.
 
 Length limits (an answer that breaks one is rejected, so stay well inside them):
 - Module title: at most 100 characters.
