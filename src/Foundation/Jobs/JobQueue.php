@@ -7,6 +7,7 @@ use Datacrest\Automation\Foundation\Support\Clock;
 use Datacrest\Automation\Foundation\Support\Util;
 use InvalidArgumentException;
 use Throwable;
+use Datacrest\Automation\Foundation\Support\Tx;
 
 /**
  * Database job queue (MySQL 8). Jobs are claimed with SELECT … FOR UPDATE SKIP LOCKED, so several workers never
@@ -43,7 +44,8 @@ class JobQueue
             return ['id' => (int) $existing['id'], 'created' => false];
         }
 
-        $now = $this->clock->sql();
+        $now  = $this->clock->sql();
+        $inTx = $this->db->transDepth > 0;
         try {
             $this->db->table('automation_jobs')->insert([
                 'brand_code'      => $this->brandCode,
@@ -63,8 +65,9 @@ class JobQueue
 
             return ['id' => (int) $this->db->insertID(), 'created' => true];
         } catch (Throwable $e) {
-            // Another process inserted the same idempotency key between our check and insert.
-            if ($key !== null && ($existing = $this->findByKey($key))) {
+            // Another process inserted the same idempotency key between our check and insert. Inside a caller's
+            // transaction that transaction has already been rolled back, so the error must reach the caller.
+            if (! $inTx && $key !== null && ($existing = $this->findByKey($key))) {
                 return ['id' => (int) $existing['id'], 'created' => false];
             }
 
@@ -75,7 +78,7 @@ class JobQueue
     /** Claims the next due job (highest priority, then oldest). Returns null when nothing is due. */
     public function claim(string $worker, int $leaseSeconds = 300, ?array $types = null): ?Job
     {
-        $this->db->transBegin();
+        Tx::begin($this->db);
         try {
             $sql    = 'SELECT * FROM automation_jobs WHERE brand_code = ? AND status = \'queued\' AND available_at <= ?';
             $params = [$this->brandCode, $this->clock->sql()];
@@ -85,7 +88,7 @@ class JobQueue
             }
             $row = $this->db->query($sql . ' ORDER BY priority DESC, available_at, id LIMIT 1 FOR UPDATE SKIP LOCKED', $params)->getRowArray();
             if (! $row) {
-                $this->db->transCommit();
+                Tx::commit($this->db);
 
                 return null;
             }
@@ -104,9 +107,9 @@ class JobQueue
                 'status' => 'running', 'started_at' => $now,
             ]);
             $attemptId = (int) $this->db->insertID();
-            $this->db->transCommit();
+            Tx::commit($this->db);
         } catch (Throwable $e) {
-            $this->db->transRollback();
+            Tx::rollback($this->db);
 
             throw $e;
         }

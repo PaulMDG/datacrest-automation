@@ -24,6 +24,7 @@ use Datacrest\Automation\Modules\AutoCourse\Prompts\RecommendPrompt;
 use Datacrest\Automation\Modules\AutoCourse\Text\TitleText;
 use InvalidArgumentException;
 use Throwable;
+use Datacrest\Automation\Foundation\Support\Tx;
 
 /**
  * Recommended Courses: requests (modes A manual, B gap discovery, C scheduled), the background job that asks the
@@ -229,7 +230,7 @@ class RecommendationService
     public function edit(int $id, array $changes, int $expectedVersion, Actor $actor): array
     {
         $this->gate->assert(self::MODULE, $actor->userId, 'auto_course.approve_recommendation');
-        $this->db->transBegin();
+        Tx::begin($this->db);
         try {
             $r = $this->db->query('SELECT * FROM course_recommendations WHERE id = ? AND brand_code = ? FOR UPDATE', [$id, $this->brandCode])->getRowArray();
             if (! $r) {
@@ -301,9 +302,9 @@ class RecommendationService
             }
             $this->machine->history($id, $r['status'], $toStatus, 'edit', $actor, null, $diff);
             $this->audit->log($actor, 'recommendation.edited', 'recommendation', $id, array_map(static fn ($d) => $d['from'], $diff), array_map(static fn ($d) => $d['to'], $diff));
-            $this->db->transCommit();
+            Tx::commit($this->db);
         } catch (Throwable $e) {
-            $this->db->transRollback();
+            Tx::rollback($this->db);
 
             throw $e;
         }
@@ -504,28 +505,26 @@ class RecommendationService
             'created_by' => $p['requested_by'] ?? null, 'validated_at' => $now, 'created_at' => $now, 'updated_at' => $now,
         ];
 
-        $this->db->transBegin();
-        try {
+        for ($try = 1; ; $try++) {
+            Tx::begin($this->db);
             try {
                 $this->db->table('course_recommendations')->insert($row);
+                $id = (int) $this->db->insertID();
+                $this->machine->history($id, null, $row['status'], 'created', Actor::system(), $row['status'] === 'duplicate' ? 'Matches an existing course or recommendation' : null);
+                $this->outbox->record('CourseRecommendationCreated', ['recommendation_id' => $id, 'rec_uid' => $row['rec_uid'], 'title' => $row['title'],
+                    'area_id' => $areaId, 'status' => $row['status'], 'source' => $row['source']], $row['rec_uid']);
+                Tx::commit($this->db);
+
+                break;
             } catch (Throwable $e) {
-                if ($status === 'duplicate' || ! str_contains($e->getMessage(), 'Duplicate entry')) {
+                Tx::rollback($this->db);
+                if ($try > 1 || $row['status'] === 'duplicate' || ! str_contains($e->getMessage(), 'Duplicate entry')) {
                     throw $e;
                 }
-                // Another worker stored the same title a moment ago → keep this one as a duplicate.
-                $row['status'] = 'duplicate';
+                // Another worker stored the same title a moment ago → keep this one as a duplicate (whole step again).
+                $row['status']             = 'duplicate';
                 $row['similarity_verdict'] = 'duplicate';
-                $this->db->table('course_recommendations')->insert($row);
             }
-            $id = (int) $this->db->insertID();
-            $this->machine->history($id, null, $row['status'], 'created', Actor::system(), $row['status'] === 'duplicate' ? 'Matches an existing course or recommendation' : null);
-            $this->outbox->record('CourseRecommendationCreated', ['recommendation_id' => $id, 'rec_uid' => $row['rec_uid'], 'title' => $row['title'],
-                'area_id' => $areaId, 'status' => $row['status'], 'source' => $row['source']], $row['rec_uid']);
-            $this->db->transCommit();
-        } catch (Throwable $e) {
-            $this->db->transRollback();
-
-            throw $e;
         }
 
         return $id;

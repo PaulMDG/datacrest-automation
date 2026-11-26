@@ -32,6 +32,21 @@ class Automation extends BaseConfig
 
     public string $crossBrandDatabase = '';
 
+    /**
+     * Milestone 4 publishing destination — trusted configuration only (never from AI output or the settings page).
+     *   googleUploadMode  'service_account' (robot uploads into a Shared Drive folder) or 'oauth_owner' (owner sign-in, drive.file)
+     *   generatedFolderId the "AI generated courses" Drive folder; the importer must scan it (Config\CourseImport::$extraFolderIds)
+     *   googleKeyFile     robot key path; '' = the path the site's course import already uses (Config\CourseImport::$keyFile)
+     *   googleSecretsDir  where bin/google-oauth-setup.php keeps the owner sign-in (outside web roots and Git)
+     */
+    public string $googleUploadMode = '';
+
+    public string $generatedFolderId = '';
+
+    public string $googleKeyFile = '';
+
+    public string $googleSecretsDir = '/etc/datacrest-automation';
+
     public string $openaiApiKey = '';
 
     public string $openaiBaseUrl = 'https://api.openai.com/v1';
@@ -93,6 +108,13 @@ class Automation extends BaseConfig
         'auto_course.specialist_topics'             => \Datacrest\Automation\Modules\AutoCourse\Generate\ContentValidator::DEFAULT_SPECIALIST,
         'auto_course.content.style'                 => [],  // overrides of ContentStyle::DEFAULT (e.g. DA: objectives_label "Course Objectives")
 
+        // AUTO_COURSE publishing (Milestone 4). Off until an administrator turns it on.
+        'auto_course.publishing.enabled'       => false,
+        'auto_course.publishing.auto_send'     => false, // review mode: send as soon as content is approved
+        'auto_course.publishing.stall_minutes' => 90,    // alert when the importer has not listed an upload by then
+        'auto_course.publishing.min_dates'     => 1,     // upcoming dates required for "Published"
+        'auto_course.publishing.verify_page'   => true,  // load the public course page as part of the checks
+
         // Notifications.
         'notify.recipients' => [],
 
@@ -110,6 +132,7 @@ class Automation extends BaseConfig
         'automation.ping'       => \Datacrest\Automation\Foundation\Jobs\Handlers\PingHandler::class,
         'auto_course.recommend' => \Datacrest\Automation\Modules\AutoCourse\Jobs\RecommendHandler::class,
         'auto_course.generate'  => \Datacrest\Automation\Modules\AutoCourse\Jobs\GenerateHandler::class,
+        'auto_course.upload'    => \Datacrest\Automation\Modules\AutoCourse\Jobs\UploadHandler::class,
     ];
 
     public function __construct()

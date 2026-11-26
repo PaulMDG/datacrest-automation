@@ -55,3 +55,10 @@ recommendation request with CANNED AI answers (no OpenAI key on staging; real AI
 ## Milestone 3 on staging
 `/var/www/auto-stg/stg_generate_fake_ai.php <core> <recId> [bad]` queues + runs a generation with CANNED AI answers
 (`run:<recId>` only runs queued jobs). DA staging has `auto_course.content.style = {"objectives_label":"Course Objectives"}`.
+
+## Staging rehearsal scripts (staging only; run as www-data)
+- `php8.5 /var/www/auto-stg/stg_publish_rehearsal.php <core> <generationId> [nodates]` — Milestone 4 path with an in-memory
+  Drive + sheet and the REAL site importer (scan + addApproved). Notifications are printed, never mailed.
+- `php8.5 /var/www/auto-stg/stg_da_prepare.php` — switched AUTO_COURSE on in DA staging and created one approved course
+  (canned AI answers). Already run once.
+- Staging courses posted by rehearsals: SFA 29989, 29990; DA 49989 (staging DBs only).

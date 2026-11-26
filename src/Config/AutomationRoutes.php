@@ -39,6 +39,14 @@ final class AutomationRoutes
             $routes->post('courses/(:num)/edit', 'Generations::edit/$1', $app);
             $routes->post('courses/(:num)/revise', 'Generations::revise/$1', $gen);
             $routes->post('courses/(:num)/retry', 'Generations::retry/$1', $gen);
+
+            // Publishing (Milestone 4).
+            $pub = ['filter' => ['adminauth', 'csrf', 'automation:auto_course.publish']];
+            $routes->post('courses/(:num)/send', 'Generations::send/$1', $pub);
+            $routes->post('courses/(:num)/withdraw', 'Generations::withdraw/$1', $pub);
+            $routes->post('courses/(:num)/recheck', 'Generations::recheck/$1', $pub);
+            $routes->post('courses/(:num)/dates', 'Generations::dates/$1', $pub);
+            $routes->get('courses/(:num)/docx', 'Generations::docx/$1', $view);
             $routes->get('recommendations/(:num)', 'Recommendations::show/$1', $view);
             $routes->post('recommendations/(:num)/edit', 'Recommendations::edit/$1', ['filter' => ['adminauth', 'csrf', 'automation:auto_course.approve_recommendation']]);
             $routes->post('recommendations/(:num)/decide', 'Recommendations::decide/$1', ['filter' => ['adminauth', 'csrf', 'automation:auto_course.approve_recommendation']]);

@@ -6,8 +6,9 @@
 | Prerequisites | Done: Git (module + both build copies + live snapshots), verified DB dumps, isolated staging DBs + local staging sites, test DB + PHPUnit harness. Drive upload route: owner will move folders to a Workspace Shared Drive (robot uploads directly); OAuth tool kept as fallback; run bin/drive-check.php after the move | 2026-11-26 |
 | 1 Foundation | Approved by owner — MILESTONE_1.md | 2026-11-26 |
 | 2 Catalogue analysis + Recommended Courses | Approved by owner — MILESTONE_2.md | 2026-11-26 |
-| 3 Generation, validation, content approval | Built and tested on staging, awaiting owner review — see MILESTONE_3.md (104 tests; staging only, canned AI answers) | 2026-11-26 |
-| 4–6 | Not started | |
+| 3 Generation, validation, content approval | Approved by owner — MILESTONE_3.md | 2026-11-26 |
+| 4 Publishing (Drive upload → existing importer → checks) | Built and tested on staging, awaiting owner review — see MILESTONE_4.md (132 tests; staging rehearsal with the real site importer, Google mocked) | 2026-11-26 |
+| 5–6 | Not started | |
 
 No live code, live database data, live crontab or Apache config was changed. Additive only: new MySQL databases/users
 (auto_stg_sfa, auto_stg_da, auto_test), Composer at /usr/local/bin/composer, two local PHP dev servers on 127.0.0.1.
@@ -20,3 +21,7 @@ grants between the two staging DBs for cross-brand titles. Live untouched (no ta
 
 Milestone 3 (2026-11-26): branch `milestone-3-generation`; 4 more new tables in staging/test DBs; .docx writer + round trip
 through the sites' own CourseDocParser. Live untouched.
+
+Milestone 4 (2026-11-26): branch `milestone-4-publishing`; 1 new table (`course_publications`) in staging/test DBs; the shared
+importer change (extra folders) on the STAGING copies only (backups `*.pre-m4`); AUTO_COURSE switched on in DA staging for the
+rehearsal. Transaction fix for M1–M3 code (Tx helper). No Google call, no live change.

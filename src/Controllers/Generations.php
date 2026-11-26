@@ -76,13 +76,67 @@ class Generations extends AutomationController
             'canApprove' => $this->c->permissions()->has($uid, 'auto_course.approve_content'),
             'canGenerate' => $this->c->permissions()->has($uid, 'auto_course.generate'),
             'maxManual' => (int) $this->c->settings()->get('auto_course.generation.max_manual_revisions', 3),
+            'publish' => $this->publishPanel($g),
         ]);
+    }
+
+    private function publishPanel(array $g): array
+    {
+        $p   = $this->s->publisher();
+        $uid = $this->userId();
+
+        return ['readiness' => $g['status'] === 'content_approved' ? $p->readiness() : [], 'pub' => $p->currentPublication((int) $g['id']),
+            'pubs' => $p->publications((int) $g['id']), 'canPublish' => $this->c->permissions()->has($uid, 'auto_course.publish'),
+            'canDownload' => (int) $g['current_version'] > 0 && ($this->c->permissions()->has($uid, 'auto_course.approve_content') || $this->c->permissions()->has($uid, 'auto_course.publish')),
+            'autoPost' => $p->importer()->autoPost];
+    }
+
+    // ------------------------------------------------------------------ publishing (Milestone 4)
+
+    public function send(int $id): RedirectResponse
+    {
+        return $this->act($id, fn () => $this->s->publisher()->send($id, $this->actor()), 'Queued for upload. The importer picks it up on its next run (about 15 minutes).');
+    }
+
+    public function withdraw(int $id): RedirectResponse
+    {
+        return $this->act($id, fn () => $this->s->publisher()->withdraw($id, $this->actor(), (string) $this->request->getPost('note')),
+            'Withdrawn: the Word file is in the Drive bin and the course is back to "Content approved".');
+    }
+
+    public function recheck(int $id): RedirectResponse
+    {
+        return $this->act($id, fn () => $this->s->publisher()->recheck($id, false), 'Checked again (the course page itself is re-loaded by the background check).');
+    }
+
+    public function dates(int $id): RedirectResponse
+    {
+        try {
+            $n = $this->s->publisher()->createDates($id, $this->actor());
+
+            return redirect()->to(site_url(self::BASE . '/' . $id))->with('success', "{$n} date(s) created with the site's standard rules.");
+        } catch (Throwable $e) {
+            return redirect()->to(site_url(self::BASE . '/' . $id))->with('error', $this->safe($e));
+        }
+    }
+
+    public function docx(int $id): \CodeIgniter\HTTP\ResponseInterface
+    {
+        $uid = $this->userId();
+        if (! $this->c->permissions()->has($uid, 'auto_course.approve_content') && ! $this->c->permissions()->has($uid, 'auto_course.publish')) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        $f = $this->s->publisher()->docx($id) ?? throw PageNotFoundException::forPageNotFound();
+
+        return $this->response->setHeader('Content-Type', \Datacrest\Automation\Modules\AutoCourse\Publish\PublishService::DOCX_MIME)
+            ->setHeader('Content-Disposition', 'attachment; filename="' . $f['name'] . '"')
+            ->setHeader('X-Content-Type-Options', 'nosniff')->setBody($f['bytes']);
     }
 
     public function approve(int $id): RedirectResponse
     {
         return $this->act($id, fn () => $this->svc->approve($id, $this->actor(), (string) $this->request->getPost('note'), (string) $this->request->getPost('expert')),
-            'Content approved. Publishing to the website is added in Milestone 4.');
+            'Content approved.');
     }
 
     public function reject(int $id): RedirectResponse

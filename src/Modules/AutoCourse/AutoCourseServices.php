@@ -2,7 +2,19 @@
 
 namespace Datacrest\Automation\Modules\AutoCourse;
 
+use Closure;
+use Datacrest\Automation\Foundation\Ai\Http\CurlTransport;
 use Datacrest\Automation\Foundation\Container;
+use Datacrest\Automation\Foundation\Google\DriveGateway;
+use Datacrest\Automation\Foundation\Google\GoogleDrive;
+use Datacrest\Automation\Foundation\Google\GoogleHttp;
+use Datacrest\Automation\Foundation\Google\GoogleSheets;
+use Datacrest\Automation\Foundation\Google\OAuthOwnerAuth;
+use Datacrest\Automation\Foundation\Google\ServiceAccountAuth;
+use Datacrest\Automation\Foundation\Google\SheetGateway;
+use Datacrest\Automation\Modules\AutoCourse\Document\ParserRoundTrip;
+use Datacrest\Automation\Modules\AutoCourse\Publish\ImporterBridge;
+use Datacrest\Automation\Modules\AutoCourse\Publish\PublishService;
 use Datacrest\Automation\Modules\AutoCourse\Catalogue\CatalogueAnalysis;
 use Datacrest\Automation\Modules\AutoCourse\Catalogue\CatalogueIndex;
 use Datacrest\Automation\Modules\AutoCourse\Generate\ContentValidator;
@@ -78,10 +90,116 @@ final class AutoCourseServices
 
     public function generations(): GenerationService
     {
-        return $this->made[__FUNCTION__] ??= new GenerationService(
-            $this->c->db, $this->c->clock, $this->c->brandCode(), $this->c->config->brandName ?: $this->c->brandCode(), $this->c->config->timezone,
-            $this->c->settings(), $this->c->gate(), $this->c->queue(), $this->c->ai(), $this->analysis(), $this->duplicates(), $this->validator(),
-            $this->machine(), $this->c->audit(), $this->c->outbox(), $this->recommendations()->estimateGenerationCost(),
+        if (! isset($this->made[__FUNCTION__])) {
+            $g = $this->made[__FUNCTION__] = new GenerationService(
+                $this->c->db, $this->c->clock, $this->c->brandCode(), $this->c->config->brandName ?: $this->c->brandCode(), $this->c->config->timezone,
+                $this->c->settings(), $this->c->gate(), $this->c->queue(), $this->c->ai(), $this->analysis(), $this->duplicates(), $this->validator(),
+                $this->machine(), $this->c->audit(), $this->c->outbox(), $this->recommendations()->estimateGenerationCost(),
+            );
+            $g->onApproved(fn (int $id, bool $automatic) => $this->publisher()->afterApproval($id, $automatic));
+        }
+
+        return $this->made[__FUNCTION__];
+    }
+
+    // ------------------------------------------------------------------ publishing (Milestone 4)
+
+    private ?DriveGateway $driveOverride   = null;
+    private ?SheetGateway $sheetsOverride  = null;
+    private ?ImporterBridge $importerOverride = null;
+    private ?Closure $httpGetOverride      = null;
+    private ?Closure $schedulerOverride    = null;
+    private bool $googleOverridden         = false;
+
+    /** Tests and staging rehearsals: replace Google, the importer bridge, the page fetch and the scheduler. */
+    public function useFakes(?DriveGateway $drive, ?SheetGateway $sheets, ?ImporterBridge $importer = null, ?Closure $httpGet = null, ?Closure $scheduler = null): void
+    {
+        [$this->driveOverride, $this->sheetsOverride, $this->importerOverride, $this->httpGetOverride, $this->schedulerOverride, $this->googleOverridden]
+            = [$drive, $sheets, $importer, $httpGet, $scheduler, true];
+        unset($this->made['publisher']);
+    }
+
+    public function importer(): ImporterBridge
+    {
+        return $this->importerOverride ?? ($this->made[__FUNCTION__] ??= ImporterBridge::fromSite($this->c->db));
+    }
+
+    /** Robot key: automation.googleKeyFile, else the key the site's course import already uses. */
+    public function robotKeyFile(): string
+    {
+        $k = $this->c->config->googleKeyFile;
+        if ($k === '' && class_exists(\Config\CourseImport::class)) {
+            $k = (string) (config('CourseImport')->keyFile ?? '');
+        }
+
+        return $k;
+    }
+
+    public function drive(): ?DriveGateway
+    {
+        if ($this->googleOverridden) {
+            return $this->driveOverride;
+        }
+
+        return $this->made[__FUNCTION__] ??= (function (): ?DriveGateway {
+            $mode = $this->c->config->googleUploadMode;
+            $http = new CurlTransport();
+            $auth = match ($mode) {
+                'service_account' => is_readable($this->robotKeyFile()) ? new ServiceAccountAuth($this->robotKeyFile(), ['https://www.googleapis.com/auth/drive'], $http, $this->c->clock) : null,
+                'oauth_owner'     => is_readable(rtrim($this->c->config->googleSecretsDir, '/') . '/google-oauth-token.json') ? new OAuthOwnerAuth($this->c->config->googleSecretsDir, $http, $this->c->clock) : null,
+                default           => null,
+            };
+
+            return $auth ? new GoogleDrive(new GoogleHttp($auth, $http)) : null;
+        })();
+    }
+
+    /** Read-only Sheets access as the robot (the import sheet is shared with it). */
+    public function sheets(): ?SheetGateway
+    {
+        if ($this->googleOverridden) {
+            return $this->sheetsOverride;
+        }
+        $key = $this->robotKeyFile();
+
+        return $this->made[__FUNCTION__] ??= ($key !== '' && is_readable($key)
+            ? new GoogleSheets(new GoogleHttp(new ServiceAccountAuth($key, ['https://www.googleapis.com/auth/spreadsheets.readonly'], new CurlTransport(), $this->c->clock), new CurlTransport()))
+            : null);
+    }
+
+    public function publisher(): PublishService
+    {
+        return $this->made[__FUNCTION__] ??= new PublishService(
+            $this->c->db, $this->c->clock, $this->c->brandCode(), $this->c->config->timezone, $this->c->config->baseURL ?: (string) config('App')->baseURL,
+            $this->c->config->googleUploadMode, $this->c->config->generatedFolderId, $this->c->settings(), $this->c->gate(), $this->c->queue(),
+            $this->generations(), $this->importer(), new ParserRoundTrip(), $this->drive(), $this->sheets(), $this->c->audit(), $this->c->notifier(),
+            $this->httpGetOverride ?? self::pageFetcher(), $this->schedulerOverride ?? $this->siteScheduler(),
         );
+    }
+
+    private static function pageFetcher(): Closure
+    {
+        return static function (string $url): array {
+            $r = (new CurlTransport())->request('GET', $url, ['User-Agent: DatacrestPublishCheck/1.0'], null, 20);
+            if ($r->status === 0) {
+                throw new \RuntimeException((string) $r->transportError);
+            }
+
+            return ['status' => $r->status, 'body' => $r->body];
+        };
+    }
+
+    /** The same scheduler call the importer makes (SFA: ScheduleKeeper, 9 cities; DA: CourseScheduler, Nairobi). */
+    private function siteScheduler(): Closure
+    {
+        $which = strtolower($this->c->config->scheduler);
+
+        return static function (int $courseId, string $slug, int $days) use ($which): int {
+            return match ($which) {
+                'schedulekeeper'  => (int) (\App\Libraries\ScheduleKeeper::scheduleNewCourse($courseId, $slug, $days, null, 0)['added'] ?? 0),
+                'coursescheduler' => (int) \App\Libraries\CourseScheduler::scheduleCourse($courseId, $slug, $days, 0),
+                default           => throw new \RuntimeException('automation.scheduler is not set (schedulekeeper or coursescheduler).'),
+            };
+        };
     }
 }

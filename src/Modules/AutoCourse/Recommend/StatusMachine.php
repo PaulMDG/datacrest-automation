@@ -9,6 +9,7 @@ use Datacrest\Automation\Foundation\Support\Actor;
 use Datacrest\Automation\Foundation\Support\Clock;
 use Datacrest\Automation\Foundation\Support\Util;
 use Throwable;
+use Datacrest\Automation\Foundation\Support\Tx;
 
 /**
  * The only place recommendation statuses change. Each transition runs in one transaction with the row locked
@@ -71,7 +72,7 @@ class StatusMachine
     public function apply(int $id, string $action, Actor $actor, ?string $note = null, ?callable $inTransaction = null): array
     {
         [$from, $to] = self::ACTIONS[$action] ?? throw new TransitionException("Unknown action {$action}.");
-        $this->db->transBegin();
+        Tx::begin($this->db);
         try {
             $row = $this->db->query('SELECT * FROM course_recommendations WHERE id = ? AND brand_code = ? FOR UPDATE', [$id, $this->brandCode])->getRowArray();
             if (! $row) {
@@ -109,11 +110,11 @@ class StatusMachine
             if ($inTransaction) {
                 $inTransaction($updated);
             }
-            $this->db->transCommit();
+            Tx::commit($this->db);
 
             return $updated;
         } catch (Throwable $e) {
-            $this->db->transRollback();
+            Tx::rollback($this->db);
 
             throw $e;
         }

@@ -13,6 +13,13 @@ class Status extends Controller
     {
         $c       = Container::shared();
         $results = $c->health()->run(false);
+        // Publishing (Milestone 4): configuration only — no Google call from a page view (use automation:publish --check).
+        try {
+            $ready     = \Datacrest\Automation\Modules\AutoCourse\AutoCourseServices::for($c)->publisher()->readiness();
+            $results[] = ['check' => 'publishing', 'status' => $ready ? 'warn' : 'ok', 'detail' => $ready ? implode(' ', $ready) : 'Ready: approved courses can be sent to the importer folder.'];
+        } catch (\Throwable $e) {
+            $results[] = ['check' => 'publishing', 'status' => 'warn', 'detail' => 'Not available here.'];
+        }
         $userId  = (int) session()->get('userId');
 
         return view('templates/admin-header')

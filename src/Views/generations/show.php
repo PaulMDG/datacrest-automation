@@ -3,7 +3,7 @@
  * @var array $g @var ?\Datacrest\Automation\Modules\AutoCourse\Content\CourseContent $content @var int $shownVersion
  * @var \Datacrest\Automation\Modules\AutoCourse\Content\ContentStyle $style @var ?string $preview @var ?array $validation
  * @var list<array> $versions @var list<array> $history @var array $genLabels @var array $areas @var ?array $rec
- * @var bool $canApprove @var bool $canGenerate @var int $maxManual @var string $base
+ * @var bool $canApprove @var bool $canGenerate @var int $maxManual @var string $base @var array $publish
  */
 $mand   = $validation ? json_decode($validation['mandatory'], true) : [];
 $qual   = $validation ? json_decode($validation['quality'], true) : [];
@@ -31,6 +31,7 @@ $reviewable = in_array($g['status'], ['needs_review', 'manual_review'], true);
         </div>
     <?php endif ?>
     <?php if (in_array($g['status'], ['queued', 'generating'], true)): ?><div class="alert alert-info">Being written in the background. Reload this page in a minute or two.</div><?php endif ?>
+    <?= view('Datacrest\Automation\Views\generations\_publish', ['g' => $g, 'base' => $base, 'publish' => $publish]) ?>
 
     <?php if ($content): ?>
     <div class="row">

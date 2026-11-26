@@ -33,9 +33,14 @@ final class Schema
         'course_generations',
     ];
 
+    /** Milestone 4 (publishing), drop order. */
+    public const AUTO_COURSE_M4_TABLES = [
+        'course_publications',
+    ];
+
     /** @return list<string> every automation table */
     public static function all(): array
     {
-        return [...self::FOUNDATION_TABLES, ...self::AUTO_COURSE_M2_TABLES, ...self::AUTO_COURSE_M3_TABLES];
+        return [...self::FOUNDATION_TABLES, ...self::AUTO_COURSE_M2_TABLES, ...self::AUTO_COURSE_M3_TABLES, ...self::AUTO_COURSE_M4_TABLES];
     }
 }

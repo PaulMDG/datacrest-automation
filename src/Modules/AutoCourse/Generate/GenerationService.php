@@ -29,6 +29,7 @@ use Datacrest\Automation\Modules\AutoCourse\Recommend\TransitionException;
 use Datacrest\Automation\Modules\AutoCourse\Text\TitleText;
 use InvalidArgumentException;
 use Throwable;
+use Datacrest\Automation\Foundation\Support\Tx;
 
 /**
  * Full course generation (modes A from an approved recommendation, B a title typed by an admin, C bulk — all through
@@ -38,7 +39,10 @@ use Throwable;
  *   queued → generating → needs_review | manual_review | content_approved (controlled_auto only)
  *   needs_review/manual_review → content_approved | rejected | queued (revision requested)
  *   queued/generating → failed → queued (retry)
- * Milestone 4 continues from content_approved (upload → import → published).
+ * Milestone 4 (PublishService) continues from content_approved:
+ *   content_approved → uploading → awaiting_import → published | publish_problem
+ *   uploading → upload_failed → uploading (retry);  awaiting_import ⇄ import_problem
+ *   awaiting_import/import_problem/upload_failed → content_approved (withdrawn before import)
  */
 class GenerationService
 {
@@ -54,10 +58,35 @@ class GenerationService
         'rejected'         => 'Rejected',
         'failed'           => 'Failed',
         'cancelled'        => 'Cancelled',
-        'uploading'        => 'Uploading',
-        'awaiting_import'  => 'Awaiting import',
+        'uploading'        => 'Sending to the website',
+        'upload_failed'    => 'Upload failed',
+        'awaiting_import'  => 'Waiting for the importer',
+        'import_problem'   => 'Import problem',
+        'publish_problem'  => 'Published – needs attention',
         'published'        => 'Published',
     ];
+
+    /** Publishing actions (used by PublishService through move()). action => allowed from-statuses. */
+    public const PUBLISH_ACTIONS = [
+        'send'            => ['content_approved'],
+        'retry_upload'    => ['upload_failed'],
+        'uploaded'        => ['uploading'],
+        'upload_fail'     => ['uploading'],
+        'import_problem'  => ['awaiting_import'],
+        'import_resumed'  => ['import_problem'],
+        'published'       => ['awaiting_import', 'import_problem', 'publish_problem'],
+        'publish_problem' => ['awaiting_import', 'import_problem', 'published'],
+        'withdraw'        => ['awaiting_import', 'import_problem', 'upload_failed'],
+    ];
+
+    private const PUBLISH_TO = [
+        'send' => 'uploading', 'retry_upload' => 'uploading', 'uploaded' => 'awaiting_import', 'upload_fail' => 'upload_failed',
+        'import_problem' => 'import_problem', 'import_resumed' => 'awaiting_import', 'published' => 'published',
+        'publish_problem' => 'publish_problem', 'withdraw' => 'content_approved',
+    ];
+
+    /** @var (callable(int, bool): void)|null called after content approval (manual or automatic), outside the transaction */
+    private $afterApproval = null;
 
     private const ACTIONS = [
         'start'          => ['queued', 'generating'],
@@ -71,7 +100,7 @@ class GenerationService
         'fail'           => ['queued', 'generating'],
         'retry'          => ['failed'],
         'reopen'         => ['content_approved'],
-    ];
+    ] + self::PUBLISH_ACTIONS;
 
     public function __construct(
         private readonly BaseConnection $db,
@@ -161,14 +190,14 @@ class GenerationService
             throw new InvalidArgumentException('Not queued: ' . implode('; ', $chk['problems']) . '.');
         }
         $i = $chk['input'];
-        $this->db->transBegin();
+        Tx::begin($this->db);
         try {
             $id = $this->insertAndQueue(['recommendation_id' => null, 'source' => 'direct', 'title' => $i['title'], 'area_id' => $i['area_id'],
                 'duration' => $i['duration'], 'audience_hint' => $i['audience'], 'instructions' => $i['instructions'],
                 'idempotency_key' => 'direct:' . sha1(TitleText::normalise($i['title']) . '|' . substr($this->clock->sql(), 0, 16))], $actor);
-            $this->db->transCommit();
+            Tx::commit($this->db);
         } catch (Throwable $e) {
-            $this->db->transRollback();
+            Tx::rollback($this->db);
 
             throw $e;
         }
@@ -261,12 +290,56 @@ class GenerationService
         if ($gen['recommendation_id']) {
             $this->recTransition((int) $gen['recommendation_id'], 'generated');
         }
+        if ($action === 'auto_approve') {
+            $this->approved($id, true);
+        }
 
         return ['generation_id' => $id, 'status' => self::ACTIONS_TO[$action], 'quality' => $val['quality_score'], 'mandatory_ok' => $val['mandatory_ok'],
             'versions' => (int) $gen['current_version'], 'cost_usd' => (float) $gen['cost_usd']];
     }
 
     private const ACTIONS_TO = ['to_review' => 'needs_review', 'to_manual' => 'manual_review', 'auto_approve' => 'content_approved'];
+
+    // ------------------------------------------------------------------ publishing hooks (Milestone 4)
+
+    /** PublishService registers itself here so approval can hand the course straight on (when configured). */
+    public function onApproved(callable $fn): void
+    {
+        $this->afterApproval = $fn;
+    }
+
+    /**
+     * Publishing status change (locked, with history/audit/events). Only the publishing actions are accepted here.
+     *
+     * @param (callable(array): void)|null $inTx extra work inside the same transaction
+     */
+    public function move(int $id, string $action, Actor $actor, ?string $note = null, array $fields = [], ?callable $inTx = null): array
+    {
+        if (! isset(self::PUBLISH_ACTIONS[$action])) {
+            throw new TransitionException("Unknown publishing action {$action}.");
+        }
+
+        return $this->transition($id, $action, $actor, $note, $fields, $inTx);
+    }
+
+    /** Recommendation follow-up when the course goes live (no-op if it is in another state). */
+    public function markRecommendationPublished(?int $recId): void
+    {
+        if ($recId) {
+            $this->recTransition($recId, 'published');
+        }
+    }
+
+    private function approved(int $id, bool $automatic): void
+    {
+        if ($this->afterApproval !== null) {
+            try {
+                ($this->afterApproval)($id, $automatic);
+            } catch (Throwable) {
+                // never undo an approval because the hand-over failed; PublishService records its own problem
+            }
+        }
+    }
 
     // ------------------------------------------------------------------ admin actions
 
@@ -284,6 +357,7 @@ class GenerationService
         }
         $row = $this->transition($id, 'approve', $actor, $note, ['content_approved_by' => $actor->userId, 'content_approved_at' => $this->clock->sql(),
             'expert_reviewed_by' => $expert !== '' ? mb_substr($expert, 0, 190) : null]);
+        $this->approved($id, false);
 
         return $row;
     }
@@ -495,9 +569,9 @@ class GenerationService
         $to ??= match ($action) {
             'start' => 'generating', 'to_review' => 'needs_review', 'to_manual' => 'manual_review', 'auto_approve', 'approve' => 'content_approved',
             'reject' => 'rejected', 'revise', 'retry' => 'queued', 'fail' => 'failed', 'reopen' => 'needs_review',
-            default => throw new TransitionException("Unknown action {$action}."),
+            default => self::PUBLISH_TO[$action] ?? throw new TransitionException("Unknown action {$action}."),
         };
-        $this->db->transBegin();
+        Tx::begin($this->db);
         try {
             $row = $this->db->query('SELECT * FROM course_generations WHERE id = ? AND brand_code = ? FOR UPDATE', [$id, $this->brandCode])->getRowArray();
             if (! $row) {
@@ -522,7 +596,7 @@ class GenerationService
             if ($row['status'] !== $to || $action === 'edit') {
                 $this->addHistory($id, $row['status'], $to, $action, $actor, $note);
             }
-            if (in_array($action, ['approve', 'reject', 'auto_approve', 'fail', 'retry', 'revise'], true)) {
+            if (in_array($action, ['approve', 'reject', 'auto_approve', 'fail', 'retry', 'revise', 'send', 'retry_upload', 'withdraw', 'published'], true)) {
                 $this->audit->log($actor, 'generation.' . $action, 'generation', $id, ['status' => $row['status']], ['status' => $to, 'note' => $note]);
             }
             if (in_array($action, ['approve', 'auto_approve'], true)) {
@@ -531,15 +605,26 @@ class GenerationService
             if ($action === 'fail') {
                 $this->outbox->record('CoursePublishingFailed', ['generation_id' => $id, 'stage' => 'generation', 'error_code' => 'generation_failed'], $row['gen_uid']);
             }
+            $stage = ['upload_fail' => 'upload', 'import_problem' => 'import', 'publish_problem' => 'verification'][$action] ?? null;
+            if ($stage !== null && $row['status'] !== $to) {
+                $this->outbox->record('CoursePublishingFailed', ['generation_id' => $id, 'stage' => $stage, 'error_code' => $stage . '_problem'], $row['gen_uid']);
+            }
+            if ($action === 'uploaded') {
+                $this->outbox->record('CourseUploaded', ['generation_id' => $id, 'drive_file_id' => $fields['drive_file_id'] ?? null], $row['gen_uid']);
+            }
+            if ($action === 'published' && $row['status'] !== 'published') {
+                $this->outbox->record('CoursePublished', ['generation_id' => $id, 'course_id' => $fields['course_id'] ?? $row['course_id'],
+                    'url' => $fields['published_url'] ?? $row['published_url'], 'recommendation_id' => $row['recommendation_id']], $row['gen_uid']);
+            }
             $updated = array_merge($row, $set);
             if ($inTx) {
                 $inTx($updated);
             }
-            $this->db->transCommit();
+            Tx::commit($this->db);
 
             return $updated;
         } catch (Throwable $e) {
-            $this->db->transRollback();
+            Tx::rollback($this->db);
 
             throw $e;
         }
@@ -553,7 +638,7 @@ class GenerationService
 
     private function saveVersion(array $gen, CourseContent $c, string $origin, ?int $usageId, ?string $prompt, ?string $model, ?string $note, float $cost, ?int $editedBy = null): void
     {
-        $this->db->transBegin();
+        Tx::begin($this->db);
         try {
             $row = $this->db->query('SELECT current_version FROM course_generations WHERE id = ? FOR UPDATE', [$gen['id']])->getRow();
             $no  = (int) $row->current_version + 1;
@@ -565,9 +650,9 @@ class GenerationService
             if ($origin !== 'admin_edit') {
                 $this->outbox->record('CourseGenerated', ['generation_id' => (int) $gen['id'], 'version' => $no, 'origin' => $origin], $gen['gen_uid']);
             }
-            $this->db->transCommit();
+            Tx::commit($this->db);
         } catch (Throwable $e) {
-            $this->db->transRollback();
+            Tx::rollback($this->db);
 
             throw $e;
         }
