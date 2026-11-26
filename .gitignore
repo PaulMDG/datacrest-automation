@@ -10,3 +10,7 @@ google-service-account.json
 composer.phar
 .env.testing
 .phpunit.cache/
+# Google OAuth client / token files must never be committed (keep them in /etc/datacrest-automation)
+client_secret_*.json
+google-oauth-*.json
+.google-oauth-pending.json

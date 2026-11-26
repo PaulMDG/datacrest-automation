@@ -17,7 +17,7 @@ Modular monolith inside each site. No microservices, no new daemons (cron + floc
   src/Modules/AutoCourse/   all course-specific logic, controllers, views, commands, migrations
   docs/automation/  these documents
 Each site:  Config/Autoload.php  psr4 'Datacrest\Automation' => '/var/www/datacrest-automation/src'
-            Config/Routes.php    one route group  /admin/automation/...  (adminauth + automation filter)
+            Config/Routes.php    one line: AutomationRoutes::register($routes) → /admin/automation/... (adminauth + csrf + automation filter)
             .env                 automation.* settings (no secrets in Git)
             its own DB           its own automation_* / course_* tables (brand isolation by construction)
 ```
@@ -35,7 +35,7 @@ publishing destination; nothing the AI returns can change it. The brand row is a
 | Module registry | `automation_modules` (code, name, version, installed_at, enabled, depends_on). Only `AUTO_COURSE` registered. Future modules are documented, not created. |
 | Entitlements | `automation_module_entitlements` (module_code, brand_code, enabled, config JSON, paused). Local only — no remote licence server, no kill switch over existing site features. |
 | Permissions | `automation_user_permissions` (userID, permission). Permissions: `auto_course.view`, `.recommend`, `.approve_recommendation`, `.generate`, `.approve_content`, `.publish`, `.settings`. Checked in a route filter, every controller action, every job and every CLI command (`ModuleGate::assert(code, permission)`). |
-| AI client | `AiClient` interface + `OpenAiProvider` (Chat Completions with `response_format: json_schema` strict). Per-task model map in settings, timeouts, retry with exponential backoff + jitter, honours `Retry-After` on 429, prompt version ids, per-call usage row. Existing `OpenAIService` stays untouched for the importer/FAQs. |
+| AI client | `AiClient` (budget, data policy, schema re-validation, usage) over an `AiProvider` interface + `OpenAiProvider` (Chat Completions with `response_format: json_schema` strict). Per-task model map in settings, timeouts, retry with exponential backoff + jitter, honours `Retry-After` on 429, prompt version ids, per-call usage row. Existing `OpenAIService` stays untouched for the importer/FAQs. |
 | Usage + budget | `ai_usage_logs` (brand, module, task, model, prompt_version, tokens in/out, est. cost, job id, ok/error). Price table in settings (not hard-coded). Daily/monthly caps checked **before** each call; at 100 % new AI jobs pause (stay queued), alerts at 50/80/95/100 %. |
 | Jobs | `automation_jobs` + `automation_job_attempts`: type, payload JSON, priority, status, available_at, reserved_by/until (lease), attempts/max, idempotency_key UNIQUE, last_error. Claim with `SELECT … FOR UPDATE SKIP LOCKED` (MySQL 8). Worker `spark automation:work --max-seconds 55 --max-jobs N` every minute under flock; stale leases recovered; dead-letter = status `dead`. Emergency pause checked before each job. |
 | Audit log | `automation_audit_logs` (who, action, entity, before/after JSON, IP, UTC time). |

@@ -41,3 +41,8 @@ The older `new.` staging sites still share the LIVE database and are not used fo
   `… finish '<address>'` → `… check`.
 - Status: NOT needed if the folders move to a Shared Drive (owner plans this). Only use if they stay in My Drive.
 - After moving folders to the Shared Drive: add the robot as Content manager, then run `php8.5 /var/www/datacrest-automation/bin/drive-check.php` (read-only).
+
+## AUTO_COURSE module on staging (Milestone 1)
+Both staging copies load the module from /var/www/datacrest-automation/src (psr4) and have `automation.*` keys in
+their .env. Status page: http://127.0.0.1:8096/admin/automation (SFA) and :8097 (DA) — staff login + `auto_course.view`
++ module enabled. Commands: see MILESTONE_1.md. No worker cron is installed on staging; run `automation:work` by hand.
