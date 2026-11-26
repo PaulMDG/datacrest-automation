@@ -144,6 +144,16 @@ final class GoogleTest extends CIUnitTestCase
         $this->assertNull($d->folder('gone'), 'not found = null, not an error');
     }
 
+    public function testGoogleTokensAreRedactedFromStoredErrors(): void
+    {
+        $msg = \Datacrest\Automation\Foundation\Support\Util::safeError(new \RuntimeException(
+            'failed with ya29.a0AfB_byC1234567890abcdef and refresh 1//0gAbCdEfGhIjKlMnOp and Bearer ya29.zzzzzzzzzzzz'));
+        $this->assertStringNotContainsString('a0AfB', $msg);
+        $this->assertStringNotContainsString('0gAbCd', $msg);
+        $this->assertStringContainsString('ya29.***', $msg);
+        $this->assertStringContainsString('1//***', $msg);
+    }
+
     public function testSheetsReadsFormattedValues(): void
     {
         $t = (new FakeTransport())->push(200, ['values' => [['Hold', 'Status'], [false, 'Added']]]);

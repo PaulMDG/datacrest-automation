@@ -1,4 +1,4 @@
-# Milestone 5 — Overview, reports, settings and pause controls (built on staging, awaiting review)
+# Milestone 5 — Overview, reports, settings and pause controls (approved by owner 2026-11-27)
 
 Branch `milestone-5-admin`, built on top of M1–M4. It runs on the staging copies only. Live is untouched.
 

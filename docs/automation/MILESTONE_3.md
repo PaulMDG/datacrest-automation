@@ -142,7 +142,7 @@ php8.5 spark automation:permission grant <userID> auto_course.generate      # an
 Still to confirm with the owner: **are certificates issued?** If yes, the certificate rule can allow neutral wording.
 
 ## Rollback
-`php8.5 spark migrate:rollback -n 'Datacrest\Automation'` drops only the 4 Milestone 3 tables.
+`php8.5 spark automation:uninstall --steps 1 --yes` drops only the 4 Milestone 3 tables, when M3 is the newest installed (corrected in M6). Never use `spark migrate:rollback` for the module: it rolls back by batch, ignores `-n`, and can undo the site's own migrations (see MILESTONE_6.md).
 The M2 recommendation statuses added in this milestone (`content_rejected`, `retry_system`) are code only.
 
 ## Decisions taken (change if you disagree)

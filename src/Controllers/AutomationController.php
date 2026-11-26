@@ -67,7 +67,7 @@ abstract class AutomationController extends Controller
             || $e instanceof ModuleUnavailableException || $e instanceof PermissionDeniedException) {
             return $e->getMessage();
         }
-        log_message('error', '[automation] ' . get_class($e) . ': ' . $e->getMessage());
+        log_message('error', '[automation] ' . \Datacrest\Automation\Foundation\Support\Util::safeError($e, 1000));
 
         return 'Something went wrong; nothing was changed. The error was logged.';
     }

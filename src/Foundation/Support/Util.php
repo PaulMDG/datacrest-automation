@@ -51,8 +51,9 @@ final class Util
     public static function redactString(string $s): string
     {
         return (string) preg_replace(
-            ['/sk-[A-Za-z0-9_\-]{16,}/', '/AIza[0-9A-Za-z_\-]{30,}/', '/-----BEGIN [A-Z ]+-----.*?-----END [A-Z ]+-----/s', '/(Bearer\s+)[A-Za-z0-9._\-]+/i'],
-            ['sk-***', 'AIza***', '[key removed]', '$1***'],
+            ['/sk-[A-Za-z0-9_\-]{16,}/', '/AIza[0-9A-Za-z_\-]{30,}/', '/-----BEGIN [A-Z ]+-----.*?-----END [A-Z ]+-----/s', '/(Bearer\s+)[A-Za-z0-9._\-]+/i',
+                '/ya29\.[A-Za-z0-9._\-]{10,}/', '/\b1\/\/[A-Za-z0-9._\-]{10,}/'],
+            ['sk-***', 'AIza***', '[key removed]', '$1***', 'ya29.***', '1//***'],
             $s
         );
     }

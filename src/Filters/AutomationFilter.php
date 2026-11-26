@@ -46,7 +46,7 @@ class AutomationFilter implements FilterInterface
         } catch (PermissionDeniedException) {
             return service('response')->setStatusCode(403)->setBody('You do not have permission for this automation page. Ask an administrator.');
         } catch (\Throwable $e) {
-            log_message('error', '[automation] filter: ' . $e->getMessage());
+            log_message('error', '[automation] filter: ' . \Datacrest\Automation\Foundation\Support\Util::safeError($e, 500));
 
             throw PageNotFoundException::forPageNotFound(); // e.g. tables not installed yet
         }

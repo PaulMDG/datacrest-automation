@@ -139,7 +139,7 @@ Cron lines to add at go-live (installed by the owner):
 For live, each site's DB user needs a SELECT grant on the other site's `courses` and `faculties` columns before cross-brand matching can work. That grant needs explicit authorisation. Without it, cross-brand matching is simply off.
 
 ## Rollback
-`php8.5 spark migrate:rollback -n 'Datacrest\Automation'` drops only the 3 Milestone 2 tables. Run it again to drop the Milestone 1 tables.
+`php8.5 spark automation:uninstall --steps 1 --yes` drops only the 3 Milestone 2 tables, when M2 is the newest installed (corrected in M6). Never use `spark migrate:rollback` for the module: it rolls back by batch, ignores `-n`, and can undo the site's own migrations (see MILESTONE_6.md).
 On staging, `REVOKE` the cross-brand SELECT grants.
 
 ## Decisions taken (change if you disagree)

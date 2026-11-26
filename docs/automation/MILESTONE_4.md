@@ -189,6 +189,6 @@ The worker (`automation:work`) runs the upload jobs. The cron lines (installed b
 5. Turn on `auto_course.publishing.enabled`; add the monitor to cron.
 
 ## Rollback
-- **Data:** `php8.5 spark migrate:rollback -n 'Datacrest\Automation'` drops only `course_publications`.
+- **Data:** `php8.5 spark automation:uninstall --steps 1 --yes` drops only `course_publications` (corrected in M6). Never use `spark migrate:rollback` for the module: it rolls back by batch, ignores `-n`, and can undo the site's own migrations (see MILESTONE_6.md).
 - **Publishing:** setting `auto_course.publishing.enabled = false` stops all uploads at once. Files already uploaded stay in the folder. Withdraw any not yet posted.
 - **Importer:** restore the `*.pre-m4` files. Without `$extraFolderIds`, the importer ignores the AI folder.

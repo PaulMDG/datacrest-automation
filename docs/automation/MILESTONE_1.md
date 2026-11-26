@@ -65,7 +65,7 @@ Cron line for when the module goes live (the owner installs it; not installed an
 
 ## Rollback (staging now, live later)
 `php8.5 spark automation:module disable AUTO_COURSE`: the page returns 404 and jobs wait.
-`php8.5 spark migrate:rollback -n 'Datacrest\Automation'` drops only the 10 new tables.
+`php8.5 spark automation:uninstall --all --yes` drops only the automation tables (corrected in M6). Never use `spark migrate:rollback` for the module: it rolls back by batch, ignores `-n`, and can undo the site's own migrations (see MILESTONE_6.md).
 To finish, restore the four `.pre-automation` files.
 
 ## Decisions taken (change if you disagree)

@@ -210,6 +210,40 @@ final class PublishTest extends AutomationTestCase
         $this->assertSame(0, $this->s->publisher()->monitor()['checked'], 'nothing left to watch');
     }
 
+    /** The whole journey once, then the same course seen through the reports, audit log and event outbox. */
+    public function testEndToEndFromRequestToPublishedShowsInReports(): void
+    {
+        $id = $this->approvedCourse();           // request → AI ideas → approve → write → review → approve content
+        $this->s->publisher()->send($id, Actor::user(1));
+        $this->c->worker()->run(5, 5);           // upload
+        $this->importerScan();                   // the real importer lists it
+        [$courseId] = $this->importerPost();     // and posts it
+        $this->assertSame(1, $this->s->publisher()->monitor()['published']);
+
+        $in = $this->s->insights();
+        $p  = $in->published(['from' => '2026-11-26', 'to' => '2026-11-26']);
+        $this->assertSame(1, $p['total']);
+        $this->assertSame($courseId, (int) $p['rows'][0]['course_id']);
+        $c = $in->costs('2026-11-26', '2026-11-26');
+        $this->assertSame(3, $c['totals']['calls'], 'recommend + generate + review');
+        $this->assertSame(1, $c['published']);
+        $this->assertGreaterThan(0, $c['per_course']);
+        foreach (['decide', 'approved', 'writing', 'review', 'ready', 'sending', 'attention'] as $stage) {
+            $this->assertSame(0, $in->pipeline()[$stage]['count'], $stage);
+        }
+        $this->assertSame(1, $in->pipeline()['published']['count']);
+        $this->assertSame([], $in->overview()['actions']);
+
+        $actions = array_column($in->audit([], 1, 200)['rows'], 'action');
+        foreach (['recommendation.approve', 'generation.queued', 'generation.approve', 'generation.send', 'publication.uploaded', 'generation.published', 'recommendation.published'] as $a) {
+            $this->assertContains($a, $actions);
+        }
+        $events = array_column($this->db->table('automation_event_outbox')->orderBy('id')->get()->getResultArray(), 'event_type');
+        $order  = array_values(array_intersect($events, ['CourseRecommendationCreated', 'CourseGenerationRequested', 'CourseApproved', 'CourseUploaded', 'CoursePublished']));
+        $this->assertSame(['CourseRecommendationCreated', 'CourseGenerationRequested', 'CourseApproved', 'CourseUploaded', 'CoursePublished'], array_values(array_unique($order)));
+        $this->assertSame(0, $this->db->table('automation_jobs')->whereIn('status', ['queued', 'running', 'dead'])->countAllResults(), 'no job left behind');
+    }
+
     public function testReadinessPermissionAndManualModeGuards(): void
     {
         $id = $this->approvedCourse();

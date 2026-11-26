@@ -29,6 +29,31 @@ final class MigrationTest extends AutomationTestCase
         }
     }
 
+    public function testUninstallerUndoesOnlyModuleMigrationsNewestFirst(): void
+    {
+        // A site migration recorded in a LATER batch than ours: migrate:rollback would undo it first.
+        $this->db->query('CREATE TABLE IF NOT EXISTS site_canary (id INT PRIMARY KEY)');
+        $this->db->table('migrations')->insert(['version' => '2027-01-01-000001', 'class' => 'App\\Database\\Migrations\\SiteCanary', 'group' => 'tests',
+            'namespace' => 'App', 'time' => time(), 'batch' => 99]);
+        $u = new \Datacrest\Automation\Foundation\Support\Uninstaller($this->db);
+        try {
+            $this->assertCount(4, $u->installed());
+            $this->assertSame(['Datacrest\\Automation\\Database\\Migrations\\CreateAutoCoursePublications'], $u->rollback(1));
+            $this->assertFalse($this->db->tableExists('course_publications', false));
+            $this->assertTrue($this->db->tableExists('course_generations', false), 'only the newest step');
+            $u->rollback();
+            foreach (\Datacrest\Automation\Foundation\Support\Schema::all() as $t) {
+                $this->assertFalse($this->db->tableExists($t, false), "{$t} still there");
+            }
+            $this->assertSame([], $u->installed());
+            $this->assertTrue($this->db->tableExists('site_canary', false), 'site table untouched');
+            $this->assertSame(1, $this->db->table('migrations')->where('namespace', 'App')->countAllResults(), 'site migration record untouched');
+        } finally {
+            $this->db->query('DROP TABLE IF EXISTS site_canary');
+            $this->db->table('migrations')->where('namespace', 'App')->delete();
+        }
+    }
+
     public function testAllTablesAreUtf8mb4InnoDb(): void
     {
         $rows = $this->db->query("SELECT table_name AS t, engine AS e, table_collation AS c FROM information_schema.tables
