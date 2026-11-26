@@ -194,13 +194,17 @@ class ContentValidator
                 $problems[] = ucfirst($k) . ': ' . $b['reason'];
             }
         }
+        if ($q['long']) {
+            $problems[] = 'Shorten to the house style (topics at most ' . self::LONG['topic'] . ' characters, a phrase not a sentence; module titles at most '
+                . self::LONG['module'] . '): ' . implode('; ', array_slice($q['long'], 0, 8)) . (count($q['long']) > 8 ? '; …' : '') . '.';
+        }
         foreach ((array) ($aiReview['issues'] ?? []) as $issue) {
             $problems[] = 'Reviewer: ' . mb_substr((string) $issue, 0, 250);
         }
 
         return ['mandatory' => $m, 'mandatory_ok' => $mandatoryOk, 'quality' => $q['breakdown'], 'quality_score' => $q['score'],
             'threshold' => $this->threshold(), 'similar' => ['title' => array_slice($dup['matches'], 0, 6), 'content' => $content],
-            'specialist' => $spec, 'problems' => $problems];
+            'specialist' => $spec, 'problems' => $problems, 'long' => $q['long']];
     }
 
     /** @return list<string> */
@@ -284,6 +288,37 @@ class ContentValidator
     }
 
     /** @return array{score: float, breakdown: array<string, array{score: float, weight: float, reason: string, source: string}>} */
+    /** House-style lengths. Longer text is allowed through (the site accepts it) but lowers the score and is sent back for shortening. */
+    public const LONG = ['topic' => 120, 'module' => 100, 'audience' => 160, 'objective' => 200];
+
+    /** @return list<string> items longer than the house style, named so the AI can find them */
+    public static function overLong(CourseContent $c): array
+    {
+        $out = [];
+        foreach ($c->modules as $i => $m) {
+            if (mb_strlen($m['title']) > self::LONG['module']) {
+                $out[] = 'module ' . ($i + 1) . ' title';
+            }
+            foreach ($m['topics'] as $t) {
+                if (mb_strlen($t) > self::LONG['topic']) {
+                    $out[] = 'module ' . ($i + 1) . ' topic "' . mb_substr($t, 0, 40) . '…"';
+                }
+            }
+        }
+        foreach ($c->audience as $x) {
+            if (mb_strlen($x) > self::LONG['audience']) {
+                $out[] = 'target audience "' . mb_substr($x, 0, 40) . '…"';
+            }
+        }
+        foreach ([...$c->objectives, ...$c->outcomes] as $x) {
+            if (mb_strlen($x) > self::LONG['objective']) {
+                $out[] = 'objective "' . mb_substr($x, 0, 40) . '…"';
+            }
+        }
+
+        return $out;
+    }
+
     private function quality(CourseContent $c, ContentStyle $style, ?array $ai, float $contentSim, float $titleSim, float $coverage): array
     {
         $aiScore = static fn (string $k): ?float => isset($ai[$k]['score']) ? (float) max(0, min(100, $ai[$k]['score'])) : null;
@@ -294,7 +329,8 @@ class ContentValidator
         $topics   = array_merge(...array_map(static fn ($m) => array_map([TitleText::class, 'normalise'], $m['topics']), $c->modules ?: [['topics' => []]]));
         $repeats  = count($topics) - count(array_unique($topics));
         [$a, $b]  = $style->range('modules', $c->duration);
-        $structL  = 100 - 25 * (int) (count($c->modules) < $a || count($c->modules) > $b) - min(40, 8 * $repeats);
+        $long     = self::overLong($c);
+        $structL  = 100 - 25 * (int) (count($c->modules) < $a || count($c->modules) > $b) - min(40, 8 * $repeats) - min(30, 5 * count($long));
         // Practical (local): share of modules with a practical element.
         $withPrac = count(array_filter($c->modules, fn ($m) => preg_match(self::PRACTICAL, $m['title'] . ' ' . implode(' ', $m['topics']))));
         $pracL    = $c->modules ? 100 * $withPrac / count($c->modules) : 0;
@@ -327,7 +363,8 @@ class ContentValidator
             'relevance'   => ['score' => $blend($aiScore('relevance'), 100 * min(1, $coverage / 0.8)), 'source' => $ai ? 'ai+rules' : 'rules',
                 'reason' => $aiWhy('relevance') ?: sprintf('Introduction covers %d%% of the title words.', round($coverage * 100))],
             'structure'   => ['score' => $blend($aiScore('structure'), max(0, $structL)), 'source' => $ai ? 'ai+rules' : 'rules',
-                'reason' => trim($aiWhy('structure') . ($repeats ? " {$repeats} topic(s) repeated across modules." : ''))],
+                'reason' => trim($aiWhy('structure') . ($repeats ? " {$repeats} topic(s) repeated across modules." : '')
+                    . ($long ? ' ' . count($long) . ' item(s) longer than the house style.' : ''))],
             'practical'   => ['score' => $blend($aiScore('practical'), round($pracL, 1)), 'source' => $ai ? 'ai+rules' : 'rules',
                 'reason' => trim($aiWhy('practical') . " {$withPrac} of " . count($c->modules) . ' modules have a practical element.')],
             'originality' => ['score' => round($orig, 1), 'source' => 'rules',
@@ -346,6 +383,6 @@ class ContentValidator
         unset($v);
         $total = array_sum($weights) ?: 1;
 
-        return ['score' => round($sum / $total, 1), 'breakdown' => $b];
+        return ['score' => round($sum / $total, 1), 'breakdown' => $b, 'long' => $long];
     }
 }

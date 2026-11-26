@@ -31,16 +31,17 @@ final class GeneratePrompt
             'type' => 'object', 'additionalProperties' => false,
             'required' => ['intro', 'target_audience', 'objectives', 'learning_outcomes', 'methodology', 'modules'],
             'properties' => [
-                'intro'             => ['type' => 'array', 'minItems' => $iMin, 'maxItems' => $iMax, 'items' => $str(1200)],
-                'target_audience'   => ['type' => 'array', 'minItems' => $aMin, 'maxItems' => $aMax, 'items' => $str(160)],
-                'objectives'        => ['type' => 'array', 'minItems' => $oMin, 'maxItems' => $oMax, 'items' => $str(200)],
-                'learning_outcomes' => ['type' => 'array', 'minItems' => $style->includeOutcomes ? $lMin : 0, 'maxItems' => $lMax, 'items' => $str(200)],
-                'methodology'       => $str(900),
+                // Hard caps are sanity limits only (garbage is rejected); the house-style lengths are quality rules in ContentValidator.
+                'intro'             => ['type' => 'array', 'minItems' => $iMin, 'maxItems' => $iMax, 'items' => $str(2000)],
+                'target_audience'   => ['type' => 'array', 'minItems' => $aMin, 'maxItems' => $aMax, 'items' => $str(300)],
+                'objectives'        => ['type' => 'array', 'minItems' => $oMin, 'maxItems' => $oMax, 'items' => $str(350)],
+                'learning_outcomes' => ['type' => 'array', 'minItems' => $style->includeOutcomes ? $lMin : 0, 'maxItems' => $lMax, 'items' => $str(350)],
+                'methodology'       => $str(1500),
                 'modules'           => ['type' => 'array', 'minItems' => $mMin, 'maxItems' => $mMax, 'items' => [
                     'type' => 'object', 'additionalProperties' => false, 'required' => ['title', 'topics'],
                     'properties' => [
-                        'title'  => $str(110),
-                        'topics' => ['type' => 'array', 'minItems' => $tMin, 'maxItems' => $tMax, 'items' => $str(160)],
+                        'title'  => $str(200),
+                        'topics' => ['type' => 'array', 'minItems' => $tMin, 'maxItems' => $tMax, 'items' => $str(300)],
                     ],
                 ]],
             ],

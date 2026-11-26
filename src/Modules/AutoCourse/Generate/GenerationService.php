@@ -259,7 +259,8 @@ class GenerationService
         while (true) {
             $gen = $this->find($id);
             $val = $this->validateCurrent($gen, $style, $brief, $job, true);
-            $ok  = $val['mandatory_ok'] && $val['quality_score'] >= $val['threshold'];
+            // Over-long items also get an automatic revision (to shorten them), but on their own never send a course to manual review.
+            $ok  = $val['mandatory_ok'] && $val['quality_score'] >= $val['threshold'] && empty($val['long']);
             if ($ok || (int) $gen['ai_revisions'] >= $max) {
                 break;
             }

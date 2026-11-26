@@ -333,6 +333,37 @@ final class GenerationTest extends AutomationTestCase
         $this->s->generations()->edit((int) $g['id'], ContentFactory::valid(self::TITLE), (int) $g['version'], Actor::user(1)); // stale form
     }
 
+    /** Live pilot finding: a real model wrote sentence-long topics. They are accepted, scored down and shortened by a revision. */
+    public function testOverLongTopicsAreShortenedByARevisionNotRejected(): void
+    {
+        $rec  = $this->approvedRec();
+        $long = ContentFactory::valid(self::TITLE);
+        $long['modules'][2]['topics'][1] = 'Participants will examine in considerable depth how outcome statements are drafted, substantiated with evidence from several independent sources and then reviewed';
+        $this->assertGreaterThan(160, mb_strlen($long['modules'][2]['topics'][1]));
+        $this->s->recommendations()->queueGeneration([$rec], Actor::user(1));
+        $this->ai->willReturn($long)->willReturn(ContentFactory::review())->willReturn(ContentFactory::valid(self::TITLE))->willReturn(ContentFactory::review());
+        $this->c->worker()->run(10, 5);
+
+        $g = $this->genFor($rec);
+        $this->assertSame('needs_review', $g['status'], (string) $g['last_error']);
+        $this->assertSame('2', (string) $g['current_version'], 'the long version was saved, then revised');
+        $this->assertSame('1', (string) $g['ai_revisions']);
+        $this->assertStringContainsString('Shorten to the house style', $this->ai->calls[3]['request']->user);
+        $this->assertStringContainsString('module 3 topic', $this->ai->calls[3]['request']->user);
+    }
+
+    public function testOverLongItemsAloneNeverForceManualReview(): void
+    {
+        $this->c->settings()->set('auto_course.generation.max_revisions', 0, Actor::cli());
+        $rec  = $this->approvedRec();
+        $long = ContentFactory::valid(self::TITLE);
+        $long['modules'][0]['topics'][0] = str_repeat('Detailed practical review of outcome evidence ', 4);
+        $this->s->recommendations()->queueGeneration([$rec], Actor::user(1));
+        $this->ai->willReturn($long)->willReturn(ContentFactory::review());
+        $this->c->worker()->run(10, 5);
+        $this->assertSame('needs_review', $this->genFor($rec)['status'], 'staff see it in normal review and can edit the topic');
+    }
+
     public function testDirectModeChecksThenQueues(): void
     {
         $gen = $this->s->generations();
