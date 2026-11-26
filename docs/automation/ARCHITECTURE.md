@@ -148,6 +148,7 @@ lexical matching misses paraphrased duplicates.
 ## 9. Future module contracts (documented, not built)
 Events (outbox, JSON, `event_id`, `event_type`, `brand_code`, `occurred_at` UTC, `correlation_id`, `payload`):
 `CourseRecommendationCreated{recommendation_id, title, area_id}`, `CourseRecommendationApproved{…, approved_by}`,
+`CourseRecommendationRejected{…}` (added in M2),
 `CourseGenerationRequested{generation_id, source}`, `CourseGenerated{generation_id, version}`,
 `CourseValidated{generation_id, quality_score, passed}`, `CourseApproved{generation_id}`,
 `CourseDocumentUploaded{generation_id, drive_file_id}`,

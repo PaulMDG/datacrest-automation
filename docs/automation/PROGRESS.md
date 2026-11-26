@@ -4,11 +4,15 @@
 |---|---|---|
 | 0 Technical audit + architecture | Approved by owner | 2026-11-26 |
 | Prerequisites | Done: Git (module + both build copies + live snapshots), verified DB dumps, isolated staging DBs + local staging sites, test DB + PHPUnit harness. Drive upload route: owner will move folders to a Workspace Shared Drive (robot uploads directly); OAuth tool kept as fallback; run bin/drive-check.php after the move | 2026-11-26 |
-| 1 Foundation | Built and tested on staging, awaiting owner review — see MILESTONE_1.md (61 tests pass; installed on staging SFA + DA only) | 2026-11-26 |
-| 2–6 | Not started | |
+| 1 Foundation | Approved by owner — MILESTONE_1.md | 2026-11-26 |
+| 2 Catalogue analysis + Recommended Courses | Built and tested on staging, awaiting owner review — see MILESTONE_2.md (81 tests pass; staging only, canned AI answers) | 2026-11-26 |
+| 3–6 | Not started | |
 
 No live code, live database data, live crontab or Apache config was changed. Additive only: new MySQL databases/users
 (auto_stg_sfa, auto_stg_da, auto_test), Composer at /usr/local/bin/composer, two local PHP dev servers on 127.0.0.1.
 
 Milestone 1 (2026-11-26): module code on branch `milestone-1-foundation`; 10 new tables only in auto_stg_sfa, auto_stg_da
 and auto_test; 4 small edits in each STAGING site copy (backups `*.pre-automation`). Live untouched.
+
+Milestone 2 (2026-11-26): branch `milestone-2-recommendations`; 3 more new tables in staging/test DBs; staging-only SELECT
+grants between the two staging DBs for cross-brand titles. Live untouched (no tables, no grants).

@@ -46,3 +46,8 @@ The older `new.` staging sites still share the LIVE database and are not used fo
 Both staging copies load the module from /var/www/datacrest-automation/src (psr4) and have `automation.*` keys in
 their .env. Status page: http://127.0.0.1:8096/admin/automation (SFA) and :8097 (DA) — staff login + `auto_course.view`
 + module enabled. Commands: see MILESTONE_1.md. No worker cron is installed on staging; run `automation:work` by hand.
+
+## Milestone 2 on staging
+Cross-brand titles: each staging DB user has SELECT on 7 columns of the other staging DB's `courses` and 2 of `faculties`
+(`automation.crossBrandCode/crossBrandDatabase` in .env). `/var/www/auto-stg/stg_seed_fake_ai.php <core> <areaId>` runs one
+recommendation request with CANNED AI answers (no OpenAI key on staging; real AI calls need explicit authorisation).

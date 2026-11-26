@@ -40,7 +40,7 @@ class OpenAiProvider implements AiProvider
                 ['role' => 'user', 'content' => $request->user],
             ],
             'response_format'       => ['type' => 'json_schema', 'json_schema' => [
-                'name' => $request->schemaName, 'schema' => $request->schema, 'strict' => true,
+                'name' => $request->schemaName, 'schema' => self::providerSchema($request->schema), 'strict' => true,
             ]],
             'max_completion_tokens' => $request->maxOutputTokens,
         ];
@@ -71,6 +71,23 @@ class OpenAiProvider implements AiProvider
         }
 
         return $resp;
+    }
+
+    /**
+     * Strict mode does not accept every JSON-Schema keyword (string lengths in particular). They are removed from what
+     * is sent; AiClient still enforces the full schema locally on the answer.
+     */
+    public static function providerSchema(array $schema): array
+    {
+        $out = [];
+        foreach ($schema as $k => $v) {
+            if ($k === 'minLength' || $k === 'maxLength') {
+                continue;
+            }
+            $out[$k] = is_array($v) && $k !== 'enum' && $k !== 'required' && $k !== 'type' ? self::providerSchema($v) : $v;
+        }
+
+        return $out;
     }
 
     public function ping(): ?string

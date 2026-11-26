@@ -41,13 +41,13 @@ class HealthCheck
             $out[] = compact('check', 'status', 'detail');
         };
 
-        $missing = array_values(array_filter(Schema::FOUNDATION_TABLES, fn ($t) => ! $this->db->tableExists($t, false)));
+        $missing = array_values(array_filter(Schema::all(), fn ($t) => ! $this->db->tableExists($t, false)));
         if ($missing) {
             $add('tables', 'fail', 'Missing: ' . implode(', ', $missing) . '. Run: php spark automation:install');
 
             return $out;
         }
-        $add('tables', 'ok', count(Schema::FOUNDATION_TABLES) . ' automation tables present');
+        $add('tables', 'ok', count(Schema::all()) . ' automation tables present');
 
         try {
             $b = $this->brands->current();

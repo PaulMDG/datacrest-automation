@@ -10,6 +10,7 @@ $label = ['ok' => 'success', 'warn' => 'warning', 'fail' => 'danger'];
 ?>
 <div class="container-fluid">
     <h3>Automation status <small><?= esc($brand) ?></small></h3>
+    <p><a class="btn btn-primary btn-sm" href="<?= site_url('admin/automation/recommendations') ?>">Recommended Courses</a></p>
     <p class="text-muted">Read-only. Settings are changed with the <code>automation:*</code> commands until the settings page arrives (Milestone 5). Times are UTC.</p>
 
     <div class="alert alert-<?= $label[$overall] ?>">

@@ -27,6 +27,11 @@ class Automation extends BaseConfig
     /** 'schedulekeeper' (SFA) or 'coursescheduler' (DA). */
     public string $scheduler = '';
 
+    /** Optional read-only view of the OTHER brand's titles for cross-brand similarity (its DB name; needs a SELECT grant). */
+    public string $crossBrandCode = '';
+
+    public string $crossBrandDatabase = '';
+
     public string $openaiApiKey = '';
 
     public string $openaiBaseUrl = 'https://api.openai.com/v1';
@@ -63,6 +68,22 @@ class Automation extends BaseConfig
         'ai.budget.monthly_usd' => null,
         'ai.budget.alert_pcts'  => [50, 80, 95, 100],
 
+        // AUTO_COURSE recommendations (Milestone 2). Brand texts/lists are set by an admin; empty = not used.
+        'auto_course.brand.writing_guidelines'      => '',
+        'auto_course.brand.audiences'               => [],
+        'auto_course.brand.priority_industries'     => [],
+        'auto_course.priority_areas'                => [],   // facultyIDs looked at first in gap discovery
+        'auto_course.avoid_areas'                   => [],   // facultyIDs never recommended for
+        'auto_course.durations'                     => [5, 10],
+        'auto_course.limits.recommendations_per_day' => 50,
+        'auto_course.limits.max_per_request'        => 10,
+        'auto_course.scoring.weights'               => ['catalogue_gap' => 30, 'industry_relevance' => 25, 'professional_relevance' => 20, 'originality' => 15, 'feasibility' => 10],
+        'auto_course.duplicates.thresholds'         => ['duplicate' => 0.85, 'possible' => 0.65, 'related' => 0.45, 'other_area_extra' => 0.07],
+        'auto_course.require_reject_reason'         => false,
+        'auto_course.schedule.every_days'           => 7,
+        'auto_course.schedule.per_run'              => 5,
+        'auto_course.generation.est_tokens'         => ['in' => 4000, 'out' => 6000],
+
         // Notifications.
         'notify.recipients' => [],
 
@@ -77,7 +98,8 @@ class Automation extends BaseConfig
      * @var array<string, class-string>
      */
     public array $jobHandlers = [
-        'automation.ping' => \Datacrest\Automation\Foundation\Jobs\Handlers\PingHandler::class,
+        'automation.ping'       => \Datacrest\Automation\Foundation\Jobs\Handlers\PingHandler::class,
+        'auto_course.recommend' => \Datacrest\Automation\Modules\AutoCourse\Jobs\RecommendHandler::class,
     ];
 
     public function __construct()
