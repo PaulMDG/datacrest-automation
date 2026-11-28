@@ -23,3 +23,10 @@ Times are UTC. Same release as SFA (`/opt/datacrest-automation/current` → `rel
 ## Not done yet (needs the owner)
 - **Alert / summary recipients** (Settings → Notifications), as on SFA.
 - Recommendations #1 and #3 are waiting for a decision.
+
+## Admin menu item (both sites, 28 Nov 08:38 UTC, owner: "Add nav item in the backend")
+- `app/Views/templates/admin-header.php`: a new **AI Courses** item after FAQs, linking to Overview, Recommendations, Generated Courses, Pipeline, Published, AI Costs and Settings.
+- It is shown only to staff with `auto_course.view`. Today that is Duncan (#4) on each site; grant others in Settings → Who may do what.
+- The check is wrapped so the menu can never break: if the module is missing or errors, the item is simply hidden.
+- Deployed to live and the build copy on both sites. DA's build copy also picked up live's newer TinyMCE key.
+- **Undo:** restore from `/root/automation-backups/admin-nav-202611280838/{sfa,da}/` (`build/` for the build copies).
