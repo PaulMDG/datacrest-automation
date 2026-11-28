@@ -21,6 +21,8 @@
 The evidence files are in `evidence/` (crawl summaries, log aggregates and the embedding scan, with no personal data).
 
 ## Fix first (P0)
+
+> **Status 28 Nov 2026 15:04 EAT:** DA-P0-1, BOTH-P0-1 and DA-P0-2 are **fixed on live** (owner: "Yes, push to live"). The `/default/` links are gone (40 pages, 400 links checked per site, 0 broken); www returns 301 to the apex on both sites; the home canonical is apex; 358 DA and 650 SFA cached pages were cleared. Rollback: `/root/da-backups/p0-fixes-golive-*/rollback.sh`. DA-P0-3 (sitemap) is still open.
 | ID | Site | Finding | Evidence | Affected | Business impact | Recommended solution | Effort | Automatable | Approval |
 |---|---|---|---|---|---|---|---|---|---|
 | **DA-P0-1** | DA | **Every course page links to `/default/…` addresses that return 404.** About 170 links per page: menu, all 70 areas, contact, about, all courses. | **V**: on 150 of 150 sampled course pages, 25,730 `/default/` links; `/default/contact-us`, `/default/category/…` and `/default` all return 404. Root cause: `Home.php:1989` sets `$country = 'default'` for root course URLs and `da_nav.php` builds links from it. It most likely started on 16 Nov, when the Sprint 1 `ValidCountryPrefix` filter began returning 404 for unknown prefixes. | All 55,508 course pages (the canonical URLs Google crawls) | Visitors who land from search cannot navigate. Crawlers find no working internal links on course pages, and `/default/` is also disallowed in robots.txt. DA logs show 4,529 human requests for `/default/` yesterday. | Treat `default` as "no prefix" when building links (`da_cc()` → root links), then test every template on staging. Add a crawl check so this can never recur (L1 monitor). | S | Fix: no. Detection: yes | Yes (code change on live) |
