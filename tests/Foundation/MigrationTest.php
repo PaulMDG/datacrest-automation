@@ -37,10 +37,10 @@ final class MigrationTest extends AutomationTestCase
             'namespace' => 'App', 'time' => time(), 'batch' => 99]);
         $u = new \Datacrest\Automation\Foundation\Support\Uninstaller($this->db);
         try {
-            $this->assertCount(4, $u->installed());
-            $this->assertSame(['Datacrest\\Automation\\Database\\Migrations\\CreateAutoCoursePublications'], $u->rollback(1));
-            $this->assertFalse($this->db->tableExists('course_publications', false));
-            $this->assertTrue($this->db->tableExists('course_generations', false), 'only the newest step');
+            $this->assertCount(5, $u->installed());
+            $this->assertSame(['Datacrest\\Automation\\Database\\Migrations\\CreateAutoCourseEmbeddings'], $u->rollback(1));
+            $this->assertFalse($this->db->tableExists('course_title_embeddings', false));
+            $this->assertTrue($this->db->tableExists('course_publications', false), 'only the newest step');
             $u->rollback();
             foreach (\Datacrest\Automation\Foundation\Support\Schema::all() as $t) {
                 $this->assertFalse($this->db->tableExists($t, false), "{$t} still there");

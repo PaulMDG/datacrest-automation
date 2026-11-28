@@ -28,6 +28,7 @@ final class SettingsSchema
         'auto_course.limits.recommendations_per_day' => ['Recommendations', 'Recommendations per day', 'int', ['min' => 0, 'max' => 500]],
         'auto_course.limits.max_per_request'        => ['Recommendations', 'Recommendations per request', 'int', ['min' => 1, 'max' => 20]],
         'auto_course.require_reject_reason'         => ['Recommendations', 'A reason is required to reject', 'bool', []],
+        'auto_course.embeddings'                    => ['Recommendations', 'Duplicate check by meaning (AI title comparison; needs a price for the embedding model)', 'bool', []],
         'auto_course.durations'                     => ['Recommendations', 'Allowed durations (days)', 'ids', ['allowed' => [5, 10]]],
         'auto_course.priority_areas'                => ['Recommendations', 'Priority training areas', 'areas', []],
         'auto_course.avoid_areas'                   => ['Recommendations', 'Never recommend in these areas', 'areas', []],

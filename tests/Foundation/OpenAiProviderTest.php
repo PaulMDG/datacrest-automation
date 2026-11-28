@@ -134,4 +134,20 @@ final class OpenAiProviderTest extends CIUnitTestCase
         $this->expectExceptionObject(new AiException('integrations_disabled', 'Real AI calls are disabled in this environment.'));
         (new OpenAiProvider(self::KEY, new CurlTransport()))->complete($this->req(), 'gpt-x');
     }
+
+    public function testEmbeddingsRequestAndAnswer(): void
+    {
+        $this->http->push(200, ['model' => 'text-embedding-3-small', 'usage' => ['prompt_tokens' => 7],
+            'data' => [['index' => 1, 'embedding' => [0.0, 1.0, 0.0]], ['index' => 0, 'embedding' => [1.0, 0.0, 0.0]]]]);
+        $r = $this->provider()->embed(['first title', 'second title'], 'text-embedding-3-small', 3);
+        $body = json_decode($this->http->requests[0]['body'], true);
+        $this->assertStringEndsWith('/embeddings', $this->http->requests[0]['url']);
+        $this->assertSame(['model' => 'text-embedding-3-small', 'input' => ['first title', 'second title'], 'dimensions' => 3], $body);
+        $this->assertSame([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0]], $r['vectors'], 'kept in input order');
+        $this->assertSame(7, $r['tokens']);
+
+        $this->http->push(200, ['data' => [['index' => 0, 'embedding' => [1.0, 0.0]]]]);
+        $this->expectException(AiException::class);
+        $this->provider()->embed(['x'], 'text-embedding-3-small', 3);
+    }
 }

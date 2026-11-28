@@ -58,6 +58,45 @@ class AiClient
         }
     }
 
+    /**
+     * Embeddings for short texts (course titles only). Same data policy, budget reservation and usage log as run().
+     *
+     * @param list<string> $texts
+     *
+     * @return array{vectors: list<list<float>>, tokens: int, cost: float, usage_id: int}
+     */
+    public function embed(string $task, array $texts, string $model, int $dimensions, string $module = 'AUTO_COURSE', ?int $jobId = null): array
+    {
+        if (! $this->provider instanceof EmbeddingProvider) {
+            throw new AiConfigException('The AI provider cannot create embeddings.');
+        }
+        if ($texts === [] || count($texts) > 2048) {
+            throw new \InvalidArgumentException('Embed between 1 and 2048 texts per call.');
+        }
+        $joined = implode("\n", $texts);
+        DataPolicy::assertClean($joined);
+        // Reservation: input tokens estimated like any request (no output tokens are billed for embeddings).
+        $req     = new AiRequest($task, 'embed.v1', '', $joined, 'embedding', [], 1, null, $module, $jobId);
+        $usageId = $this->budget->reserve($req, $model);
+        $started = hrtime(true);
+        try {
+            $r = $this->provider->embed(array_values($texts), $model, $dimensions);
+            if (count($r['vectors']) !== count($texts)) {
+                throw new AiException('bad_response', 'Wrong number of embeddings returned.', true);
+            }
+            $cost = $this->prices->cost($model, $r['tokens'], 0);
+            $this->budget->settle($usageId, true, $r['tokens'], 0, $cost, $this->ms($started));
+
+            return ['vectors' => $r['vectors'], 'tokens' => $r['tokens'], 'cost' => $cost, 'usage_id' => $usageId];
+        } catch (Throwable $e) {
+            $code = $e instanceof AiException ? $e->errorCode : 'exception';
+            $cost = $code === 'network' ? $this->reservedCost($req, $model) : 0.0;
+            $this->budget->settle($usageId, false, 0, 0, $cost, $this->ms($started), substr($code, 0, 64));
+
+            throw $e;
+        }
+    }
+
     private function reservedCost(AiRequest $req, string $model): float
     {
         return $this->prices->cost($model, $req->estimatedInputTokens(), $req->maxOutputTokens);

@@ -14,7 +14,7 @@ use Datacrest\Automation\Foundation\Support\Util;
  * 429 "insufficient_quota" and other 4xx are not retried. The API key is only ever placed in the Authorization
  * header; it never appears in exceptions, logs or stored errors.
  */
-class OpenAiProvider implements AiProvider
+class OpenAiProvider implements AiProvider, EmbeddingProvider
 {
     private const RETRY_STATUS = [0, 408, 409, 429, 500, 502, 503, 504];
 
@@ -88,6 +88,26 @@ class OpenAiProvider implements AiProvider
         }
 
         return $out;
+    }
+
+    public function embed(array $inputs, string $model, int $dimensions): array
+    {
+        $r = $this->send('POST', '/embeddings', Util::json(['model' => $model, 'input' => array_values($inputs), 'dimensions' => $dimensions]));
+        $j = json_decode($r->body, true);
+        if (! is_array($j) || ! isset($j['data']) || count($j['data']) !== count($inputs)) {
+            throw new AiException('bad_response', 'The AI provider returned an unreadable embedding answer.', true);
+        }
+        $vectors = [];
+        foreach ($j['data'] as $d) {
+            $v = $d['embedding'] ?? null;
+            if (! is_array($v) || count($v) !== $dimensions) {
+                throw new AiException('bad_response', 'The AI provider returned an embedding of the wrong size.', true);
+            }
+            $vectors[(int) ($d['index'] ?? count($vectors))] = array_map('floatval', $v);
+        }
+        ksort($vectors);
+
+        return ['vectors' => array_values($vectors), 'tokens' => (int) ($j['usage']['prompt_tokens'] ?? 0), 'model' => (string) ($j['model'] ?? $model)];
     }
 
     public function ping(): ?string

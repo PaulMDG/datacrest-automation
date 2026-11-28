@@ -4,12 +4,18 @@ namespace Datacrest\Automation\Modules\AutoCourse\Recommend;
 
 use CodeIgniter\Database\BaseConnection;
 use Datacrest\Automation\Foundation\Settings\SettingsRepository;
+use Datacrest\Automation\Modules\AutoCourse\Catalogue\TitleEmbeddings;
 use Datacrest\Automation\Modules\AutoCourse\Text\TitleText;
+use Throwable;
 
 /**
- * Finds existing courses and recommendations similar to a proposed title. Rule-based (not AI):
+ * Finds existing courses and recommendations similar to a proposed title:
  *  1. exact normalised title (the importer's own rule)   2. same slug   3. same word set (fingerprint)
  *  4. fuzzy: word overlap (Jaccard) + character similarity, candidates found through a FULLTEXT index
+ *  5. optional, same meaning: title embeddings (auto_course.embeddings). Catches reworded titles that share few
+ *     words. Its score is mapped onto the same scale as layer 4 and capped just below "duplicate": meaning alone
+ *     can make a title a POSSIBLE duplicate for a person to judge, never block it. If the AI is unavailable
+ *     (budget, network), layers 1–4 still decide and the result says meaning = unavailable.
  * Thresholds are category-aware (same area = stricter) and configurable (auto_course.duplicates.thresholds).
  * It only REPORTS matches — it never changes, merges or deletes a course.
  *
@@ -25,6 +31,7 @@ class DuplicateDetector
         private readonly SettingsRepository $settings,
         private readonly string $brandCode,
         private readonly string $crossBrandCode = '',
+        private readonly ?TitleEmbeddings $meaning = null,
     ) {
     }
 
@@ -67,6 +74,7 @@ class DuplicateDetector
         }
 
         // Layer 4: fuzzy on catalogue candidates sharing words.
+        $rows = [];
         if ($tokens !== []) {
             $q    = TitleText::ftTokens($tokens);
             $rows = $this->db->query(
@@ -116,11 +124,68 @@ class DuplicateDetector
             }
         }
 
+        // Layer 5: same meaning (embeddings), own brand only.
+        $meaning = 'off';
+        if ($this->meaning !== null && $this->meaning->enabled()) {
+            try {
+                $vec   = $this->meaning->vector($title);
+                $cos   = $this->meaning->thresholds();
+                $index = [];
+                foreach ($rows as $r) {
+                    if ($r['brand_code'] === $this->brandCode) {
+                        $index[(int) $r['course_id']] = $r;
+                    }
+                }
+                $near = $this->meaning->nearestCourses($vec, $areaId, array_keys($index), $cos['related']);
+                $missing = array_diff(array_keys($near), array_keys($index));
+                if ($missing !== []) {
+                    $in2 = implode(',', array_fill(0, count($missing), '?'));
+                    foreach ($this->db->query("SELECT brand_code, course_id, area_id, area_name, title, course_status FROM course_catalogue_index
+                        WHERE brand_code = ? AND course_id IN ({$in2})", [$this->brandCode, ...$missing])->getResultArray() as $r) {
+                        $index[(int) $r['course_id']] = $r;
+                    }
+                }
+                foreach ($near as $id => $c) {
+                    if (isset($index[$id])) {
+                        $add($this->courseMatch($index[$id], $this->meaningScore($c, $th, $cos) * 100, 'similar_meaning',
+                            sprintf('Similar meaning (%.0f%% by AI title comparison)', $c * 100), $areaId));
+                    }
+                }
+                $recList = array_map(static fn ($r) => ['id' => (int) $r['id'], 'title' => $r['title'], 'area_id' => (int) $r['area_id']], $recs);
+                $byId    = array_column($recs, null, 'id');
+                foreach ($this->meaning->nearestRecommendations($vec, $recList, $cos['related']) as $id => $c) {
+                    $r = $byId[$id] ?? null;
+                    if ($r !== null) {
+                        $add(['source' => 'recommendation', 'id' => (int) $id, 'title' => $r['title'], 'area_id' => (int) $r['area_id'],
+                            'status' => $r['status'], 'score' => round($this->meaningScore($c, $th, $cos) * 100, 1), 'layer' => 'similar_meaning',
+                            'reason' => sprintf('Similar meaning (%.0f%% by AI title comparison)', $c * 100),
+                            'same_area' => (int) $r['area_id'] === $areaId, 'other_brand' => false]);
+                    }
+                }
+                $meaning = 'on';
+            } catch (Throwable $e) {
+                $meaning = 'unavailable';
+                log_message('warning', 'AUTO_COURSE: meaning check skipped: ' . \Datacrest\Automation\Foundation\Support\Util::safeError($e->getMessage(), 200));
+            }
+        }
+
         $matches = array_values($found);
         usort($matches, static fn ($a, $b) => [$b['other_brand'] ? 0 : 1, $b['score']] <=> [$a['other_brand'] ? 0 : 1, $a['score']]);
         $matches = array_slice($matches, 0, 12);
 
-        return ['verdict' => $this->verdict($matches, $th), 'max' => $this->ownMax($matches), 'matches' => $matches];
+        return ['verdict' => $this->verdict($matches, $th), 'max' => $this->ownMax($matches), 'matches' => $matches, 'meaning' => $meaning];
+    }
+
+    /**
+     * Cosine → the 0–1 scale of layer 4: the "related" cosine maps to the related threshold, the "possible" cosine to the
+     * possible threshold (linear, beyond too), capped just under "duplicate" so meaning alone never blocks a title.
+     */
+    private function meaningScore(float $cos, array $th, array $levels): float
+    {
+        $span = max(0.01, $levels['possible'] - $levels['related']);
+        $s    = $th['related'] + ($cos - $levels['related']) * ($th['possible'] - $th['related']) / $span;
+
+        return max(0.0, min($th['duplicate'] - 0.01, $s));
     }
 
     /** @return array{duplicate: float, possible: float, related: float, other_area_extra: float} */
@@ -190,7 +255,8 @@ class DuplicateDetector
                 $s >= $th['possible'] + $extra => 'possible_duplicate',
                 default => 'related',
             };
-            if ($m['source'] === 'recommendation' && $m['status'] === 'rejected' && $v !== 'related') {
+            // "Previously rejected" blocks generation, so it needs a word-level match; meaning alone stays a warning.
+            if ($m['source'] === 'recommendation' && $m['status'] === 'rejected' && $v !== 'related' && $m['layer'] !== 'similar_meaning') {
                 $v = 'previously_rejected';
             }
             if ($rank[$v] > $rank[$verdict]) {

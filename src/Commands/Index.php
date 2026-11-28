@@ -24,7 +24,7 @@ class Index extends AutomationCommand
         if (($title = CLI::getOption('check')) !== null) {
             $t = microtime(true);
             $r = $s->duplicates()->check((string) $title, (int) (CLI::getOption('area') ?? 0));
-            CLI::write(sprintf('Verdict: %s (closest own-brand match %.0f%%, %.2f s)', $r['verdict'], $r['max'], microtime(true) - $t), 'yellow');
+            CLI::write(sprintf('Verdict: %s (closest own-brand match %.0f%%, meaning check %s, %.2f s)', $r['verdict'], $r['max'], $r['meaning'], microtime(true) - $t), 'yellow');
             foreach ($r['matches'] as $m) {
                 CLI::write(sprintf('  %3.0f%%  %-18s #%-6d %s  — %s', $m['score'], $m['source'], $m['id'], $m['title'], $m['reason']));
             }
@@ -39,6 +39,15 @@ class Index extends AutomationCommand
             }
             $st = $s->index()->stats();
             CLI::write(sprintf('Index now: %d own courses, %d other-brand titles (%.1f s)', $st['own'], $st['other'], microtime(true) - $t));
+            // Title vectors for the "same meaning" check (only new or renamed courses are sent to the AI).
+            if ($s->embeddings()->enabled()) {
+                $t = microtime(true);
+                $e = $s->embeddings()->sync();
+                CLI::write(sprintf('Meaning index: %d titles embedded in %d call(s), %d removed, $%.4f, %d left for the next run (%.1f s)',
+                    $e['embedded'], $e['calls'], $e['removed'], $e['cost'], $e['remaining'], microtime(true) - $t), 'green');
+            } else {
+                CLI::write('Meaning index: off (setting auto_course.embeddings, and a price for ' . $s->embeddings()->model() . ' in ai.prices).');
+            }
             if (CLI::getOption('areas') !== null) {
                 foreach ($s->analysis()->areas() as $a) {
                     CLI::write(sprintf('%5d  %-60s %5d  (5d %d / 10d %d)', $a['area_id'], mb_substr($a['area'], 0, 60), $a['courses'], $a['d5'], $a['d10']));

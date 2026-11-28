@@ -38,9 +38,15 @@ final class Schema
         'course_publications',
     ];
 
+    /** Embeddings for "same meaning" duplicate checks (added 2026-11-28), drop order. */
+    public const AUTO_COURSE_M7_TABLES = [
+        'course_title_embeddings',
+    ];
+
     /** @return list<string> every automation table */
     public static function all(): array
     {
-        return [...self::FOUNDATION_TABLES, ...self::AUTO_COURSE_M2_TABLES, ...self::AUTO_COURSE_M3_TABLES, ...self::AUTO_COURSE_M4_TABLES];
+        return [...self::FOUNDATION_TABLES, ...self::AUTO_COURSE_M2_TABLES, ...self::AUTO_COURSE_M3_TABLES, ...self::AUTO_COURSE_M4_TABLES,
+            ...self::AUTO_COURSE_M7_TABLES];
     }
 }

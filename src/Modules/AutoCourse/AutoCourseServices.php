@@ -19,6 +19,7 @@ use Datacrest\Automation\Modules\AutoCourse\Report\DigestService;
 use Datacrest\Automation\Modules\AutoCourse\Report\InsightsService;
 use Datacrest\Automation\Modules\AutoCourse\Catalogue\CatalogueAnalysis;
 use Datacrest\Automation\Modules\AutoCourse\Catalogue\CatalogueIndex;
+use Datacrest\Automation\Modules\AutoCourse\Catalogue\TitleEmbeddings;
 use Datacrest\Automation\Modules\AutoCourse\Generate\ContentValidator;
 use Datacrest\Automation\Modules\AutoCourse\Generate\GenerationService;
 use Datacrest\Automation\Modules\AutoCourse\Recommend\DuplicateDetector;
@@ -57,7 +58,14 @@ final class AutoCourseServices
 
     public function duplicates(): DuplicateDetector
     {
-        return $this->made[__FUNCTION__] ??= new DuplicateDetector($this->c->db, $this->c->settings(), $this->c->brandCode(), $this->c->config->crossBrandCode);
+        return $this->made[__FUNCTION__] ??= new DuplicateDetector($this->c->db, $this->c->settings(), $this->c->brandCode(), $this->c->config->crossBrandCode,
+            $this->embeddings());
+    }
+
+    /** "Same meaning" title vectors (off unless auto_course.embeddings is on and the embedding model has a price). */
+    public function embeddings(): TitleEmbeddings
+    {
+        return $this->made[__FUNCTION__] ??= new TitleEmbeddings($this->c->db, $this->c->settings(), $this->c->ai(), $this->c->clock, $this->c->brandCode());
     }
 
     public function scorer(): OpportunityScorer
