@@ -12,6 +12,7 @@ Times are UTC. DA is not touched.
 | Database | 18 new tables (`migrate -n 'Datacrest\Automation'`), `automation:install`. Nothing existing altered. | Dump, then `automation:uninstall --all --yes` (never `migrate:rollback`). |
 | Settings | User **#4 (Duncan) = `auto_course.*`**; model gpt-4o-mini (0.15/0.60 per 1M); budget $2 a day / $20 a month; AUTO_COURSE enabled; publishing **off**. | Settings page, or Emergency stop. |
 | Index | 29,811 courses indexed in 10 s. | — |
+| Drive folder (28 Nov, owner: "use owner sign-in folder") | `.env`: `automation.googleUploadMode = oauth_owner`, `automation.generatedFolderId = 1KeT3GKl7Q8FxdMORfi-JHyiq60nYOQ8K`. `--setup-folder --yes` created "AI generated courses – Skills for Africa" in the owner's My Drive and shared it with the robot (Viewer). `--check`: the folder can take files, the sheet layout matches. | Delete the 2 `.env` lines (backup `.env.pre-drive-*` in the backup folder); the empty folder can stay or be deleted in Drive. |
 
 ## Pilot with the real AI (total ≈ $0.007)
 1. **Recommendations:** 3 ideas for Monitoring & Evaluation ($0.0007). Scored and explained; one was flagged as a possible duplicate.
@@ -28,7 +29,7 @@ Times are UTC. DA is not touched.
 ## Not done yet (needs the owner)
 - **Cron lines** (www-data crontab). Without the worker, nothing requested on the pages runs. The lines are listed below.
 - **Alert / summary recipients** (Settings → Notifications).
-- **Publishing (Drive):** the robot must be able to add files to an "AI generated courses" folder. Then:
+- **Publishing (Drive):** the folder is ready (see above). Then:
   1. deploy the 3 importer files and `extraFolderIds`;
   2. run `automation:publish --check`;
   3. run one test send;
