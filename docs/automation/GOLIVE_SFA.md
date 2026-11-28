@@ -13,6 +13,8 @@ Times are UTC. DA is not touched.
 | Settings | User **#4 (Duncan) = `auto_course.*`**; model gpt-4o-mini (0.15/0.60 per 1M); budget $2 a day / $20 a month; AUTO_COURSE enabled; publishing **off**. | Settings page, or Emergency stop. |
 | Index | 29,811 courses indexed in 10 s. | — |
 | Drive folder (28 Nov, owner: "use owner sign-in folder") | `.env`: `automation.googleUploadMode = oauth_owner`, `automation.generatedFolderId = 1KeT3GKl7Q8FxdMORfi-JHyiq60nYOQ8K`. `--setup-folder --yes` created "AI generated courses – Skills for Africa" in the owner's My Drive and shared it with the robot (Viewer). `--check`: the folder can take files, the sheet layout matches. | Delete the 2 `.env` lines (backup `.env.pre-drive-*` in the backup folder); the empty folder can stay or be deleted in Drive. |
+| Importer (28 Nov, owner: "Yes, deploy and test") | `CourseImporter.php`, `CourseImportRun.php`, `CourseImportScan.php` (the M4 versions, as on staging) and `Config/CourseImport.php` (`extraFolderIds = ['1KeT3GKl7Q8FxdMORfi-JHyiq60nYOQ8K']`), swapped in under the import lock, mirrored to `upgrade/build/core`. A scan then read 38 files with no folder errors. **Live DA still has the old 3 shared files** (not authorised; the new ones are backward compatible). | Copy the 4 files back from `/root/automation-backups/sfa-importer-202611280746/` (`build/` for the build copy). |
+| Publishing on | `auto_course.publishing.enabled = true` (auto-send stays off: staff press Send). | Settings page, or `automation:setting set auto_course.publishing.enabled false`. |
 
 ## Pilot with the real AI (total ≈ $0.007)
 1. **Recommendations:** 3 ideas for Monitoring & Evaluation ($0.0007). Scored and explained; one was flagged as a possible duplicate.
@@ -26,15 +28,13 @@ Times are UTC. DA is not touched.
    - Course #1 stays in **Needs manual review** for staff (edit, revise or reject).
 3. **Course #2** ("Integrating Behavioral Insights in M&E"), written with release d: **quality 89.8, all checks pass**, 1 automatic revision, $0.003. It is **awaiting content approval**.
 
+## First live publication (28 Nov 07:49–07:50 UTC)
+Course #2 content approved from the command line as the agreed test, sent, uploaded to the folder, posted by the importer as **Course ID 29988** with 40 dates, and confirmed by the monitor: **Published, all 10 checks pass**. https://skillsforafrica.org/ke/course/integrating-behavioral-insights-in-m-e-training-course (200). Courses 29,811 → 29,812; nothing else changed.
+
 ## Not done yet (needs the owner)
 - **Cron lines** (www-data crontab). Without the worker, nothing requested on the pages runs. The lines are listed below.
 - **Alert / summary recipients** (Settings → Notifications).
-- **Publishing (Drive):** the folder is ready (see above). Then:
-  1. deploy the 3 importer files and `extraFolderIds`;
-  2. run `automation:publish --check`;
-  3. run one test send;
-  4. switch on `auto_course.publishing.enabled`;
-  5. add the monitor cron line.
+- **Publishing:** done and tested. Only the monitor cron line is left (below).
 - **Optional:** a stronger model for writing (Settings → AI). gpt-4o-mini passes, but its texts are short.
 
 ## Cron (to install)
