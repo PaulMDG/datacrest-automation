@@ -1,0 +1,540 @@
+{
+ "edge": [
+  [
+   "/",
+   [
+    200
+   ],
+   "/",
+   "https://www.data-afriqueconsultancy.org/",
+   false
+  ],
+  [
+   "/ke",
+   [
+    200
+   ],
+   "/ke",
+   "https://www.data-afriqueconsultancy.org/",
+   false
+  ],
+  [
+   "/ng",
+   [
+    200
+   ],
+   "/ng",
+   "/",
+   false
+  ],
+  [
+   "/us",
+   [
+    200
+   ],
+   "/us",
+   "/",
+   false
+  ],
+  [
+   "/ke/",
+   [
+    301,
+    200
+   ],
+   "/ke",
+   "https://www.data-afriqueconsultancy.org/",
+   false
+  ],
+  [
+   "/ke/course/r-for-remote-sensing-training-course",
+   [
+    200
+   ],
+   "/ke/course/r-for-remote-sensing-training-course",
+   "/course/r-for-remote-sensing-training-course",
+   false
+  ],
+  [
+   "/ng/course/r-for-remote-sensing-training-course",
+   [
+    200
+   ],
+   "/ng/course/r-for-remote-sensing-training-course",
+   "/course/r-for-remote-sensing-training-course",
+   false
+  ],
+  [
+   "/gb/course/r-for-remote-sensing-training-course",
+   [
+    200
+   ],
+   "/gb/course/r-for-remote-sensing-training-course",
+   "/course/r-for-remote-sensing-training-course",
+   false
+  ],
+  [
+   "/zz/course/r-for-remote-sensing-training-course",
+   [
+    404
+   ],
+   "/zz/course/r-for-remote-sensing-training-course",
+   null,
+   true
+  ],
+  [
+   "https://www.data-afriqueconsultancy.org/",
+   [
+    200
+   ],
+   "https://www.data-afriqueconsultancy.org/",
+   "https://www.data-afriqueconsultancy.org/",
+   false
+  ],
+  [
+   "http://data-afriqueconsultancy.org/",
+   [
+    301,
+    200
+   ],
+   "/",
+   "https://www.data-afriqueconsultancy.org/",
+   false
+  ],
+  [
+   "/course/R-FOR-REMOTE-SENSING-TRAINING-COURSE",
+   [
+    200
+   ],
+   "/course/R-FOR-REMOTE-SENSING-TRAINING-COURSE",
+   "/course/r-for-remote-sensing-training-course",
+   false
+  ],
+  [
+   "/course/r-for-remote-sensing-training-course?utm_source=x",
+   [
+    200
+   ],
+   "/course/r-for-remote-sensing-training-course?utm_source=x",
+   "/course/r-for-remote-sensing-training-course",
+   false
+  ],
+  [
+   "/course/r-for-remote-sensing-training-course/",
+   [
+    301,
+    200
+   ],
+   "/course/r-for-remote-sensing-training-course",
+   "/course/r-for-remote-sensing-training-course",
+   false
+  ],
+  [
+   "/nonexistent-page-xyz",
+   [
+    404
+   ],
+   "/nonexistent-page-xyz",
+   null,
+   true
+  ],
+  [
+   "/course/this-course-does-not-exist-xyz",
+   [
+    404
+   ],
+   "/course/this-course-does-not-exist-xyz",
+   null,
+   true
+  ],
+  [
+   "/course/208",
+   [
+    404
+   ],
+   "/course/208",
+   null,
+   true
+  ],
+  [
+   "/category/central-banking-monetary-policy-financial-stability?page=2",
+   [
+    200
+   ],
+   "/category/central-banking-monetary-policy-financial-stability?page=2",
+   "/category/central-banking-monetary-policy-financial-stability?page=2",
+   false
+  ],
+  [
+   "/category/central-banking-monetary-policy-financial-stability?page=999",
+   [
+    302,
+    200
+   ],
+   "/category/central-banking-monetary-policy-financial-stability?page=21",
+   "/category/central-banking-monetary-policy-financial-stability?page=21",
+   false
+  ],
+  [
+   "/allcourses?page=2",
+   [
+    200
+   ],
+   "/allcourses?page=2",
+   "/allcourses?page=2",
+   false
+  ],
+  [
+   "/ke/category/central-banking-monetary-policy-financial-stability",
+   [
+    200
+   ],
+   "/ke/category/central-banking-monetary-policy-financial-stability",
+   "/category/central-banking-monetary-policy-financial-stability",
+   false
+  ],
+  [
+   "/llms.txt",
+   [
+    200
+   ],
+   "/llms.txt",
+   null,
+   false
+  ],
+  [
+   "/ke/llms.txt",
+   [
+    200
+   ],
+   "/ke/llms.txt",
+   null,
+   false
+  ],
+  [
+   "/search?q=project",
+   [
+    404
+   ],
+   "/search?q=project",
+   null,
+   true
+  ],
+  [
+   "/ke/about-us",
+   [
+    200
+   ],
+   "/ke/about-us",
+   "/about-us",
+   false
+  ],
+  [
+   "/index.php/about-us",
+   [
+    200
+   ],
+   "/index.php/about-us",
+   "/about-us",
+   false
+  ],
+  [
+   "/ke/course/r-for-remote-sensing-training-course",
+   [
+    301,
+    200
+   ],
+   "/course/r-for-remote-sensing-training-course",
+   "/course/r-for-remote-sensing-training-course",
+   false
+  ],
+  [
+   "/course/r-for-remote-sensing-training-course",
+   [
+    200
+   ],
+   "/course/r-for-remote-sensing-training-course",
+   "/course/r-for-remote-sensing-training-course",
+   false
+  ],
+  [
+   "/",
+   [
+    200
+   ],
+   "/",
+   "https://www.data-afriqueconsultancy.org/",
+   false
+  ],
+  [
+   "/category/central-banking-monetary-policy-financial-stability",
+   [
+    200
+   ],
+   "/category/central-banking-monetary-policy-financial-stability",
+   "/category/central-banking-monetary-policy-financial-stability",
+   false
+  ]
+ ],
+ "course": {
+  "fetched": 150,
+  "status": {
+   "200": 150
+  },
+  "ok": 150,
+  "canonical_self": 150,
+  "canonical_missing": 0,
+  "canonical_multiple": 0,
+  "h1_counts": {
+   "1": 150
+  },
+  "heading_level_skips": 0,
+  "title_len_median": 85.0,
+  "title_over_60": 150,
+  "desc_len_median": 143.0,
+  "desc_missing": 0,
+  "desc_over_160": 0,
+  "jsonld_types": {
+   "Organization": 150,
+   "BreadcrumbList": 150
+  },
+  "jsonld_invalid_blocks": 0,
+  "hreflang_counts": {
+   "2": 150
+  },
+  "og_title_and_image": 0,
+  "ttfb_median": 0.078,
+  "ttfb_p90": 0.098,
+  "html_kb_median": 163,
+  "text_chars_median": 22586.0,
+  "img_total": 10800,
+  "img_no_alt": 10650,
+  "links_median": 297.0,
+  "links_to_cc_course_median": 0.0,
+  "links_to_root_course_median": 0.0,
+  "mentions_certificate_pages": 150,
+  "duplicate_titles_in_sample": 0,
+  "noindex": 0,
+  "viewport": 150,
+  "lang": {
+   "en-default": 150
+  },
+  "cache": {
+   "DYNAMIC": 150
+  },
+  "x_robots": {
+   "null": 150
+  }
+ },
+ "category": {
+  "fetched": 70,
+  "status": {
+   "200": 70
+  },
+  "ok": 70,
+  "canonical_self": 69,
+  "canonical_missing": 0,
+  "canonical_multiple": 0,
+  "h1_counts": {
+   "1": 70
+  },
+  "heading_level_skips": 59,
+  "title_len_median": 92.0,
+  "title_over_60": 70,
+  "desc_len_median": 105.0,
+  "desc_missing": 0,
+  "desc_over_160": 0,
+  "jsonld_types": {
+   "Organization": 70,
+   "BreadcrumbList": 70
+  },
+  "jsonld_invalid_blocks": 0,
+  "hreflang_counts": {
+   "2": 70
+  },
+  "og_title_and_image": 0,
+  "ttfb_median": 0.1745,
+  "ttfb_p90": 0.214,
+  "html_kb_median": 100,
+  "text_chars_median": 12965.5,
+  "img_total": 5110,
+  "img_no_alt": 5040,
+  "links_median": 286.0,
+  "links_to_cc_course_median": 100.0,
+  "links_to_root_course_median": 0.0,
+  "mentions_certificate_pages": 2,
+  "duplicate_titles_in_sample": 0,
+  "noindex": 0,
+  "viewport": 70,
+  "lang": {
+   "en-ke": 70
+  },
+  "cache": {
+   "DYNAMIC": 70
+  },
+  "x_robots": {
+   "null": 70
+  }
+ },
+ "static": {
+  "fetched": 8,
+  "status": {
+   "200": 8
+  },
+  "ok": 8,
+  "canonical_self": 6,
+  "canonical_missing": 0,
+  "canonical_multiple": 0,
+  "h1_counts": {
+   "1": 8
+  },
+  "heading_level_skips": 5,
+  "title_len_median": 47.5,
+  "title_over_60": 2,
+  "desc_len_median": 145.5,
+  "desc_missing": 0,
+  "desc_over_160": 0,
+  "jsonld_types": {
+   "Organization": 8
+  },
+  "jsonld_invalid_blocks": 0,
+  "hreflang_counts": {
+   "2": 8
+  },
+  "og_title_and_image": 0,
+  "ttfb_median": 0.0665,
+  "ttfb_p90": 0.08,
+  "html_kb_median": 75,
+  "text_chars_median": 11303.5,
+  "img_total": 663,
+  "img_no_alt": 654,
+  "links_median": 181.5,
+  "links_to_cc_course_median": 0.0,
+  "links_to_root_course_median": 0.0,
+  "mentions_certificate_pages": 0,
+  "duplicate_titles_in_sample": 0,
+  "noindex": 0,
+  "viewport": 8,
+  "lang": {
+   "en-ke": 8
+  },
+  "cache": {
+   "DYNAMIC": 8
+  },
+  "x_robots": {
+   "null": 8
+  }
+ },
+ "course_example": {
+  "url": "https://data-afriqueconsultancy.org/course/r-for-remote-sensing-training-course",
+  "title": "Data-Afrique Consultancy - R for Remote Sensing Training Course | Kenya",
+  "desc": "Participants will gain practical skills in processing and analyzing remote sensing data using R during this comprehensive 5-day course in Nairobi.",
+  "canon": [
+   "https://data-afriqueconsultancy.org/course/r-for-remote-sensing-training-course"
+  ],
+  "hreflang": [
+   [
+    "en",
+    "https://data-afriqueconsultancy.org/course/r-for-remote-sensing-training-course"
+   ],
+   [
+    "x-default",
+    "https://data-afriqueconsultancy.org/course/r-for-remote-sensing-training-course"
+   ]
+  ],
+  "h": [
+   [
+    "h1",
+    "R for Remote Sensing Training Course"
+   ],
+   [
+    "h2",
+    "Dates and fees"
+   ],
+   [
+    "h2",
+    "Next date"
+   ],
+   [
+    "h2",
+    "About this course"
+   ],
+   [
+    "h2",
+    "Questions people ask"
+   ],
+   [
+    "h2",
+    "Get the course brochure"
+   ],
+   [
+    "h3",
+    "Training"
+   ],
+   [
+    "h3",
+    "Data-Afrique"
+   ],
+   [
+    "h3",
+    "Contact"
+   ]
+  ],
+  "og": {
+   "og:locale": "en_DEFAULT",
+   "og:site_name": "Data-Afrique Consultancy",
+   "og:title": "Data-Afrique Consultancy - R for Remote Sensing Training Course | Kenya",
+   "og:description": "Participants will gain practical skills in processing and analyzing remote sensing data using R during this comprehensive 5-day course in Nairobi.",
+   "og:url": "https://data-afriqueconsultancy.org/course/r-for-remote-sensing-training-course",
+   "og:type": "website",
+   "twitter:card": "summary_large_image",
+   "twitter:site": "@Data-AfriqueConsultancy",
+   "twitter:title": "Data-Afrique Consultancy - R for Remote Sensing Training Course | Kenya",
+   "twitter:description": "Participants will gain practical skills in processing and analyzing remote sensing data using R during this comprehensive 5-day course in Nairobi."
+  },
+  "jsonld": [
+   "\n{\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"Organization\",\n    \"name\": \"Data-Afrique Consultancy\",\n    \"alternateName\": \"Data-Afrique Consultancy\",\n    \"url\": \"https://data-afriqueconsultancy.org/\",\n    \"logo\": \"https://data-afriqueconsultancy.org/public/unify/img/header.png\",\n    \"sameAs\": [\n        \"https://www.linkedin.com/company/Data-afrique-Consultancy\",\n        \"https://facebook.com/data-afriqueconsultancytraining\"\n    ]\n}\n    ",
+   "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://data-afriqueconsultancy.org/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Training areas\",\"item\":\"https://data-afriqueconsultancy.org/our-training-areas\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Geospatial Technologies, GIS, Remote Sensing & GeoAI\",\"item\":\"https://data-afriqueconsultancy.org/category/geospatial-technologies-gis-remote-sensing-geoai\"},{\"@type\":\"ListItem\",\"position\":4,\"name\":\"R for Remote Sensing Training Course\",\"item\":\"https://data-afriqueconsultancy.org/course/r-for-remote-sensing-training-course\"}]}"
+  ]
+ },
+ "links": {
+  "summary": {
+   "kind": "linksummary",
+   "internal_links_found": 16516,
+   "external_links_found": 157
+  },
+  "external_hosts": [
+   "facebook.com",
+   "wa.me",
+   "www.google.com",
+   "www.linkedin.com"
+  ],
+  "internal_checked": 250,
+  "internal_status": {
+   "200": 249,
+   "404": 1
+  },
+  "internal_redirected": 0,
+  "internal_chains_2plus": 0,
+  "internal_bad": [
+   [
+    "https://data-afriqueconsultancy.org/default/category/quality-management-iso-standards-lean-six-sigma-operational-excellence",
+    404,
+    [
+     404
+    ]
+   ]
+  ],
+  "external_checked": 60,
+  "external_status": {
+   "200": 59,
+   "403": 1
+  },
+  "external_bad": [
+   [
+    "https://www.linkedin.com/company/data-afrique-consultancy/",
+    403
+   ]
+  ]
+ }
+}

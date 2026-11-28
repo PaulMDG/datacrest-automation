@@ -1,0 +1,76 @@
+{
+ "courses": 29811,
+ "areas": 66,
+ "nearest_neighbour": {
+  "p10": "0.653",
+  "p50": "0.769",
+  "p90": "0.895"
+ },
+ "pairs": {
+  "0.99": 440,
+  "0.97": 464,
+  "0.95": 579,
+  "0.92": 1119
+ },
+ "courses_in_pairs": {
+  "0.99": 708,
+  "0.97": 755,
+  "0.95": 954,
+  "0.92": 1734
+ },
+ "examples": {
+  "0.99": [],
+  "0.97": [
+   [
+    "0.970",
+    27,
+    18639,
+    "Operational Risk Monitoring Dashboards Training Course",
+    18814,
+    "Operational Risk Dashboards Training Course"
+   ]
+  ],
+  "0.95": [
+   [
+    "0.965",
+    26,
+    1778,
+    "Energy Transition Strategies for Oil & Gas Companies Training Course",
+    1856,
+    "Energy Transition Strategies for Oil Companies Training Course"
+   ],
+   [
+    "0.951",
+    21,
+    13842,
+    "Robotics Infrastructure Planning Training Course",
+    13869,
+    "Robotics Technology Infrastructure Planning Training Course"
+   ],
+   [
+    "0.966",
+    24,
+    714,
+    "Artificial Intelligence and Machine Learning in Central Banking Course",
+    738,
+    "Artificial Intelligence (AI) and Machine Learning in Central Banking Training Course"
+   ],
+   [
+    "0.959",
+    24,
+    734,
+    "Central Bank Digital Currencies (CBDCs): Design and Implementation Training Course",
+    1924,
+    "Central Bank Digital Currencies (CBDCs) Strategic Design and Implementation Training Course"
+   ],
+   [
+    "0.957",
+    52,
+    19663,
+    "Aviation Safety Dashboards Training Course",
+    19672,
+    "Aviation Safety Monitoring Dashboards Training Course"
+   ]
+  ]
+ }
+}

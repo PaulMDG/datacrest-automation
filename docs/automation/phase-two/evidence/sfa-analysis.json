@@ -1,0 +1,640 @@
+{
+ "edge": [
+  [
+   "/",
+   [
+    200
+   ],
+   "/",
+   "/",
+   false
+  ],
+  [
+   "/ke",
+   [
+    200
+   ],
+   "/ke",
+   "/",
+   false
+  ],
+  [
+   "/ng",
+   [
+    200
+   ],
+   "/ng",
+   "/",
+   false
+  ],
+  [
+   "/us",
+   [
+    200
+   ],
+   "/us",
+   "/",
+   false
+  ],
+  [
+   "/ke/",
+   [
+    301,
+    200
+   ],
+   "/ke",
+   "/",
+   false
+  ],
+  [
+   "/ke/course/knowledge-collaboration-technology-platforms-training-course",
+   [
+    200
+   ],
+   "/ke/course/knowledge-collaboration-technology-platforms-training-course",
+   "/course/knowledge-collaboration-technology-platforms-training-course",
+   false
+  ],
+  [
+   "/ng/course/knowledge-collaboration-technology-platforms-training-course",
+   [
+    200
+   ],
+   "/ng/course/knowledge-collaboration-technology-platforms-training-course",
+   "/course/knowledge-collaboration-technology-platforms-training-course",
+   false
+  ],
+  [
+   "/gb/course/knowledge-collaboration-technology-platforms-training-course",
+   [
+    200
+   ],
+   "/gb/course/knowledge-collaboration-technology-platforms-training-course",
+   "/course/knowledge-collaboration-technology-platforms-training-course",
+   false
+  ],
+  [
+   "/zz/course/knowledge-collaboration-technology-platforms-training-course",
+   [
+    404
+   ],
+   "/zz/course/knowledge-collaboration-technology-platforms-training-course",
+   null,
+   true
+  ],
+  [
+   "https://www.skillsforafrica.org/",
+   [
+    200
+   ],
+   "https://www.skillsforafrica.org/",
+   "/",
+   false
+  ],
+  [
+   "http://skillsforafrica.org/",
+   [
+    301,
+    200
+   ],
+   "/",
+   "/",
+   false
+  ],
+  [
+   "/course/KNOWLEDGE-COLLABORATION-TECHNOLOGY-PLATFORMS-TRAINING-COURSE",
+   [
+    200
+   ],
+   "/course/KNOWLEDGE-COLLABORATION-TECHNOLOGY-PLATFORMS-TRAINING-COURSE",
+   "/course/knowledge-collaboration-technology-platforms-training-course",
+   false
+  ],
+  [
+   "/course/knowledge-collaboration-technology-platforms-training-course?utm_source=x",
+   [
+    200
+   ],
+   "/course/knowledge-collaboration-technology-platforms-training-course?utm_source=x",
+   "/course/knowledge-collaboration-technology-platforms-training-course",
+   false
+  ],
+  [
+   "/course/knowledge-collaboration-technology-platforms-training-course/",
+   [
+    301,
+    200
+   ],
+   "/course/knowledge-collaboration-technology-platforms-training-course",
+   "/course/knowledge-collaboration-technology-platforms-training-course",
+   false
+  ],
+  [
+   "/nonexistent-page-xyz",
+   [
+    404
+   ],
+   "/nonexistent-page-xyz",
+   null,
+   true
+  ],
+  [
+   "/course/this-course-does-not-exist-xyz",
+   [
+    404
+   ],
+   "/course/this-course-does-not-exist-xyz",
+   null,
+   true
+  ],
+  [
+   "/course/208",
+   [
+    301,
+    200
+   ],
+   "/course/project-management-monitoring-and-evaluation-with-ms-projects-workshop",
+   "/course/project-management-monitoring-and-evaluation-with-ms-projects-workshop",
+   false
+  ],
+  [
+   "/category/research-data-management-data-analytics-courses?page=2",
+   [
+    200
+   ],
+   "/category/research-data-management-data-analytics-courses?page=2",
+   "/category/research-data-management-data-analytics-courses?page=2",
+   false
+  ],
+  [
+   "/category/research-data-management-data-analytics-courses?page=999",
+   [
+    302,
+    200
+   ],
+   "/category/research-data-management-data-analytics-courses?page=7",
+   "/category/research-data-management-data-analytics-courses?page=7",
+   false
+  ],
+  [
+   "/allcourses?page=2",
+   [
+    200
+   ],
+   "/allcourses?page=2",
+   "/allcourses?page=2",
+   false
+  ],
+  [
+   "/ke/category/research-data-management-data-analytics-courses",
+   [
+    200
+   ],
+   "/ke/category/research-data-management-data-analytics-courses",
+   "/category/research-data-management-data-analytics-courses",
+   false
+  ],
+  [
+   "/llms.txt",
+   [
+    200
+   ],
+   "/llms.txt",
+   null,
+   false
+  ],
+  [
+   "/ke/llms.txt",
+   [
+    200
+   ],
+   "/ke/llms.txt",
+   null,
+   false
+  ],
+  [
+   "/search?q=project",
+   [
+    404
+   ],
+   "/search?q=project",
+   null,
+   true
+  ],
+  [
+   "/ke/about-us",
+   [
+    200
+   ],
+   "/ke/about-us",
+   "/about-us",
+   false
+  ],
+  [
+   "/index.php/about-us",
+   [
+    200
+   ],
+   "/index.php/about-us",
+   "/about-us",
+   false
+  ],
+  [
+   "/ke/course/knowledge-collaboration-technology-platforms-training-course",
+   [
+    301,
+    200
+   ],
+   "/course/knowledge-collaboration-technology-platforms-training-course",
+   "/course/knowledge-collaboration-technology-platforms-training-course",
+   false
+  ],
+  [
+   "/course/knowledge-collaboration-technology-platforms-training-course",
+   [
+    200
+   ],
+   "/course/knowledge-collaboration-technology-platforms-training-course",
+   "/course/knowledge-collaboration-technology-platforms-training-course",
+   false
+  ],
+  [
+   "/",
+   [
+    200
+   ],
+   "/",
+   "/",
+   false
+  ],
+  [
+   "/category/research-data-management-data-analytics-courses",
+   [
+    200
+   ],
+   "/category/research-data-management-data-analytics-courses",
+   "/category/research-data-management-data-analytics-courses",
+   false
+  ]
+ ],
+ "course": {
+  "fetched": 150,
+  "status": {
+   "200": 150
+  },
+  "ok": 150,
+  "canonical_self": 150,
+  "canonical_missing": 0,
+  "canonical_multiple": 0,
+  "h1_counts": {
+   "1": 150
+  },
+  "heading_level_skips": 0,
+  "title_len_median": 91.0,
+  "title_over_60": 150,
+  "desc_len_median": 144.0,
+  "desc_missing": 0,
+  "desc_over_160": 0,
+  "jsonld_types": {
+   "FAQPage": 150,
+   "BreadcrumbList": 150
+  },
+  "jsonld_invalid_blocks": 0,
+  "hreflang_counts": {
+   "2": 150
+  },
+  "og_title_and_image": 0,
+  "ttfb_median": 0.083,
+  "ttfb_p90": 0.101,
+  "html_kb_median": 159,
+  "text_chars_median": 19890.0,
+  "img_total": 450,
+  "img_no_alt": 150,
+  "links_median": 279.0,
+  "links_to_cc_course_median": 0.0,
+  "links_to_root_course_median": 0.0,
+  "mentions_certificate_pages": 150,
+  "duplicate_titles_in_sample": 0,
+  "noindex": 0,
+  "viewport": 150,
+  "lang": {
+   "en-ke": 150
+  },
+  "cache": {
+   "DYNAMIC": 150
+  },
+  "x_robots": {
+   "null": 150
+  }
+ },
+ "category": {
+  "fetched": 64,
+  "status": {
+   "200": 64
+  },
+  "ok": 64,
+  "canonical_self": 64,
+  "canonical_missing": 0,
+  "canonical_multiple": 0,
+  "h1_counts": {
+   "1": 64
+  },
+  "heading_level_skips": 0,
+  "title_len_median": 57.0,
+  "title_over_60": 22,
+  "desc_len_median": 138.0,
+  "desc_missing": 0,
+  "desc_over_160": 0,
+  "jsonld_types": {
+   "BreadcrumbList": 64
+  },
+  "jsonld_invalid_blocks": 0,
+  "hreflang_counts": {
+   "2": 64
+  },
+  "og_title_and_image": 0,
+  "ttfb_median": 0.058,
+  "ttfb_p90": 0.07,
+  "html_kb_median": 94,
+  "text_chars_median": 8340.5,
+  "img_total": 192,
+  "img_no_alt": 64,
+  "links_median": 238.0,
+  "links_to_cc_course_median": 50.0,
+  "links_to_root_course_median": 0.0,
+  "mentions_certificate_pages": 64,
+  "duplicate_titles_in_sample": 15,
+  "noindex": 0,
+  "viewport": 64,
+  "lang": {
+   "en-ke": 64
+  },
+  "cache": {
+   "DYNAMIC": 64
+  },
+  "x_robots": {
+   "null": 64
+  }
+ },
+ "static": {
+  "fetched": 13,
+  "status": {
+   "200": 13
+  },
+  "ok": 13,
+  "canonical_self": 13,
+  "canonical_missing": 0,
+  "canonical_multiple": 0,
+  "h1_counts": {
+   "1": 13
+  },
+  "heading_level_skips": 1,
+  "title_len_median": 50,
+  "title_over_60": 6,
+  "desc_len_median": 122,
+  "desc_missing": 0,
+  "desc_over_160": 0,
+  "jsonld_types": {
+   "BreadcrumbList": 3,
+   "ItemList": 3,
+   "FAQPage": 3,
+   "EducationalOrganization": 1
+  },
+  "jsonld_invalid_blocks": 0,
+  "hreflang_counts": {
+   "2": 13
+  },
+  "og_title_and_image": 1,
+  "ttfb_median": 0.069,
+  "ttfb_p90": 0.088,
+  "html_kb_median": 78,
+  "text_chars_median": 9092,
+  "img_total": 54,
+  "img_no_alt": 18,
+  "links_median": 193,
+  "links_to_cc_course_median": 0,
+  "links_to_root_course_median": 0,
+  "mentions_certificate_pages": 13,
+  "duplicate_titles_in_sample": 0,
+  "noindex": 0,
+  "viewport": 13,
+  "lang": {
+   "en-ke": 13
+  },
+  "cache": {
+   "DYNAMIC": 13
+  },
+  "x_robots": {
+   "null": 13
+  }
+ },
+ "course_example": {
+  "url": "https://skillsforafrica.org/course/knowledge-collaboration-technology-platforms-training-course",
+  "title": "Knowledge Collaboration Technology Platforms Training Course | Kenya - Skills for Africa",
+  "desc": "Participants will gain practical skills in designing and managing knowledge collaboration technology platforms to enhance teamwork and productivity in Nairobi.",
+  "canon": [
+   "https://skillsforafrica.org/course/knowledge-collaboration-technology-platforms-training-course"
+  ],
+  "hreflang": [
+   [
+    "en",
+    "https://skillsforafrica.org/course/knowledge-collaboration-technology-platforms-training-course"
+   ],
+   [
+    "x-default",
+    "https://skillsforafrica.org/course/knowledge-collaboration-technology-platforms-training-course"
+   ]
+  ],
+  "h": [
+   [
+    "h1",
+    "Knowledge Collaboration Technology Platforms Training Course"
+   ],
+   [
+    "h2",
+    "Dates and fees"
+   ],
+   [
+    "h2",
+    "Next date"
+   ],
+   [
+    "h2",
+    "About this course"
+   ],
+   [
+    "h2",
+    "Questions people ask"
+   ],
+   [
+    "h2",
+    "Get the course brochure"
+   ],
+   [
+    "h2",
+    "Looking for a specific course?"
+   ],
+   [
+    "h3",
+    "Explore"
+   ],
+   [
+    "h3",
+    "Popular training areas"
+   ],
+   [
+    "h3",
+    "Get in touch"
+   ]
+  ],
+  "og": {
+   "og:locale": "en_US",
+   "og:type": "website",
+   "og:site_name": "Skills for Africa",
+   "og:title": "Knowledge Collaboration Technology Platforms Training Course | Kenya - Skills for Africa",
+   "og:description": "Participants will gain practical skills in designing and managing knowledge collaboration technology platforms to enhance teamwork and productivity in Nairobi.",
+   "og:url": "https://skillsforafrica.org/course/knowledge-collaboration-technology-platforms-training-course"
+  },
+  "jsonld": [
+   "\n\t\t\t{\n\t\t\t  \"@context\": \"https://schema.org\",\n\t\t\t  \"@type\": \"FAQPage\",\n\t\t\t  \"mainEntity\": [\n\t\t\t\t\t\t\t\t{\n\t\t\t\t  \"@type\": \"Question\",\n\t\t\t\t  \"name\": \"Who should attend the Knowledge Collaboration Technology Platforms Training Course?\",\n\t\t\t\t  \"acceptedAnswer\": {\n\t\t\t\t\t\"@type\": \"Answer\",\n\t\t\t\t\t\"text\": \"This training course is ideal for professionals involved in knowledge management, IT, and organizational development. It is also suitable for team leaders, project managers, and anyone looking to enhance their skills in collaboration technologies.\"\n\t\t\t\t  }\n\t\t\t\t},\t\t\t\t\t\t\t\t{\n\t\t\t\t  \"@type\": \"Question\",\n\t\t\t\t  \"name\": \"What are the main topics covered in this training course?\",\n\t\t\t\t  \"acceptedAnswer\": {\n\t\t\t\t\t\"@type\": \"Answer\",\n\t\t\t\t\t\"text\": \"The course covers a range of topics including the design and implementation of collaboration platforms, effective knowledge sharing strategies, and management of digital teamwork environments. Participants will also explore real-time collaboration tools and their applications in enhancing organizational productivity.\"\n\t\t\t\t  }\n\t\t\t\t},\t\t\t\t\t\t\t\t{\n\t\t\t\t  \"@type\": \"Question\",\n\t\t\t\t  \"name\": \"How will this course improve my organization&#039;s productivity?\",\n\t\t\t\t  \"acceptedAnswer\": {\n\t\t\t\t\t\"@type\": \"Answer\",\n\t\t\t\t\t\"text\": \"By equipping participants with practical skills to implement collaboration platforms, the course aims to streamline communication and information exchange within teams. Improved collaboration leads to enhanced teamwork, faster decision-making, and ul",
+   "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://skillsforafrica.org/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Training areas\",\"item\":\"https://skillsforafrica.org/our-training-areas\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Knowledge and Records Management\",\"item\":\"https://skillsforafrica.org/category/knowledge-and-records-management\"},{\"@type\":\"ListItem\",\"position\":4,\"name\":\"Knowledge Collaboration Technology Platforms Training Course\",\"item\":\"https://skillsforafrica.org/course/knowledge-collaboration-technology-platforms-training-course\"}]}"
+  ]
+ },
+ "links": {
+  "summary": {
+   "kind": "linksummary",
+   "internal_links_found": 20133,
+   "external_links_found": 161
+  },
+  "external_hosts": [
+   "facebook.com",
+   "wa.me",
+   "www.linkedin.com"
+  ],
+  "internal_checked": 250,
+  "internal_status": {
+   "403": 202,
+   "200": 48
+  },
+  "internal_redirected": 0,
+  "internal_chains_2plus": 0,
+  "internal_bad": [
+   [
+    "https://skillsforafrica.org/applyonline/digital-communication-analytics-platforms-training-course/2443491",
+    403,
+    [
+     403
+    ]
+   ],
+   [
+    "https://skillsforafrica.org/applyonline/modern-ui-ux-coding-practices-training-course/1667873",
+    403,
+    [
+     403
+    ]
+   ],
+   [
+    "https://skillsforafrica.org/applycourse/building-data-visualization-dashboards-training-course/1369558",
+    403,
+    [
+     403
+    ]
+   ],
+   [
+    "https://skillsforafrica.org/applyonline/building-risk-intelligence-systems-training-course/2434259",
+    403,
+    [
+     403
+    ]
+   ],
+   [
+    "https://skillsforafrica.org/applyonline/property-monitoring-systems-training-course/1376675",
+    403,
+    [
+     403
+    ]
+   ],
+   [
+    "https://skillsforafrica.org/applyonline/land-and-property-rights-for-refugees-training-course/1727526",
+    403,
+    [
+     403
+    ]
+   ],
+   [
+    "https://skillsforafrica.org/applyonline/prudential-assessment-of-loan-origination-and-credit-underwriting-standards-training-course/2725809",
+    403,
+    [
+     403
+    ]
+   ],
+   [
+    "https://skillsforafrica.org/applycourse/private-sector-emergency-collaboration-models-training-course/2163231",
+    403,
+    [
+     403
+    ]
+   ],
+   [
+    "https://skillsforafrica.org/applyonline/digital-communication-decision-support-systems-training-course/1406405",
+    403,
+    [
+     403
+    ]
+   ],
+   [
+    "https://skillsforafrica.org/applyonline/strategic-foresight-for-healthcare-leaders-training-shaping-the-future-of-healthcare/662951",
+    403,
+    [
+     403
+    ]
+   ],
+   [
+    "https://skillsforafrica.org/applycourse/predictive-media-intelligence-reputation-risk-analytics-training-course/858448",
+    403,
+    [
+     403
+    ]
+   ],
+   [
+    "https://skillsforafrica.org/applycourse/climate-smart-agriculture-practices-adapt-mitigate-climate-change/525653",
+    403,
+    [
+     403
+    ]
+   ],
+   [
+    "https://skillsforafrica.org/applyonline/communication-intelligence-for-leaders-training-course/1638069",
+    403,
+    [
+     403
+    ]
+   ],
+   [
+    "https://skillsforafrica.org/applycourse/social-media-crisis-communication-training-course/2443301",
+    403,
+    [
+     403
+    ]
+   ],
+   [
+    "https://skillsforafrica.org/applyonline/microgrids-distributed-generation-decentralize-secure-energy/611005",
+    403,
+    [
+     403
+    ]
+   ]
+  ],
+  "external_checked": 60,
+  "external_status": {
+   "200": 59,
+   "403": 1
+  },
+  "external_bad": [
+   [
+    "https://www.linkedin.com/company/skills-for-africa-training-institute/",
+    403
+   ]
+  ]
+ }
+}

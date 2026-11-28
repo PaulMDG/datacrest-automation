@@ -1,0 +1,106 @@
+{
+ "lines": 1377741,
+ "from": "27/Nov/2026:00:00:20 +0000",
+ "to": "28/Nov/2026:00:00:20 +0000",
+ "bots": {
+  "other bot": 66886,
+  "SemrushBot": 13058,
+  "Claude-SearchBot": 12203,
+  "AhrefsBot": 4412,
+  "Applebot": 3300,
+  "Bingbot": 1613,
+  "Googlebot": 1591,
+  "facebookexternalhit": 313,
+  "OAI-SearchBot": 13,
+  "ClaudeBot": 2,
+  "ChatGPT-User": 1
+ },
+ "status_by_bot": {
+  "Googlebot": {
+   "301": 517,
+   "404": 25,
+   "200": 1046,
+   "403": 1,
+   "302": 2
+  },
+  "Bingbot": {
+   "301": 1315,
+   "200": 157,
+   "404": 140,
+   "403": 1
+  },
+  "OAI-SearchBot": {
+   "301": 6,
+   "404": 6,
+   "200": 1
+  },
+  "ChatGPT-User": {
+   "404": 1
+  },
+  "PerplexityBot": {},
+  "ClaudeBot": {
+   "200": 2
+  },
+  "GPTBot": {},
+  "Applebot": {
+   "200": 2658,
+   "301": 596,
+   "404": 46
+  }
+ },
+ "types_by_bot": {
+  "Googlebot": {
+   "cc/course": 516,
+   "course": 502,
+   "other": 454,
+   "cc/category": 109,
+   "home": 4,
+   "category": 3,
+   "asset": 2,
+   "cc-home": 1
+  },
+  "Bingbot": {
+   "cc/course": 1315,
+   "other": 137,
+   "cc/category": 73,
+   "course": 68,
+   "asset": 8,
+   "category": 7,
+   "/sitemap.xml": 3,
+   "cc-home": 1,
+   "home": 1
+  },
+  "OAI-SearchBot": {
+   "cc/course": 6,
+   "course": 6,
+   "/robots.txt": 1
+  },
+  "ChatGPT-User": {
+   "course": 1
+  },
+  "PerplexityBot": {},
+  "Applebot": {
+   "other": 1398,
+   "course": 1036,
+   "cc/course": 591,
+   "cc/category": 261,
+   "cc-home": 10,
+   "/sitemap.xml": 3,
+   "asset": 1
+  }
+ },
+ "non_bot_types": {
+  "apply": 680866,
+  "other": 463410,
+  "cc/course": 94279,
+  "course": 22149,
+  "cc/category": 7000,
+  "default/": 4529,
+  "asset": 1085,
+  "home": 496,
+  "category": 360,
+  "cc-home": 145,
+  "/sitemap.xml": 28,
+  "/robots.txt": 2
+ }
+}

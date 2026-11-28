@@ -1,0 +1,157 @@
+{
+ "courses": 55508,
+ "areas": 59,
+ "nearest_neighbour": {
+  "p10": "0.804",
+  "p50": "0.877",
+  "p90": "0.929"
+ },
+ "pairs": {
+  "0.99": 346,
+  "0.97": 388,
+  "0.95": 1022,
+  "0.92": 5004
+ },
+ "courses_in_pairs": {
+  "0.99": 674,
+  "0.97": 758,
+  "0.95": 1911,
+  "0.92": 8412
+ },
+ "examples": {
+  "0.99": [
+   [
+    "0.995",
+    49,
+    34278,
+    "Advanced LLM Governance in Healthcare Training Course",
+    34630,
+    "Advanced LLM Governance for Healthcare Training Course"
+   ],
+   [
+    "1.000",
+    33,
+    19982,
+    "Digital Marketing Training Course",
+    20028,
+    "Digital Marketing Masterclass Training Course"
+   ],
+   [
+    "1.000",
+    40,
+    15757,
+    "Advanced Process Engineering Masterclass Training Course",
+    15795,
+    "Advanced Process Engineering Training Course"
+   ],
+   [
+    "1.000",
+    36,
+    19041,
+    "Advanced Structural Health Monitoring Training Course",
+    19089,
+    "Advanced Structural Health Monitoring Masterclass Training Course"
+   ],
+   [
+    "1.000",
+    32,
+    20579,
+    "Advanced Strategic Communication Training Course",
+    20625,
+    "Advanced Strategic Communication Masterclass Training Course"
+   ],
+   [
+    "1.000",
+    32,
+    20826,
+    "Reputation Management Training Course",
+    21098,
+    "Reputation Management Masterclass Training Course"
+   ],
+   [
+    "1.000",
+    35,
+    23857,
+    "Infrastructure Development Masterclass Training Course",
+    24097,
+    "Infrastructure Development Training Course"
+   ]
+  ],
+  "0.97": [
+   [
+    "0.971",
+    55,
+    37270,
+    "Advanced AML/CFT Compliance Training Course",
+    37272,
+    "Advanced AML/CFT/CPF Compliance Training Course"
+   ]
+  ],
+  "0.95": [
+   [
+    "0.970",
+    19,
+    4051,
+    "Future of Enterprise Technology: AI Agents, Digital Twins and Autonomous Operations Training Course",
+    4052,
+    "Advanced Future of Enterprise Technology: AI Agents, Digital Twins and Autonomous Operations Training Course"
+   ],
+   [
+    "0.953",
+    2,
+    3935,
+    "Emerging Banking Business Models Supervision Training Course",
+    53849,
+    "Em Emerging Banking Business Models Supervision Training Course"
+   ],
+   [
+    "0.956",
+    33,
+    19666,
+    "Generative AI for Visual Marketing Training Course",
+    19667,
+    "Advanced Generative AI for Visual Marketing Training Course"
+   ],
+   [
+    "0.950",
+    33,
+    19920,
+    "Performance Marketing Strategy Training Course",
+    19966,
+    "Performance Marketing Masterclass Training Course"
+   ],
+   [
+    "0.965",
+    14,
+    6816,
+    "Future of Food Security: AI, Climate Intelligence and Predictive Analytics Training Course",
+    6817,
+    "Advanced Future of Food Security: AI, Climate Intelligence and Predictive Analytics Training Course"
+   ],
+   [
+    "0.960",
+    3,
+    47030,
+    "Advanced Top-Down Tax Gap Analysis Training Course",
+    47031,
+    "Advanced Bottom-Up Tax Gap Analysis Training Course"
+   ],
+   [
+    "0.965",
+    45,
+    12280,
+    "Artificial Intelligence for HSE Management Training Course",
+    12281,
+    "Advanced Artificial Intelligence for HSE Management Training Course"
+   ],
+   [
+    "0.950",
+    46,
+    33004,
+    "Artificial Intelligence for Mining Training Course",
+    33005,
+    "Advanced Artificial Intelligence for Mining Training Course"
+   ]
+  ]
+ }
+}

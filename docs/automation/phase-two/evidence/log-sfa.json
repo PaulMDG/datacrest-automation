@@ -1,0 +1,127 @@
+{
+ "lines": 445921,
+ "from": "27/Nov/2026:00:00:20 +0000",
+ "to": "28/Nov/2026:00:00:20 +0000",
+ "bots": {
+  "other bot": 107066,
+  "OAI-SearchBot": 15283,
+  "Claude-SearchBot": 13786,
+  "Bingbot": 12469,
+  "Googlebot": 10298,
+  "SemrushBot": 8787,
+  "AhrefsBot": 8560,
+  "Applebot": 5819,
+  "facebookexternalhit": 335,
+  "ChatGPT-User": 126,
+  "DuckDuckBot": 31,
+  "Claude-User": 8,
+  "YandexBot": 7,
+  "ClaudeBot": 4
+ },
+ "status_by_bot": {
+  "Googlebot": {
+   "200": 7754,
+   "301": 2524,
+   "404": 17,
+   "403": 3
+  },
+  "Bingbot": {
+   "301": 10320,
+   "404": 1187,
+   "200": 959,
+   "302": 1,
+   "400": 1,
+   "304": 1
+  },
+  "OAI-SearchBot": {
+   "301": 12913,
+   "200": 2359,
+   "400": 3,
+   "404": 8
+  },
+  "ChatGPT-User": {
+   "200": 113,
+   "301": 10,
+   "404": 1,
+   "403": 2
+  },
+  "PerplexityBot": {},
+  "ClaudeBot": {
+   "200": 4
+  },
+  "GPTBot": {},
+  "Applebot": {
+   "200": 4232,
+   "301": 1582,
+   "404": 2,
+   "403": 3
+  }
+ },
+ "types_by_bot": {
+  "Googlebot": {
+   "other": 4582,
+   "course": 3041,
+   "cc/course": 2524,
+   "cc/category": 116,
+   "cc-home": 13,
+   "category": 10,
+   "asset": 4,
+   "home": 4,
+   "/robots.txt": 3,
+   "apply": 1
+  },
+  "Bingbot": {
+   "cc/course": 10325,
+   "other": 1500,
+   "course": 480,
+   "category": 85,
+   "cc/category": 56,
+   "cc-home": 10,
+   "home": 4,
+   "apply": 4,
+   "/sitemap.xml": 3,
+   "asset": 2
+  },
+  "OAI-SearchBot": {
+   "cc/course": 12915,
+   "course": 2312,
+   "other": 40,
+   "cc/category": 10,
+   "category": 3,
+   "cc-home": 2,
+   "/robots.txt": 1
+  },
+  "ChatGPT-User": {
+   "course": 93,
+   "home": 16,
+   "cc/course": 10,
+   "other": 5,
+   "cc/category": 1,
+   "apply": 1
+  },
+  "PerplexityBot": {},
+  "Applebot": {
+   "other": 2319,
+   "course": 1899,
+   "cc/course": 1582,
+   "cc/category": 14,
+   "asset": 3,
+   "/robots.txt": 1,
+   "category": 1
+  }
+ },
+ "non_bot_types": {
+  "cc/course": 142550,
+  "other": 73429,
+  "apply": 15652,
+  "cc/category": 10788,
+  "home": 9744,
+  "course": 4600,
+  "category": 3119,
+  "default/": 2122,
+  "cc-home": 940,
+  "asset": 256,
+  "/sitemap.xml": 140,
+  "/llms.txt": 2
+ }
+}
