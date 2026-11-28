@@ -32,7 +32,7 @@ The evidence files are in `evidence/` (crawl summaries, log aggregates and the e
 
 ## High value (P1)
 
-> **Status 28 Nov 2026 (STAGING only, not live):**
+> **Status 28 Nov 2026: LIVE on both sites since 18:43 UTC** (owner: "Yes, push to live"; rollback `/root/da-backups/p1-golive-*/rollback.sh`). Verified live: 0 country-prefixed course links, valid Course/FAQPage JSON-LD, robots.txt served (Cloudflare block + origin rules), DA `site-events.js` loaded, 40 pages and 400 links per site OK, no new errors. Originally staged as:
 > - **BOTH-P1-1:** course listings (home, all courses, categories, SFA city pages, registration forms) now link `/course/{slug}`; 0 country-prefixed course links remain.
 > - **SFA-P1-1 + BOTH-P1-2:** robots.txt disallows `/analytics/`; Crawl-delay is removed for search engines and kept only for SEO-tool bots.
 > - **BOTH-P1-5:** Course + CourseInstance JSON-LD from database facts (next 10 dates, venue or online, USD fee, duration).
@@ -57,6 +57,11 @@ The evidence files are in `evidence/` (crawl summaries, log aggregates and the e
 | **DA-P1-2** | DA | **The FAQs shown on course pages have no FAQPage markup, and the page language is invalid.** | **V**: "Questions people ask" is shown, but there is no FAQPage JSON-LD; `<html lang="en-default">` and `og:locale en_DEFAULT` on 150 of 150 course pages (same root cause as DA-P0-1). | All DA course pages | Invalid language and locale signals. FAQ content is not machine-readable. | Fix the `default` handling; output FAQPage the way SFA does. | S | L1 after the fix | Yes |
 | **BOTH-P1-6** | Both | **Measurement cannot connect search to revenue.** | **V**: DA still sends to **SFA's GA4 property** `G-3XJ3776YK9` and loads no event script. No lead table stores a source, UTM, landing page or referrer (both databases). GA4 itself: **A**. | All leads | Organic ROI cannot be shown; SFA's GA4 is polluted by DA traffic. | Separate DA GA4 property (owner creates it); `site-events.js` on DA; lead source capture (first-touch landing, referrer, UTM) stored with each lead — no personal data to AI. | M | L1 once built | Yes |
 | **BOTH-P1-7** | Both | **Search Console and Bing Webmaster data are not connected.** | **V**: the robot account gets a 403 — "Search Console API has not been used in project 219666978946". Both sites have the same `google…html` verification file (one owner account) and `BingSiteAuth.xml`. | — | No queries, impressions, index coverage or field Core Web Vitals. Phase Two depends on this. | See SEARCH_PERFORMANCE_BASELINE §2 for the exact steps (enable the API, add the robot as a Restricted user). | S (owner) | — | Owner action |
+
+## Found during the P1 go-live
+| ID | Site | Finding | Evidence | Recommended solution | Effort | Approval |
+|---|---|---|---|---|---|---|
+| BOTH-P1-8 | Both | **New courses show no FAQs for up to 24 hours.** `Home::viewCourse` caches the FAQ list for 86,400 s, *including an empty list*; courses get their FAQs about 1 hour after import. | **V**: SFA course 29988 has 7 FAQs (created 11:00) but live shows none, while staging (separate cache) shows them. With DA importing thousands a day, many new pages lack FAQs and FAQ markup on day one. | Do not cache an empty list (or cache it for 10 minutes); clear `course_faqs_{id}` when the FAQ job saves. | S | Yes |
 
 ## Improvements (P2)
 | ID | Site | Finding | Evidence | Recommended solution | Effort | Automatable | Approval |
