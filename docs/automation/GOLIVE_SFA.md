@@ -32,16 +32,15 @@ Times are UTC. DA is not touched.
 Course #2 content approved from the command line as the agreed test, sent, uploaded to the folder, posted by the importer as **Course ID 29988** with 40 dates, and confirmed by the monitor: **Published, all 10 checks pass**. https://skillsforafrica.org/ke/course/integrating-behavioral-insights-in-m-e-training-course (200). Courses 29,811 → 29,812; nothing else changed.
 
 ## Not done yet (needs the owner)
-- **Cron lines** (www-data crontab). Without the worker, nothing requested on the pages runs. The lines are listed below.
 - **Alert / summary recipients** (Settings → Notifications).
-- **Publishing:** done and tested. Only the monitor cron line is left (below).
+- **Publishing:** done and tested.
 - **Optional:** a stronger model for writing (Settings → AI). gpt-4o-mini passes, but its texts are short.
 
-## Cron (to install)
+## Cron (installed 28 Nov 08:06 UTC at the owner's request; the worker was seen by health at 08:07)
+Crontab backup before the change: `/root/automation-backups/crontab-www-data-202611280806.txt` (undo: `crontab -u www-data - < that file`). `cron-automation.log` was owned by root and is now www-data. The server clock is UTC, so 04:00 = 07:00 Nairobi.
 ```
 * * * * * /usr/bin/flock -n /tmp/sfa-automation-work.lock /usr/bin/php8.5 /var/www/skillsforafrica.org/core/spark automation:work --max-seconds 55 --quiet >> /var/www/skillsforafrica.org/core/writable/logs/cron-automation.log 2>&1
 15 0 * * * /usr/bin/php8.5 /var/www/skillsforafrica.org/core/spark automation:index >> /var/www/skillsforafrica.org/core/writable/logs/cron-automation.log 2>&1
 0 4 * * * /usr/bin/php8.5 /var/www/skillsforafrica.org/core/spark automation:digest >> /var/www/skillsforafrica.org/core/writable/logs/cron-automation.log 2>&1
-# later, with publishing:
 5,20,35,50 * * * * /usr/bin/flock -n /tmp/sfa-automation-publish.lock /usr/bin/php8.5 /var/www/skillsforafrica.org/core/spark automation:publish --monitor >> /var/www/skillsforafrica.org/core/writable/logs/cron-automation.log 2>&1
 ```
