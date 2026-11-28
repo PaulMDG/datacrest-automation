@@ -1,0 +1,580 @@
+similarity	same_title_words	area	course_id_a	title_a	course_id_b	title_b
+1.000	no	GIS & Remote Sensing Courses	2	GIS FOR NATURAL RESOURCE MANAGEMENT SEMINAR	13133	GIS for Natural Resource Management Training Course
+0.960	no	GIS & Remote Sensing Courses	10	GIS FOR DISASTER RISK MANAGEMENT SEMINAR	13142	GIS for Disaster Risk Reduction Training Course
+0.952	no	GIS & Remote Sensing Courses	307	Machine Learning for Geospatial Data Analysis Training Course	13091	Machine Learning for Geospatial Analytics Training Course
+0.953	no	GIS & Remote Sensing Courses	5941	GIS for Climate Resilience & Adaptation Planning Training Course	13144	GIS for Climate Resilience Planning Training Course
+1.000	yes	GIS & Remote Sensing Courses	13057	Remote Sensing for Agricultural Monitoring Training Course	13058	Remote Sensing for Agricultural Monitoring Training Course
+0.953	no	GIS & Remote Sensing Courses	13108	Geospatial AI Decision Systems Training Course	13205	Geospatial AI-Powered Decision Systems Training Course
+1.000	yes	GIS & Remote Sensing Courses	13112	Spatial Data Risk Analytics Training Course	13113	Spatial Data Risk Analytics Training Course
+1.000	yes	Health & Healthcare Management Courses	8670	Health Law and Policy Essentials for Effective Healthcare Governance Training Course	8740	Health Law and Policy Essentials for Effective Healthcare Governance Training Course
+1.000	yes	Health & Healthcare Management Courses	8686	Virtual Reality Clinical Simulation & Immersive Skills Mastery Training Course	8687	Virtual Reality Clinical Simulation & Immersive Skills Mastery Training Course
+1.000	yes	Health & Healthcare Management Courses	8719	Compassionate Care Mastery: Palliative & Supportive Oncology Excellence Training Course	8720	Compassionate Care Mastery: Palliative & Supportive Oncology Excellence Training Course
+1.000	yes	Health & Healthcare Management Courses	12819	Healthcare Leadership in Crisis and Emergency Situations Training Course	12820	Healthcare Leadership in Crisis and Emergency Situations Training Course
+1.000	yes	Health & Healthcare Management Courses	12950	Healthcare IoT Systems Management: Optimizing Connected Devices for Smart Healthcare Delivery Training Course	12951	Healthcare IoT Systems Management: Optimizing Connected Devices for Smart Healthcare Delivery Training Course
+1.000	yes	Health & Healthcare Management Courses	26678	Strategic Biotechnology Project Planning, Management and Research Leadership Training Course	26679	Strategic Biotechnology Project Planning, Management and Research Leadership Training Course
+1.000	yes	Health & Healthcare Management Courses	26689	Population Genomics and Bioinformatics for Biomedical Research Training Course	26690	Population Genomics and Bioinformatics for Biomedical Research Training Course
+1.000	yes	Health & Healthcare Management Courses	26691	Advanced Bioinformatics, Computational Biology and Big Data Analytics Training Course	26692	Advanced Bioinformatics, Computational Biology and Big Data Analytics Training Course
+1.000	yes	Health & Healthcare Management Courses	26698	Cloud Computing Applications in Bioinformatics and Genomics Research Training Course	26699	Cloud Computing Applications in Bioinformatics and Genomics Research Training Course
+0.954	no	Information Technology Courses	578	Data Privacy & Compliance (GDPR, CCPA): Mastering Data Protection Regulations	5211	ADVANCED DATA PRIVACY & COMPLIANCE (GDPR, CCPA) TRAINING: MASTERING DATA PROTECTION REGULATIONS TRAINING COURSE
+1.000	yes	Information Technology Courses	9546	MULTI-VENDOR INTEROPERABILITY TRAINING COURSE	9547	MULTI-VENDOR INTEROPERABILITY TRAINING COURSE
+1.000	yes	Information Technology Courses	9559	TELECOM SOC OPERATIONS TRAINING COURSE	9560	TELECOM SOC OPERATIONS TRAINING COURSE
+1.000	yes	Information Technology Courses	9563	TELECOM ENCRYPTION ENGINEERING TRAINING COURSE	9564	TELECOM ENCRYPTION ENGINEERING TRAINING COURSE
+1.000	yes	Information Technology Courses	9567	TELECOM DATA GOVERNANCE TRAINING COURSE	9568	TELECOM DATA GOVERNANCE TRAINING COURSE
+1.000	yes	Information Technology Courses	9585	SECURE NETWORK AUTOMATION TRAINING COURSE	9586	SECURE NETWORK AUTOMATION TRAINING COURSE
+1.000	yes	Information Technology Courses	9588	POST-QUANTUM SECURITY FOR TELCOS TRAINING COURSE	9589	POST-QUANTUM SECURITY FOR TELCOS TRAINING COURSE
+1.000	yes	Information Technology Courses	9621	INFRASTRUCTURE SHARING ECONOMICS TRAINING COURSE	9622	INFRASTRUCTURE SHARING ECONOMICS TRAINING COURSE
+1.000	yes	Information Technology Courses	9629	TELECOM PRODUCT INNOVATION TRAINING COURSE	9630	TELECOM PRODUCT INNOVATION TRAINING COURSE
+1.000	yes	Information Technology Courses	9651	AI IN TELECOM SALES TRAINING COURSE	9652	AI IN TELECOM SALES TRAINING COURSE
+1.000	yes	Information Technology Courses	9653	SMART RETAIL TELECOM SYSTEMS TRAINING COURSE	9654	SMART RETAIL TELECOM SYSTEMS TRAINING COURSE
+1.000	yes	Information Technology Courses	9653	SMART RETAIL TELECOM SYSTEMS TRAINING COURSE	9655	SMART RETAIL TELECOM SYSTEMS TRAINING COURSE
+1.000	yes	Information Technology Courses	9654	SMART RETAIL TELECOM SYSTEMS TRAINING COURSE	9655	SMART RETAIL TELECOM SYSTEMS TRAINING COURSE
+1.000	yes	Information Technology Courses	9659	CUSTOMER CHURN INTELLIGENCE TRAINING COURSE	9660	CUSTOMER CHURN INTELLIGENCE TRAINING COURSE
+1.000	yes	Information Technology Courses	9664	STRATEGIC VENDOR MANAGEMENT TRAINING COURSE	9665	STRATEGIC VENDOR MANAGEMENT TRAINING COURSE
+1.000	yes	Information Technology Courses	9671	Smart Grid Communications Training Course	9672	Smart Grid Communications Training Course
+1.000	yes	Information Technology Courses	9676	Mining Communications Systems Training Course	9677	Mining Communications Systems Training Course
+1.000	yes	Information Technology Courses	9688	Robotics Connectivity Training Course	9689	Robotics Connectivity Training Course
+1.000	yes	Information Technology Courses	9699	REMOTE WORK INFRASTRUCTURE TRAINING COURSE	9700	REMOTE WORK INFRASTRUCTURE TRAINING COURSE
+0.959	no	Information Technology Courses	14459	Cloud Infrastructure Automation Training Course	14483	Cloud Infrastructure Automation Systems Training Course
+1.000	yes	Information Technology Courses	14534	Agile Software Development and Scrum Training Course	14535	Agile Software Development and Scrum Training Course
+1.000	yes	Information Technology Courses	14538	Microservices Architecture Development Training Course	22787	Microservices Architecture Development Training Course
+1.000	yes	Information Technology Courses	22790	Event-Driven Architecture Programming Training Course	22791	Event-Driven Architecture Programming Training Course
+1.000	yes	Research, Data Management & Data Analytics Courses	196	QUANTITATIVE DATA MANAGEMENT AND ANALYSIS WITH SAS WORKSHOP 	206	QUANTITATIVE DATA MANAGEMENT AND ANALYSIS WITH SAS WORKSHOP 
+1.000	yes	Research, Data Management & Data Analytics Courses	18466	Research Monitoring Systems Training Course	18483	Research Monitoring Systems Training Course
+1.000	yes	Research, Data Management & Data Analytics Courses	18545	Analytics Monitoring Platforms Training Course	18556	Analytics Monitoring Platforms Training Course
+1.000	yes	Research, Data Management & Data Analytics Courses	18546	Analytics Intelligence Platforms Training Course	18550	Analytics Intelligence Platforms Training Course
+1.000	yes	Research, Data Management & Data Analytics Courses	18546	Analytics Intelligence Platforms Training Course	18557	Analytics Intelligence Platforms Training Course
+1.000	yes	Research, Data Management & Data Analytics Courses	18550	Analytics Intelligence Platforms Training Course	18557	Analytics Intelligence Platforms Training Course
+1.000	yes	Research, Data Management & Data Analytics Courses	18579	  AI Monitoring Platforms Training Course	18589	AI Monitoring Platforms Training Course
+1.000	yes	Research, Data Management & Data Analytics Courses	18608	Data Technology Monitoring Dashboards Training Course	18625	Data Technology Monitoring Dashboards Training Course
+1.000	no	Monitoring & Evaluation Courses	37	PARTICIPATORY MONITORING AND EVALUATION SEMINAR	438	Participatory Monitoring and Evaluation
+0.964	no	Monitoring & Evaluation Courses	436	Monitoring and Evaluation for Climate Change Programs	15963	Monitoring and Evaluation for Climate Change and Environmental Programs Training Course
+1.000	yes	Monitoring & Evaluation Courses	441	Gender-Responsive Monitoring and Evaluation Training Course	461	Gender-Responsive Monitoring and Evaluation Training Course
+0.952	no	Monitoring & Evaluation Courses	442	Monitoring and Evaluation for Public Health Programs Training Course	15960	Monitoring and Evaluation for Health Programs Training Course
+0.976	no	Monitoring & Evaluation Courses	443	Data Visualization and Reporting in Monitoring and Evaluation Training course	15888	Data Visualization and Reporting for Monitoring and Evaluation Training Course
+0.983	no	Monitoring & Evaluation Courses	444	Monitoring and Evaluation for Education Programs Training course	15961	Monitoring and Evaluation for Education and Training Programs Training Course
+1.000	yes	Monitoring & Evaluation Courses	449	Monitoring and Evaluation for Non-Governmental Organizations (NGOs)	15851	Monitoring and Evaluation for Non-Governmental Organizations (NGOs) Training Course
+0.979	yes	Monitoring & Evaluation Courses	460	Monitoring and Evaluation for Sustainable Development Goals (SDGs) Training Course	15969	Monitoring and Evaluation for Sustainable Development Goals SDGs Training Course
+0.950	no	Monitoring & Evaluation Courses	15867	Monitoring and Evaluation Data Platforms Training Course	15901	Monitoring and Evaluation Data Monitoring Platforms Training Course
+1.000	yes	Monitoring & Evaluation Courses	15870	Monitoring and Evaluation Data Integration Systems Training Course	16016	Monitoring and Evaluation Data Integration Systems Training Course
+0.950	no	Monitoring & Evaluation Courses	15871	Monitoring and Evaluation Risk Monitoring Systems Training Course	15897	Monitoring and Evaluation Data Risk Monitoring Systems Training Course
+0.974	no	Monitoring & Evaluation Courses	15875	Monitoring and Evaluation Analytics Systems Training Course	15904	Monitoring and Evaluation Analytics Monitoring Systems Training Course
+1.000	yes	Monitoring & Evaluation Courses	15891	Monitoring and Evaluation Data Analytics Platforms Training Course	16013	Monitoring and Evaluation Data Analytics Platforms Training Course
+1.000	yes	Monitoring & Evaluation Courses	15892	Evaluation Monitoring Dashboards Training Course	15941	Evaluation Monitoring Dashboards Training Course
+1.000	yes	Monitoring & Evaluation Courses	15896	Evaluation Monitoring Automation Systems Training Course	15945	Evaluation Monitoring Automation Systems Training Course
+1.000	yes	Monitoring & Evaluation Courses	15900	Evaluation Strategy Development Training Course	15947	Evaluation Strategy Development Training Course
+1.000	yes	Monitoring & Evaluation Courses	15918	Evaluation Performance Monitoring Systems Training Course	15957	Evaluation Performance Monitoring Systems Training Course
+1.000	yes	Monitoring & Evaluation Courses	15938	Impact Monitoring Platforms Training Course	15954	Impact Monitoring Platforms Training Course
+0.981	no	Monitoring & Evaluation Courses	16000	Digital Monitoring and Evaluation Systems Training Course	16010	Digital Monitoring and Evaluation Monitoring Systems Training Course
+1.000	yes	Monitoring & Evaluation Courses	16023	Digital Monitoring and Evaluation Intelligence Systems Training Course	16024	Digital Monitoring and Evaluation Intelligence Systems Training Course
+1.000	yes	Procurement, Logistics & Supply Chain Management Courses	1574	Category Management & Strategic Sourcing Training Course	1575	Category Management & Strategic Sourcing Training Course
+1.000	yes	Procurement, Logistics & Supply Chain Management Courses	3478	Public Procurement and Contract Management Training Course	16656	Public Procurement and Contract Management Training Course
+1.000	yes	Procurement, Logistics & Supply Chain Management Courses	7622	Strategic Capital Project Procurement, EPC Contracting & Mega-Infrastructure Delivery Excellence Training Course	7623	Strategic Capital Project Procurement, EPC Contracting & Mega-Infrastructure Delivery Excellence Training Course
+1.000	yes	Procurement, Logistics & Supply Chain Management Courses	7742	Automotive & EV Supply Chain Strategy & Innovation Smart Mobility Production, Battery Ecosystems & Future-Ready Manufacturing Networks Training Course	7743	Automotive & EV Supply Chain Strategy & Innovation Smart Mobility Production, Battery Ecosystems & Future-Ready Manufacturing Networks Training Course
+1.000	yes	Procurement, Logistics & Supply Chain Management Courses	16674	Procurement Monitoring Systems Training Course	16692	Procurement Monitoring Systems Training Course
+0.958	no	Procurement, Logistics & Supply Chain Management Courses	16675	Procurement Analytics and Data Platforms Training Course	16684	Procurement Analytics Platforms Training Course
+1.000	yes	Procurement, Logistics & Supply Chain Management Courses	16710	Logistics Monitoring Systems Training Course	16732	Logistics Monitoring Systems Training Course
+1.000	yes	Procurement, Logistics & Supply Chain Management Courses	16754	Supply Chain Data Integration Systems Mastery Training Course	16834	Supply Chain Data Integration Systems Mastery Training Course
+1.000	yes	Procurement, Logistics & Supply Chain Management Courses	16757	Supply Chain Analytics Platforms Mastery Training Course	16758	Supply Chain Analytics Platforms Mastery Training Course
+0.963	no	Procurement, Logistics & Supply Chain Management Courses	16757	Supply Chain Analytics Platforms Mastery Training Course	16829	Supply Chain Data Analytics Platforms Mastery Training Course
+0.963	no	Procurement, Logistics & Supply Chain Management Courses	16758	Supply Chain Analytics Platforms Mastery Training Course	16829	Supply Chain Data Analytics Platforms Mastery Training Course
+1.000	yes	Procurement, Logistics & Supply Chain Management Courses	16760	Supply Chain Monitoring Platforms Mastery Training Course	16771	Supply Chain Monitoring Platforms Mastery Training Course
+1.000	yes	Procurement, Logistics & Supply Chain Management Courses	16785	Inventory Monitoring Systems Mastery Training Course	16801	Inventory Monitoring Systems Mastery Training Course
+1.000	yes	Procurement, Logistics & Supply Chain Management Courses	16792	Warehouse Monitoring Dashboards Mastery Training Course	16810	Warehouse Monitoring Dashboards Mastery Training Course
+1.000	yes	Procurement, Logistics & Supply Chain Management Courses	16795	Inventory Monitoring Platforms Mastery Training Course	16805	Inventory Monitoring Platforms Mastery Training Course
+1.000	yes	Humanitarian, Rural Community Development Courses	2224	Community-Based Natural Resource Management Training Course	17313	Community-Based Natural Resource Management Training Course
+0.988	no	Humanitarian, Rural Community Development Courses	2251	Community-Based Climate Change Adaptation Training Course	17370	Community-Based Climate Adaptation Training Course
+1.000	yes	Humanitarian, Rural Community Development Courses	17408	Development Project Predictive Analytics Training Course	17409	Development Project Predictive Analytics Training Course
+1.000	yes	Humanitarian, Rural Community Development Courses	17434	Climate Resilience Planning for Communities Training Course	17435	Climate Resilience Planning for Communities Training Course
+1.000	yes	Agriculture Development Courses	11492	Sustainable Agroforestry Systems Training Course	11493	Sustainable Agroforestry Systems Training Course
+1.000	yes	Agriculture Development Courses	11564	Modern Plant Breeding Techniques Training Course	11565	Modern Plant Breeding Techniques Training Course
+1.000	no	Leadership, Governance & Change Management Courses	116	TRAINING OF TRAINERS (TOT) WORKSHOP	27055	Training Of Trainers (TOT) Training Course
+1.000	no	Leadership, Governance & Change Management Courses	160	SEMINAR ON HIGH PERFORMANCE LEADERSHIP: BEST PRACTICE TECHNIQUES FOR THE C-SUITE	4896	TRAINING COURSE ON HIGH PERFORMANCE LEADERSHIP: BEST PRACTICE TECHNIQUES FOR THE C-SUITE
+0.955	no	Leadership, Governance & Change Management Courses	1454	Circular Economy & Resource Management Training Course: Implementing Sustainable Business Models	1544	Circular Economy & Resource Management Training Course: Driving Sustainable Business Models
+1.000	yes	Leadership, Governance & Change Management Courses	8515	Strategic Value Creation & Enterprise Growth Mastery Training Course	8516	Strategic Value Creation & Enterprise Growth Mastery Training Course
+1.000	yes	Leadership, Governance & Change Management Courses	8528	Organizational Coaching Practice for Leadership Excellence & Performance Transformation Training Course	8529	Organizational Coaching Practice for Leadership Excellence & Performance Transformation Training Course
+1.000	yes	Leadership, Governance & Change Management Courses	8530	Executive Change Coaching for Strategic Transformation & Leadership Impact Training Course	8531	Executive Change Coaching for Strategic Transformation & Leadership Impact Training Course
+1.000	yes	Leadership, Governance & Change Management Courses	8565	Smart Government Transformation for Digital Excellence, Innovation & Citizen-Centric Services Training Course	8566	Smart Government Transformation for Digital Excellence, Innovation & Citizen-Centric Services Training Course
+1.000	yes	Leadership, Governance & Change Management Courses	15157	Leadership Decision Support Systems Training Course	15307	Leadership Decision Support Systems Training Course
+1.000	yes	Leadership, Governance & Change Management Courses	15158	Leadership Monitoring Dashboards Training Course	15321	Leadership Monitoring Dashboards Training Course
+1.000	yes	Leadership, Governance & Change Management Courses	15160	Leadership Technology Integration Training Course	15328	Leadership Technology Integration Training Course
+0.999	yes	Leadership, Governance & Change Management Courses	15162	Leadership Strategy Monitoring Systems Training Course	15329	Leadership Strategy Monitoring Systems Training Course
+1.000	yes	Leadership, Governance & Change Management Courses	15163	Leadership Intelligence Platforms Training Course	15330	Leadership Intelligence Platforms Training Course
+1.000	yes	Leadership, Governance & Change Management Courses	15164	Leadership Data Governance Systems Training Course	15323	Leadership Data Governance Systems Training Course
+1.000	yes	Leadership, Governance & Change Management Courses	15165	Leadership Monitoring Automation Systems Training Course	15308	Leadership Monitoring Automation Systems Training Course
+1.000	yes	Leadership, Governance & Change Management Courses	15167	Leadership Strategy Intelligence Systems Training Course	15320	Leadership Strategy Intelligence Systems Training Course
+1.000	yes	Leadership, Governance & Change Management Courses	15169	Leadership Monitoring Platforms Training Course	15318	Leadership Monitoring Platforms Training Course
+1.000	yes	Leadership, Governance & Change Management Courses	15191	Governance Monitoring Automation Systems Training Course	15271	Governance Monitoring Automation Systems Training Course
+1.000	yes	Leadership, Governance & Change Management Courses	15193	Governance Technology Platforms Training Course	15283	Governance Technology Platforms Training Course
+1.000	yes	Leadership, Governance & Change Management Courses	15195	Governance Strategy Development Training Course	15288	Governance Strategy Development Training Course
+1.000	yes	Leadership, Governance & Change Management Courses	15196	Governance Data Governance Systems Training Course	15277	Governance Data Governance Systems Training Course
+1.000	yes	Leadership, Governance & Change Management Courses	15200	Governance Risk Intelligence Systems Training Course	15285	Governance Risk Intelligence Systems Training Course
+1.000	yes	Leadership, Governance & Change Management Courses	15201	Governance Data Integration Systems Training Course	15273	Governance Data Integration Systems Training Course
+1.000	yes	Water, Climate Change & Environmental Courses	8022	Smart Urban Water Justice Intelligence: Inclusive Access, Equity & Technology Training Course	8023	Smart Urban Water Justice Intelligence: Inclusive Access, Equity & Technology Training Course
+1.000	yes	Water, Climate Change & Environmental Courses	8031	Smart Trust-by-Design Intelligence: AI Governance & Ethics for Environmental Data Systems Training Course	8032	Smart Trust-by-Design Intelligence: AI Governance & Ethics for Environmental Data Systems Training Course
+1.000	yes	Water, Climate Change & Environmental Courses	20583	Climate Change and Sustainable Development Training Course	20584	Climate Change and Sustainable Development Training Course
+1.000	yes	Water, Climate Change & Environmental Courses	20622	Climate Change Impact Assessment Training Course	21184	Climate Change Impact Assessment Training Course
+0.961	no	Water, Climate Change & Environmental Courses	20705	Digital Environmental Data Analytics Platforms: Smart Environmental Intelligence, Real-Time Monitoring and Decision Support Training Course	20714	Digital Environmental Analytics Platforms: Smart Data Intelligence, Real-Time Environmental Insights and Decision Support Training Course
+0.964	no	Water, Climate Change & Environmental Courses	20846	Irrigation Policy and Governance Training Course	20873	Irrigation Governance and Policy Training Course
+1.000	yes	Water, Climate Change & Environmental Courses	20868	Irrigation Design Software Applications Training Course	20869	Irrigation Design Software Applications Training Course
+1.000	yes	Project Management Courses	357	Agile Project Management Training Course	4415	Agile Project Management Training Course
+0.986	no	Project Management Courses	373	Change Management in Projects Training Course	27011	Change Management for Projects Training Course
+1.000	yes	Project Management Courses	16855	Agile Monitoring Platforms Training Course	16867	Agile Monitoring Platforms Training Course
+1.000	yes	Project Management Courses	16859	Agile Governance Dashboards Training Course	16860	Agile Governance Dashboards Training Course
+1.000	yes	Project Management Courses	16863	Agile Monitoring Systems Training Course	16864	Agile Monitoring Systems Training Course
+1.000	yes	Project Management Courses	16863	Agile Monitoring Systems Training Course	16877	Agile Monitoring Systems Training Course
+1.000	yes	Project Management Courses	16863	Agile Monitoring Systems Training Course	17053	Agile Monitoring Systems Training Course
+1.000	yes	Project Management Courses	16864	Agile Monitoring Systems Training Course	16877	Agile Monitoring Systems Training Course
+1.000	yes	Project Management Courses	16864	Agile Monitoring Systems Training Course	17053	Agile Monitoring Systems Training Course
+1.000	yes	Project Management Courses	16868	Agile Data Governance Systems Training Course	16869	Agile Data Governance Systems Training Course
+1.000	yes	Project Management Courses	16870	Agile Monitoring Dashboards Training Course	16871	Agile Monitoring Dashboards Training Course
+1.000	yes	Project Management Courses	16870	Agile Monitoring Dashboards Training Course	17055	Agile Monitoring Dashboards Training Course
+1.000	yes	Project Management Courses	16871	Agile Monitoring Dashboards Training Course	17055	Agile Monitoring Dashboards Training Course
+1.000	yes	Project Management Courses	16877	Agile Monitoring Systems Training Course	17053	Agile Monitoring Systems Training Course
+1.000	yes	Project Management Courses	16889	Portfolio Monitoring Systems Training Course	16907	Portfolio Monitoring Systems Training Course
+1.000	yes	Project Management Courses	16890	Portfolio Analytics Platforms Training Course	16915	Portfolio Analytics Platforms Training Course
+1.000	yes	Project Management Courses	16891	Program Monitoring Dashboards Training Course	16912	Program Monitoring Dashboards Training Course
+1.000	yes	Project Management Courses	16893	Program Intelligence Platforms Training Course	16894	Program Intelligence Platforms Training Course
+1.000	yes	Project Management Courses	16900	Program Monitoring Platforms Training Course	16910	Program Monitoring Platforms Training Course
+1.000	yes	Project Management Courses	16931	Digital Project Monitoring Dashboards Training Course	16958	Digital Project Monitoring Dashboards Training Course
+1.000	yes	Project Management Courses	16936	Project Technology Monitoring Dashboards Training Course	16955	Project Technology Monitoring Dashboards Training Course
+1.000	yes	Project Management Courses	16941	Digital Project Monitoring Platforms Training Course	16951	Digital Project Monitoring Platforms Training Course
+1.000	yes	Project Management Courses	16943	Project Data Integration Systems Training Course	16992	Project Data Integration Systems Training Course
+1.000	yes	Project Management Courses	16984	Project Monitoring Systems Training Course	17000	Project Monitoring Systems Training Course
+1.000	yes	Project Management Courses	16984	Project Monitoring Systems Training Course	17033	Project Monitoring Systems Training Course
+1.000	yes	Project Management Courses	16987	Project Governance Dashboards Training Course	17031	Project Governance Dashboards Training Course
+1.000	yes	Project Management Courses	16991	Project Monitoring Automation Systems Training Course	17019	Project Monitoring Automation Systems Training Course
+1.000	yes	Project Management Courses	16994	Project Monitoring Platforms Training Course	17023	Project Monitoring Platforms Training Course
+1.000	yes	Project Management Courses	16994	Project Monitoring Platforms Training Course	17038	Project Monitoring Platforms Training Course
+0.952	no	Project Management Courses	16996	Project Performance Analytics Platforms Training Course	17020	Project Performance Analytics Systems Training Course
+1.000	yes	Project Management Courses	16998	Project Monitoring Intelligence Systems Training Course	17030	Project Monitoring Intelligence Systems Training Course
+1.000	yes	Project Management Courses	16999	Project Analytics Dashboards Training Course	17025	Project Analytics Dashboards Training Course
+1.000	yes	Project Management Courses	17000	Project Monitoring Systems Training Course	17033	Project Monitoring Systems Training Course
+1.000	yes	Project Management Courses	17002	Project Data Platforms Training Course	17029	Project Data Platforms Training Course
+1.000	yes	Project Management Courses	17023	Project Monitoring Platforms Training Course	17038	Project Monitoring Platforms Training Course
+1.000	yes	Artificial Intelligence & Emerging Technologies Courses	11602	Artificial Intelligence Fundamentals for Professionals Training Course 	11603	Artificial Intelligence Fundamentals for Professionals Training Course 
+1.000	yes	Artificial Intelligence & Emerging Technologies Courses	11680	AI-Enhanced Business Intelligence: Transforming Data into Smarter Decisions and Strategic Insights Training Course	11681	AI-Enhanced Business Intelligence: Transforming Data into Smarter Decisions and Strategic Insights Training Course
+1.000	yes	Human Resource Management	5237	ISO 30405: Human Resource Management – Recruitment Guidance Training Course	5238	ISO 30405: Human Resource Management – Recruitment Guidance Training Course
+1.000	yes	Human Resource Management	11110	HR Leadership in Complex Organizations Excellence Training Course	11111	HR Leadership in Complex Organizations Excellence Training Course
+1.000	yes	Human Resource Management	21593	Psychological Safety in the Workplace Training Course	22368	Psychological Safety in the Workplace Training Course
+1.000	yes	Human Resource Management	21601	Strategic Employee Wellbeing Management Training Course	21602	Strategic Employee Wellbeing Management Training Course
+1.000	no	Accounting, Finance & Taxation Courses	84	INTERNATIONAL FINANCIAL REPORTING STANDARDS (IFRS) TRAINING	10155	INTERNATIONAL FINANCIAL REPORTING STANDARDS (IFRS) MASTERCLASS TRAINING COURSE
+1.000	yes	Accounting, Finance & Taxation Courses	5205	Sustained Outcomes: Results-Based Financing and Concessional Instruments Training Course	5212	Sustained Outcomes: Results-Based Financing and Concessional Instruments Training Course
+1.000	yes	Accounting, Finance & Taxation Courses	10150	ACCOUNTING SYSTEMS INTEGRATION TRAINING COURSE	10193	ACCOUNTING SYSTEMS INTEGRATION TRAINING COURSE
+0.986	no	Accounting, Finance & Taxation Courses	10151	FINANCIAL ANALYTICS WITH POWER BI TRAINING COURSE	10663	Financial Analytics Using Power BI Training Course
+1.000	yes	Accounting, Finance & Taxation Courses	10190	ACCOUNTING POLICY DEVELOPMENT & COMPLIANCE TRAINING COURSE	10191	ACCOUNTING POLICY DEVELOPMENT & COMPLIANCE TRAINING COURSE
+1.000	yes	Accounting, Finance & Taxation Courses	10209	ADVANCED CORPORATE FINANCE ANALYTICS TRAINING COURSE	10374	ADVANCED CORPORATE FINANCE ANALYTICS TRAINING COURSE
+0.960	no	Accounting, Finance & Taxation Courses	10225	FINANCIAL GOVERNANCE & OVERSIGHT TRAINING COURSE	10397	FINANCIAL GOVERNANCE & BOARD OVERSIGHT TRAINING COURSE
+1.000	yes	Accounting, Finance & Taxation Courses	10329	DATA-DRIVEN FINANCIAL DECISION MAKING TRAINING COURSE	10437	Data-Driven Financial Decision Making Training Course
+1.000	yes	Accounting, Finance & Taxation Courses	10329	DATA-DRIVEN FINANCIAL DECISION MAKING TRAINING COURSE	10668	Data-Driven Financial Decision Making Training Course
+0.957	no	Accounting, Finance & Taxation Courses	10337	FINANCIAL DATA GOVERNANCE TRAINING COURSE	10671	Financial Data Governance & Management Training Course
+1.000	yes	Accounting, Finance & Taxation Courses	10345	OPEN BANKING & API FINANCE TRAINING COURSE	10629	Open Banking & API Finance Training Course
+1.000	yes	Accounting, Finance & Taxation Courses	10349	REAL-TIME FINANCIAL REPORTING TECHNOLOGIES TRAINING COURSE	10451	Real-Time Financial Reporting Technologies Training Course
+1.000	yes	Accounting, Finance & Taxation Courses	10437	Data-Driven Financial Decision Making Training Course	10668	Data-Driven Financial Decision Making Training Course
+1.000	yes	Accounting, Finance & Taxation Courses	10447	AI-Powered Financial Forecasting Training Course	22215	AI-Powered Financial Forecasting Training Course
+1.000	yes	Accounting, Finance & Taxation Courses	22255	Climate Risk Investing Training Course	22256	Climate Risk Investing Training Course
+0.962	no	Sales & Marketing Courses	19020	Next-Generation Social Media Monitoring Platforms Training Course	19024	Next-Generation Social Media Monitoring Systems Training Course
+1.000	yes	Sales & Marketing Courses	19070	AI Marketing Data Analytics Platforms for Intelligent Insights, Predictive Decision-Making, and Automated Marketing Optimization Training Course	19071	AI Marketing Data Analytics Platforms for Intelligent Insights, Predictive Decision-Making, and Automated Marketing Optimization Training Course
+1.000	yes	Sales & Marketing Courses	19138	Marketing Strategy Development Training Course	19155	Marketing Strategy Development Training Course
+1.000	yes	Sales & Marketing Courses	19180	Marketing Automation and CRM Systems Training Course	19181	Marketing Automation and CRM Systems Training Course
+1.000	yes	Sales & Marketing Courses	19182	Social Media Monitoring Systems Training Course	19194	Social Media Monitoring Systems Training Course
+1.000	yes	Sales & Marketing Courses	19193	Social Media Monitoring Dashboards Training Course	19199	Social Media Monitoring Dashboards Training Course
+1.000	yes	Auditing, Compliance & Governance Courses	8583	Risk-Based Internal Auditing Training Course	10890	Risk-Based Internal Auditing Training Course
+1.000	yes	Auditing, Compliance & Governance Courses	8667	Auditor Coaching, Mentorship & Leadership Development Excellence Training Course	8668	Auditor Coaching, Mentorship & Leadership Development Excellence Training Course
+1.000	yes	Office Administration Courses	8305	Digital Workplace Conflict Resolution Tools & Collaborative Harmony Training Course	8306	Digital Workplace Conflict Resolution Tools & Collaborative Harmony Training Course
+1.000	yes	Office Administration Courses	16266	Administrative Strategy Development Training Course	16425	Administrative Strategy Development Training Course
+1.000	yes	Office Administration Courses	16278	Administrative Performance Monitoring Systems Training Course	16279	Administrative Performance Monitoring Systems Training Course
+0.958	no	Office Administration Courses	16347	Document Strategy Development Training Course	16361	Document Strategy Development Systems Training Course
+0.957	no	Office Administration Courses	16376	Digital Productivity Analytics Platforms Training Course	16392	Digital Productivity Data Analytics Platforms Training Course
+0.957	no	Office Administration Courses	16388	Digital Productivity Intelligence Systems Training Course	16404	Digital Productivity Data Intelligence Systems Training Course
+0.951	no	Oil & Gas Courses	1772	Environmental Impact Assessment for Oil & Gas Projects Training Course	1825	Environmental Impact Assessment in Oil & Gas Training Course
+0.965	no	Oil & Gas Courses	1778	Energy Transition Strategies for Oil & Gas Companies Training Course	1856	Energy Transition Strategies for Oil Companies Training Course
+0.970	no	Risk Management Courses	18639	Operational Risk Monitoring Dashboards Training Course	18814	Operational Risk Dashboards Training Course
+0.962	no	Risk Management Courses	18691	Digital Risk Data Analytics Platforms Training Course	18700	Digital Risk Analytics Platforms Training Course
+0.956	no	Risk Management Courses	18716	Financial Risk Monitoring Dashboards Training Course	18785	Financial Risk Dashboards Training Course
+0.950	no	Legal/Law Courses	539	International Arbitration & Commercial Dispute Resolution Training course	15115	International Arbitration and Dispute Resolution Training Course
+1.000	yes	Legal/Law Courses	9478	SUPPLY CHAIN RESILIENCE CONTRACTING: DUAL SOURCING & BUFFERS TRAINING COURSE	9479	SUPPLY CHAIN RESILIENCE CONTRACTING: DUAL SOURCING & BUFFERS TRAINING COURSE
+1.000	yes	Legal/Law Courses	9490	TREATY-BASED INVESTMENT DISPUTES: AVOIDANCE FOR PUBLIC PROJECTS TRAINING COURSE	9491	TREATY-BASED INVESTMENT DISPUTES: AVOIDANCE FOR PUBLIC PROJECTS TRAINING COURSE
+1.000	yes	Legal/Law Courses	9499	FUTURE-PROOF CONTRACTING: DESIGNING FOR CHANGE, TECH AND UNCERTAINTY TRAINING COURSE	9500	FUTURE-PROOF CONTRACTING: DESIGNING FOR CHANGE, TECH AND UNCERTAINTY TRAINING COURSE
+1.000	yes	Legal/Law Courses	15062	Legal Data Integration Systems Training Course	15420	Legal Data Integration Systems Training Course
+1.000	yes	Engineering, Real Estate & Technical Courses	3487	Sustainable Bridge Engineering and Lifecycle Assessment Training Course	3488	Sustainable Bridge Engineering and Lifecycle Assessment Training Course
+1.000	yes	Engineering, Real Estate & Technical Courses	3594	Driving Tomorrow: Intelligent Transportation Systems (ITS) and Smart Roads Training Course	3598	Driving Tomorrow: Intelligent Transportation Systems (ITS) and Smart Roads Training Course
+0.955	yes	Engineering, Real Estate & Technical Courses	9921	Additive Manufacturing & 3D Printing Technologies Training Course	13758	Additive Manufacturing (3D Printing) Technologies Training Course
+0.969	no	Engineering, Real Estate & Technical Courses	9926	Digital Twin for Mechanical Systems Training Course	13872	Digital Twin Technology for Mechanical Systems Training Course
+1.000	yes	Engineering, Real Estate & Technical Courses	9934	Advanced Thermodynamics for Engineers Training Course	13792	Advanced Thermodynamics for Engineers Training Course
+1.000	yes	Engineering, Real Estate & Technical Courses	10057	Tech Entrepreneurship for Engineers Training Course	10058	Tech Entrepreneurship for Engineers Training Course
+0.953	no	Engineering, Real Estate & Technical Courses	10068	Structural Health Monitoring Training Course	13916	Structural Health Monitoring Systems Training Course
+1.000	yes	Engineering, Real Estate & Technical Courses	13616	Infrastructure Environmental Data Analytics Training Course	13617	Infrastructure Environmental Data Analytics Training Course
+1.000	yes	Engineering, Real Estate & Technical Courses	13620	Sustainable Urban Water Management Training Course	23292	Sustainable Urban Water Management Training Course
+1.000	yes	Engineering, Real Estate & Technical Courses	13625	Infrastructure Environmental Monitoring Platforms Training Course	13626	Infrastructure Environmental Monitoring Platforms Training Course
+0.952	no	Engineering, Real Estate & Technical Courses	13678	Intelligent Transportation Systems (ITS) Training Course	23266	Intelligent Transport Systems (ITS) Training Course
+1.000	yes	Engineering, Real Estate & Technical Courses	13720	Mechanical Engineering Project Management Training Course	13746	Mechanical Engineering Project Management Training Course
+0.952	no	Engineering, Real Estate & Technical Courses	13726	Mechanical Engineering Innovation and Technology Training Course	13905	Mechanical Engineering Technology Innovation Training Course
+1.000	yes	Engineering, Real Estate & Technical Courses	13750	Mechanical Engineering Data Governance Training Course	13886	Mechanical Engineering Data Governance Training Course
+1.000	yes	Engineering, Real Estate & Technical Courses	13762	Lean Manufacturing for Mechanical Engineers Training Course	13765	Lean Manufacturing for Mechanical Engineers Training Course
+1.000	yes	Engineering, Real Estate & Technical Courses	13790	Manufacturing Innovation and Research Training Course	13794	Manufacturing Innovation and Research Training Course
+0.951	no	Engineering, Real Estate & Technical Courses	13842	Robotics Infrastructure Planning Training Course	13869	Robotics Technology Infrastructure Planning Training Course
+1.000	yes	Engineering, Real Estate & Technical Courses	13995	Sustainable Urban Infrastructure Planning Training Course	23238	Sustainable Urban Infrastructure Planning Training Course
+1.000	yes	Engineering, Real Estate & Technical Courses	23166	Innovation District Development Training Course	23167	Innovation District Development Training Course
+0.982	no	Pensions and Retirement Courses	895	Role of Insurance in Pension Planning: Secure Retirement Income	903	Role of Insurance in Pension Planning: Secure Retirement
+1.000	yes	Pensions and Retirement Courses	5055	Retirement Planning for Financial Advisors Training Course	16455	Retirement Planning for Financial Advisors Training Course
+1.000	yes	Pensions and Retirement Courses	5055	Retirement Planning for Financial Advisors Training Course	16456	Retirement Planning for Financial Advisors Training Course
+1.000	yes	Pensions and Retirement Courses	16452	Pension Systems Governance and Oversight Training Course	16453	Pension Systems Governance and Oversight Training Course
+1.000	yes	Pensions and Retirement Courses	16455	Retirement Planning for Financial Advisors Training Course	16456	Retirement Planning for Financial Advisors Training Course
+1.000	yes	Pensions and Retirement Courses	16461	Pension Fund Institutional Management Training Course	16462	Pension Fund Institutional Management Training Course
+1.000	yes	Pensions and Retirement Courses	16471	Pension Governance Dashboards Training Course	16504	Pension Governance Dashboards Training Course
+1.000	yes	Pensions and Retirement Courses	16472	Retirement Monitoring Intelligence Systems Training Course	16606	Retirement Monitoring Intelligence Systems Training Course
+1.000	yes	Pensions and Retirement Courses	16475	Retirement Risk Monitoring Systems Training Course	16476	Retirement Risk Monitoring Systems Training Course
+1.000	yes	Pensions and Retirement Courses	16482	Pension Strategy Monitoring Systems Training Course	16483	Pension Strategy Monitoring Systems Training Course
+1.000	yes	Pensions and Retirement Courses	16500	Pension Fund Governance Risk Management Training Course	16501	Pension Fund Governance Risk Management Training Course
+0.955	no	Pensions and Retirement Courses	16505	Pension Compliance Monitoring Systems Training Course	16512	Pension Compliance Risk Monitoring Systems Training Course
+0.954	no	Pensions and Retirement Courses	16508	Pension Compliance Intelligence Systems Training Course	16529	Pension Compliance Monitoring Intelligence Systems Training Course
+0.951	no	Pensions and Retirement Courses	16542	Pension Investment Monitoring Systems Training Course	16566	Pension Investment Monitoring Intelligence Systems Training Course
+1.000	yes	Pensions and Retirement Courses	16542	Pension Investment Monitoring Systems Training Course	16570	Pension Investment Monitoring Systems Training Course
+0.951	no	Pensions and Retirement Courses	16566	Pension Investment Monitoring Intelligence Systems Training Course	16570	Pension Investment Monitoring Systems Training Course
+0.961	no	Pensions and Retirement Courses	16584	Retirement Analytics Monitoring Systems Training Course	16594	Retirement Analytics Monitoring Platforms Training Course
+0.956	no	Pensions and Retirement Courses	16600	Retirement Analytics Intelligence Platforms Training Course	16612	Retirement Analytics Platforms Training Course
+0.966	no	Central Banking Courses	714	Artificial Intelligence and Machine Learning in Central Banking Course	738	Artificial Intelligence (AI) and Machine Learning in Central Banking Training Course
+0.978	no	Central Banking Courses	729	Cross-Border Payment Innovations and Policy Implications Training Course	743	Cross-Border Payment Innovations and Policy Training Course
+0.959	no	Central Banking Courses	734	Central Bank Digital Currencies (CBDCs): Design and Implementation Training Course	1924	Central Bank Digital Currencies (CBDCs) Strategic Design and Implementation Training Course
+1.000	yes	Central Banking Courses	1981	FinTech Regulation and Innovation for Central Banks Training Course	27023	Fintech Regulation and Innovation for Central Banks Training Course
+1.000	yes	Central Banking Courses	7190	Data-Driven Financial Inclusion Metrics, Digital Access Intelligence & Central Bank Policy Impact Evaluation training course	7191	Data-Driven Financial Inclusion Metrics, Digital Access Intelligence & Central Bank Policy Impact Evaluation training course
+1.000	yes	Central Banking Courses	10777	Advanced Interest Rate Policy and Monetary Control Training Course	10778	Advanced Interest Rate Policy and Monetary Control Training Course
+1.000	yes	Central Banking Courses	10810	Systemic Risk Monitoring and Management Training Course	10816	Systemic Risk Monitoring and Management Training Course
+1.000	yes	Central Banking Courses	10872	BANKING REGULATION POLICY EVALUATION TRAINING COURSE	10873	Banking Regulation Policy Evaluation Training Course
+1.000	yes	Library Courses	478	Information Security and Privacy in Libraries course	479	Information Security and Privacy in Libraries course
+0.958	no	Library Courses	2072	Data Curation and Management for Libraries Training Course	2119	Data Curation and Management for Librarians Training Course
+0.958	no	Library Courses	2074	Information Architecture and User Experience (UX) for Library Websites Training Course	2121	Information Architecture and User Experience (UX) for Libraries Training Course
+0.966	no	Library Courses	2078	Open Access and Scholarly Communication Training Course	15692	Open Access Publishing and Scholarly Communication Training Course
+1.000	yes	Library Courses	15665	Library Data Governance Systems Training Course	15821	Library Data Governance Systems Training Course
+1.000	yes	Library Courses	15736	Metadata Data Governance Systems Training Course	15737	Metadata Data Governance Systems Training Course
+1.000	yes	Library Courses	15761	Scholarly Communication and Academic Publishing Training Course	15762	Scholarly Communication and Academic Publishing Training Course
+1.000	yes	Library Courses	15777	Academic Research Monitoring Dashboards Training Course	15794	Academic Research Monitoring Dashboards Training Course
+1.000	yes	Knowledge and Records Management	1193	Electronic Document and Records Management Systems (EDRMS)	14911	Electronic Document and Records Management Systems (EDRMS) Training Course
+0.966	no	Knowledge and Records Management	1194	Information Governance and Compliance Management	14874	Information Governance and Compliance Training Course
+1.000	yes	Knowledge and Records Management	1202	Records Lifecycle Management	14871	Records Lifecycle Management Training Course
+1.000	yes	Knowledge and Records Management	14857	Knowledge Analytics Platforms Training Course	14958	Knowledge Analytics Platforms Training Course
+1.000	yes	Knowledge and Records Management	14860	Knowledge Data Integration Systems Training Course	14965	Knowledge Data Integration Systems Training Course
+1.000	yes	Knowledge and Records Management	14895	Records Management Performance Metrics Training Course	14896	Records Management Performance Metrics Training Course
+1.000	yes	Knowledge and Records Management	14925	Digital Repository Monitoring Dashboards Training Course	14945	Digital Repository Monitoring Dashboards Training Course
+1.000	yes	Knowledge and Records Management	15007	Organizational Learning Technology Platforms Training Course: Designing Digital Systems for Continuous Learning and Workforce Development	15008	Organizational Learning Technology Platforms Training Course: Designing Digital Systems for Continuous Learning and Workforce Development
+1.000	yes	Occupational Health and Safety courses	1243	ISO 45001: Occupational Health and Safety Management Systems: Implementation and Auditing/Compliance	1244	ISO 45001: Occupational Health and Safety Management Systems: Implementation and Auditing/Compliance
+1.000	yes	Occupational Health and Safety courses	1259	Confined Space Entry Safety	16086	Confined Space Entry Safety Training Course
+1.000	yes	Occupational Health and Safety courses	1314	Occupational Disease Prevention and Control	16125	Occupational Disease Prevention and Control Training Course
+1.000	yes	Occupational Health and Safety courses	16074	Safety Monitoring Intelligence Systems Training Course	16217	Safety Monitoring Intelligence Systems Training Course
+0.963	no	Occupational Health and Safety courses	16180	Risk Monitoring Intelligence Systems and Predictive Workplace Safety Training Course	16185	Risk Intelligence Monitoring Systems and Predictive Workplace Safety Training Course
+1.000	yes	Renewable Energy Courses	18268	Renewable Energy Monitoring Systems Training Course	18287	Renewable Energy Monitoring Systems Training Course
+1.000	yes	Renewable Energy Courses	18274	Energy Decision Support Systems Training Course	18383	Energy Decision Support Systems Training Course
+1.000	yes	Renewable Energy Courses	18278	Energy Monitoring Platforms Training Course	18382	Energy Monitoring Platforms Training Course
+0.956	no	Renewable Energy Courses	18290	Future Trends in Renewable Energy Training Course	18364	Future Trends in Renewable Energy Systems Training Course
+1.000	yes	Renewable Energy Courses	18302	Solar Analytics Platforms Training Course	18315	Solar Analytics Platforms Training Course
+1.000	yes	Renewable Energy Courses	18308	Solar Strategy Development Training Course	18309	Solar Strategy Development Training Course
+1.000	yes	Renewable Energy Courses	18310	Solar Monitoring Platforms Training Course	18323	Solar Monitoring Platforms Training Course
+1.000	yes	Renewable Energy Courses	18314	Solar Monitoring Dashboards Training Course	18319	Solar Monitoring Dashboards Training Course
+1.000	yes	Renewable Energy Courses	18314	Solar Monitoring Dashboards Training Course	18324	Solar Monitoring Dashboards Training Course
+1.000	yes	Renewable Energy Courses	18319	Solar Monitoring Dashboards Training Course	18324	Solar Monitoring Dashboards Training Course
+1.000	yes	Renewable Energy Courses	18336	Biomass Energy Technologies Training Course	18337	Biomass Energy Technologies Training Course
+1.000	yes	Renewable Energy Courses	18340	Hydropower Analytics Platforms Training Course	18350	Hydropower Analytics Platforms Training Course
+1.000	yes	Renewable Energy Courses	18375	Smart Grid Monitoring Systems Training Course	18398	Smart Grid Monitoring Systems Training Course
+1.000	yes	Renewable Energy Courses	18411	Energy Technology Governance Frameworks Training Course	18412	Energy Technology Governance Frameworks Training Course
+1.000	yes	Credit and Risk Management Courses	2173	Stress Testing and Scenario Analysis Training Course	12393	Stress Testing and Scenario Analysis Training Course
+1.000	yes	Credit and Risk Management Courses	12311	Credit Risk Governance and Oversight Training Course	12312	Credit Risk Governance and Oversight Training Course
+1.000	yes	Credit and Risk Management Courses	12315	Credit Risk Data Analytics Training Course	12426	Credit Risk Data Analytics Training Course
+1.000	yes	Credit and Risk Management Courses	12332	Credit Risk Policy Implementation Training Course	12333	Credit Risk Policy Implementation Training Course
+1.000	yes	Credit and Risk Management Courses	12338	Credit Risk Data Visualization Training Course	12437	Credit Risk Data Visualization Training Course
+1.000	yes	Credit and Risk Management Courses	12344	Credit Risk Analytics Platforms Training Course	12457	Credit Risk Analytics Platforms Training Course
+0.986	no	Credit and Risk Management Courses	12351	Risk Governance for Financial Institutions Training Course	12371	Risk Governance in Financial Institutions Training Course
+1.000	yes	Credit and Risk Management Courses	12394	Financial Risk Monitoring Systems Training Course	12415	Financial Risk Monitoring Systems Training Course
+1.000	yes	Credit and Risk Management Courses	12400	Financial Risk Monitoring Technologies Training Course	12418	Financial Risk Monitoring Technologies Training Course
+0.956	no	Credit and Risk Management Courses	12448	Credit Risk Analytics Innovation Training Course	12464	Credit Risk Analytics Innovation Strategies Training Course
+0.961	no	Tourism and Hospitality courses	20382	Tourism Destination Branding and Marketing Training Course	20427	Tourism Branding and Destination Marketing Training Course
+1.000	yes	Tourism and Hospitality courses	20387	Tourism Sector Investment Strategies Training Course	20388	Tourism Sector Investment Strategies Training Course
+1.000	yes	Tourism and Hospitality courses	20457	Tourism Marketing Governance Dashboards: Advanced Compliance Monitoring, Strategic Oversight & Data-Driven Tourism Governance Training Course	20458	Tourism Marketing Governance Dashboards: Advanced Compliance Monitoring, Strategic Oversight & Data-Driven Tourism Governance Training Course
+0.959	no	Tourism and Hospitality courses	20479	Sustainable Tourism Monitoring Intelligence Systems: Real-Time Insight and Adaptive Destination Management Training Course	20489	Sustainable Tourism Monitoring Systems: Real-Time Intelligence for Sustainable Destination Management Training Course
+0.953	no	Social Protection Courses	20182	Advanced Social Protection Data Monitoring Platforms Training Course	20185	Advanced Social Protection Data Monitoring Systems Training Course
+1.000	yes	Social Protection Courses	20218	Social Safety Net Monitoring Dashboards Training Course	20224	Social Safety Net Monitoring Dashboards Training Course
+0.951	no	Social Protection Courses	20256	Social Inclusion Monitoring Dashboards Real-Time Equity and Performance Tracking Training Course	20261	Social Inclusion Monitoring Dashboards: Equity Performance Tracking and Data Insights Training Course
+0.979	no	Social Protection Courses	20256	Social Inclusion Monitoring Dashboards Real-Time Equity and Performance Tracking Training Course	20265	Social Inclusion Monitoring Dashboards: Real-Time Equity Tracking and Performance Intelligence Training Course
+0.965	no	Social Protection Courses	20261	Social Inclusion Monitoring Dashboards: Equity Performance Tracking and Data Insights Training Course	20265	Social Inclusion Monitoring Dashboards: Real-Time Equity Tracking and Performance Intelligence Training Course
+1.000	yes	Social Protection Courses	20302	Climate-Responsive Social Protection Policies Training Course: Integrating Climate Action and Social Welfare for Sustainable and Resilient Development	20303	Climate-Responsive Social Protection Policies Training Course: Integrating Climate Action and Social Welfare for Sustainable and Resilient Development
+0.958	no	Social Protection Courses	20313	Digital Social Protection Data Analytics Platforms Training Course: Transforming Welfare Systems Through Advanced Data Intelligence and Real-Time Insights	20322	Digital Social Protection Analytics Platforms Training Course: Transforming Welfare Systems Through Data Intelligence, Predictive Insights, and Real-Time Decision Support
+1.000	yes	Social Protection Courses	20327	Social Protection Technology Intelligence Systems Training Course: Building Smart, Integrated and Data-Driven Welfare Ecosystems for Real-Time Decision-Making	20328	Social Protection Technology Intelligence Systems Training Course: Building Smart, Integrated and Data-Driven Welfare Ecosystems for Real-Time Decision-Making
+1.000	yes	Shipping and Maritime Courses	19226	Maritime Legal Strategy Development: Strategic Governance & Global Maritime Law Planning Training Course	19227	Maritime Legal Strategy Development: Strategic Governance & Global Maritime Law Planning Training Course
+0.991	no	Shipping and Maritime Courses	19228	Maritime Legal Monitoring Platforms: Real-Time Compliance Surveillance & Maritime Legal Intelligence Training Course	19238	Maritime Legal Monitoring Platforms: Real-Time Compliance Intelligence & Maritime Law Surveillance Training Course
+0.955	no	Shipping and Maritime Courses	19228	Maritime Legal Monitoring Platforms: Real-Time Compliance Surveillance & Maritime Legal Intelligence Training Course	19243	Maritime Legal Monitoring Systems: Real-Time Compliance Surveillance & Maritime Law Intelligence Training Course
+0.968	no	Shipping and Maritime Courses	19231	Maritime Legal Analytics Platforms: AI-Driven Maritime Law Intelligence & Compliance Insights Training Course	19239	Maritime Legal Intelligence Platforms: AI-Driven Maritime Law Analytics & Compliance Decision Systems Training Course
+0.955	no	Shipping and Maritime Courses	19238	Maritime Legal Monitoring Platforms: Real-Time Compliance Intelligence & Maritime Law Surveillance Training Course	19243	Maritime Legal Monitoring Systems: Real-Time Compliance Surveillance & Maritime Law Intelligence Training Course
+1.000	yes	Shipping and Maritime Courses	19341	Port Infrastructure Planning and Development Training Course	19342	Port Infrastructure Planning and Development Training Course
+0.953	no	Shipping and Maritime Courses	19349	Advanced Port Monitoring Systems Training Course	19356	Advanced Port Monitoring Platforms Training Course
+0.952	no	International Relations and Diplomacy Courses	14227	Diplomatic Leadership for International Institutions Training Course	14237	Diplomatic Leadership in Global Institutions Training Course
+1.000	yes	International Relations and Diplomacy Courses	14353	Strategic International Law Strategy Development for Global Governance and Legal Excellence Training Course	14354	Strategic International Law Strategy Development for Global Governance and Legal Excellence Training Course
+1.000	yes	Public Relations and Communication	9110	Data Fabric Architectures for Government Analytics Training Course	9111	Data Fabric Architectures for Government Analytics Training Course
+1.000	yes	Public Relations and Communication	9126	Smart Building Governance for Public Facilities Training Course	9138	Smart Building Governance for Public Facilities Training Course
+1.000	yes	Public Relations and Communication	9144	Digital Twin of Public Spaces: Urban Analytics for Government Training Course	9145	Digital Twin of Public Spaces: Urban Analytics for Government Training Course
+1.000	yes	Public Relations and Communication	17524	Media Monitoring Platforms Training Course	17538	Media Monitoring Platforms training course
+1.000	yes	Public Relations and Communication	17528	Media Monitoring Dashboards Training Course	17534	Media Monitoring Dashboards training course
+1.000	yes	Public Relations and Communication	17531	Media Intelligence Platforms Training Course	17540	Media Intelligence Platforms training course
+1.000	yes	Public Relations and Communication	17562	Crisis Monitoring Platforms training course	17576	Crisis Monitoring Platforms Training Course
+1.000	yes	Public Relations and Communication	17566	Crisis Monitoring Dashboards training course	17572	Crisis Monitoring Dashboards Training Course
+1.000	yes	Public Relations and Communication	17599	Social Media Monitoring Platforms Training Course	17611	Social Media Monitoring Platforms Training Course
+1.000	yes	Public Relations and Communication	17603	Social Media Monitoring Dashboards Training Course	17608	Social Media Monitoring Dashboards Training Course
+1.000	yes	Public Relations and Communication	17615	Digital Communication Governance Dashboards Training Course	17642	Digital Communication Governance Dashboards Training Course
+1.000	yes	Public Relations and Communication	17648	Digital Communication Risk Monitoring Systems Training Course	17649	Digital Communication Risk Monitoring Systems Training Course
+1.000	yes	Public Relations and Communication	17651	Communication Technology Data Platforms Training Course	17652	Communication Technology Data Platforms Training Course
+1.000	yes	Judiciary and Legislative Courses	14801	Legal AI Decision Support Systems Training Course	14802	Legal AI Decision Support Systems Training Course
+0.957	no	Public Sector Management Courses	18138	Public Finance Dashboards Training Course	18159	Public Finance Governance Dashboards Training Course
+0.953	no	Public Sector Management Courses	18138	Public Finance Dashboards Training Course	18244	Public Finance Monitoring Dashboards Training Course
+1.000	yes	Public Sector Management Courses	18181	Public Service Monitoring Dashboards Training Course	18187	Public Service Monitoring Dashboards Training Course
+1.000	yes	Public Sector Management Courses	18211	Digital Governance Intelligence Platforms Training Course	18232	Digital Governance Intelligence Platforms Training Course
+1.000	yes	Public Sector Management Courses	18212	Government Technology Monitoring Dashboards Training Course	18231	Government Technology Monitoring Dashboards Training Course
+1.000	yes	Public Sector Management Courses	18217	Digital Governance Monitoring Platforms Training Course	18227	Digital Governance Monitoring Platforms Training Course
+1.000	yes	Disaster, Crisis, and Risk Management Courses	2869	Emergency Operations Center (EOC) Management Training Course	12752	Emergency Operations Center (EOC) Management Training Course
+0.960	no	Disaster, Crisis, and Risk Management Courses	12638	Disaster Risk Analytics Platforms Training Course	12743	Disaster Risk Data Analytics Platforms Training Course
+1.000	yes	Disaster, Crisis, and Risk Management Courses	12717	Disaster Risk Management for Urban Areas Training Course	12718	Disaster Risk Management for Urban Areas Training Course
+0.987	no	Food quality and Safety Courses	2930	Food Safety in E-Commerce and Cloud Kitchens Training Course	5804	Food Safety in E-Commerce & On-Demand Cloud Kitchens Training Course
+1.000	yes	Food quality and Safety Courses	2940	Nanotechnology in Food Packaging Safety Training Course	5796	Nanotechnology in Food Packaging Safety Training Course
+0.981	no	Food quality and Safety Courses	2966	Food Safety Compliance for Startups and SMEs Training Course	5848	Food Safety Compliance for Start-ups & SMEs Training Course
+0.960	no	Food quality and Safety Courses	3019	Iso 22000:2018 Food Safety Management Systems Training Course	13214	ISO 22000 Food Safety Management Systems Training Course
+0.999	yes	Food quality and Safety Courses	13264	Food Quality Monitoring Technologies Training Course	13290	Food Quality Monitoring Technologies Training Course
+1.000	yes	Food quality and Safety Courses	13310	Food Production Decision Support Systems Training Course	13311	Food Production Decision Support Systems Training Course
+1.000	yes	Food quality and Safety Courses	13379	Food Safety Blockchain Technology: Enhancing Transparency, Security, and Trust Training Course	13391	Food Safety Blockchain Technology: Enhancing Transparency, Security, and Trust Training Course
+1.000	yes	Drone Technology Courses	13435	Drone Technology for Smart Cities Training Course	13574	Drone Technology for Smart Cities Training Course
+1.000	yes	Short courses on Gender	4931	Gender and Financial Inclusion Training Course	20043	Gender and Financial Inclusion Training Course
+1.000	yes	Short courses on Gender	4948	Gender and Transport, Mobility and Urban Planning Training Course	4950	Gender and Transport, Mobility and Urban Planning Training Course
+0.953	no	Short courses on Gender	20018	Advanced Gender Social Monitoring Systems Training Course	20020	Advanced Gender Social Monitoring Platforms Training Course
+0.953	no	Short courses on Gender	20023	Advanced Gender Climate Monitoring Systems Training Course	20025	Advanced Gender Climate Monitoring Platforms Training Course
+1.000	yes	Short courses on Gender	20028	Gender Policy Monitoring Platforms Training Course	20039	Gender Policy Monitoring Platforms Training Course
+1.000	yes	Short courses on Gender	20110	Gender and Environmental Sustainability: Inclusive Resource Management and Green Development Training Course	20111	Gender and Environmental Sustainability: Inclusive Resource Management and Green Development Training Course
+1.000	yes	Short Courses in Aviation and Airport Management	8103	Smart Airport Marketplace Platforms: Retail, Parking & Services Excellence Training Course	8104	Smart Airport Marketplace Platforms: Retail, Parking & Services Excellence Training Course
+0.965	no	Short Courses in Aviation and Airport Management	19598	Advanced Aviation Monitoring Systems Training Course	19661	Advanced Aviation Safety Monitoring Systems Training Course
+1.000	yes	Short Courses in Aviation and Airport Management	19612	Aviation Risk Intelligence Systems Training Course	19613	Aviation Risk Intelligence Systems Training Course
+1.000	yes	Short Courses in Aviation and Airport Management	19630	Airport Analytics Platforms Training Course	19641	Airport Analytics Platforms Training Course
+1.000	yes	Short Courses in Aviation and Airport Management	19636	Airport Monitoring Platforms Training Course	19648	Airport Monitoring Platforms Training Course
+1.000	yes	Short Courses in Aviation and Airport Management	19640	Airport Monitoring Dashboards Training Course	19644	Airport Monitoring Dashboards Training Course
+1.000	yes	Short Courses in Aviation and Airport Management	19662	Aviation Safety Analytics Platforms Training Course	19673	Aviation Safety Analytics Platforms Training Course
+0.957	no	Short Courses in Aviation and Airport Management	19663	Aviation Safety Dashboards Training Course	19672	Aviation Safety Monitoring Dashboards Training Course
+1.000	yes	Short Courses in Aviation and Airport Management	19705	Air Traffic Monitoring Platforms: Real-Time Flight Surveillance, Airspace Visibility and Intelligent Traffic Control Systems Training Course	19719	Air Traffic Monitoring Platforms: Real-Time Flight Surveillance, Airspace Visibility and Intelligent Traffic Control Systems Training Course
+0.979	no	Short Courses in Aviation and Airport Management	19712	Aviation Engineering Intelligence Platforms: Predictive Aircraft Analytics, Smart Maintenance Systems and Engineering Decision Automation Training Course	19720	Aviation Engineering Intelligence Platforms: Predictive Aircraft Analytics, Smart Maintenance Optimization and Engineering Decision Intelligence Training Course
+1.000	yes	Short Courses in Aviation and Airport Management	19715	Air Traffic Monitoring Dashboards: Real-Time Airspace Visualization, Flight Tracking Analytics and Operational Decision Support Training Course	19721	Air Traffic Monitoring Dashboards: Real-Time Airspace Visualization, Flight Tracking Analytics and Operational Decision Support Training Course
+0.955	no	Short Courses in Aviation and Airport Management	19738	Digital Aviation Intelligence Platforms: Real-Time Aviation Analytics, Predictive Operational Insights and Smart Decision Support Systems Training Course	19741	Digital Aviation Data Analytics Platforms: Real-Time Aviation Insights, Predictive Analytics Systems and Intelligent Decision Support Training Course
+0.967	no	Short Courses in Aviation and Airport Management	19738	Digital Aviation Intelligence Platforms: Real-Time Aviation Analytics, Predictive Operational Insights and Smart Decision Support Systems Training Course	19759	Digital Aviation Intelligence Platforms: Real-Time Aviation Insight Systems, Predictive Analytics and Intelligent Decision Support Ecosystems Training Course
+0.975	no	Short Courses in Aviation and Airport Management	19739	Aviation Technology Monitoring Dashboards: Real-Time System Visibility, Digital Infrastructure Tracking and Aviation Technology Performance Intelligence Training Course	19758	Aviation Technology Monitoring Dashboards: Real-Time Infrastructure Visibility, System Performance Intelligence and Aviation Digital Oversight Training Course
+0.951	no	Short Courses in Aviation and Airport Management	19744	Digital Aviation Monitoring Platforms: Real-Time Aviation Oversight, Integrated Surveillance Systems and Intelligent Operational Monitoring Training Course	19754	Digital Aviation Monitoring Platforms: Integrated Operational Surveillance, Real-Time Performance Intelligence and Smart Aviation Control Systems Training Course
+0.956	no	Short Courses in Aviation and Airport Management	19748	Aviation Innovation Intelligence Platforms: Strategic Innovation Analytics, Emerging Technology Tracking and Data-Driven Aviation Transformation Training Course	19755	Aviation Innovation Data Platforms: Innovation Intelligence, Emerging Technology Analytics and Data-Driven Aviation Transformation Training Course
+1.000	yes	Short Courses in Educational Leadership and Management	19783	Leadership for Sustainable Education Systems Training Course	19784	Leadership for Sustainable Education Systems Training Course
+1.000	yes	Short Courses in Educational Leadership and Management	19824	School Monitoring Platforms Training Course	19835	School Monitoring Platforms Training Course
+1.000	yes	Short Courses in Educational Leadership and Management	19828	School Monitoring Dashboards Training Course	19836	School Monitoring Dashboards Training Course
+0.975	no	Short Courses in Educational Leadership and Management	19902	Education Quality Monitoring Dashboards for Real-Time Academic Insight and Institutional Performance Tracking Training Course	19907	Education Quality Monitoring Dashboards for Real-Time Academic Performance Tracking and Institutional Excellence Training Course
+0.968	no	Short Courses in Educational Leadership and Management	19902	Education Quality Monitoring Dashboards for Real-Time Academic Insight and Institutional Performance Tracking Training Course	19913	Education Quality Monitoring Dashboards for Real-Time Academic Performance Tracking and Data-Driven Institutional Excellence Training Course
+0.991	no	Short Courses in Educational Leadership and Management	19907	Education Quality Monitoring Dashboards for Real-Time Academic Performance Tracking and Institutional Excellence Training Course	19913	Education Quality Monitoring Dashboards for Real-Time Academic Performance Tracking and Data-Driven Institutional Excellence Training Course
+0.963	no	Short Courses in Educational Leadership and Management	19931	Digital Education Data Analytics Platforms for Learning Intelligence, Institutional Performance Insights, and Evidence-Based Decision Making Training Course	19940	Digital Education Analytics Platforms for Learning Intelligence, Institutional Performance Insights, and Data-Driven Decision Making Training Course
+1.000	yes	Short Courses in Educational Leadership and Management	19948	Digital Education Intelligence Platforms for AI-Driven Insights, Predictive Analytics, and Institutional Decision Optimization Training Course	19949	Digital Education Intelligence Platforms for AI-Driven Insights, Predictive Analytics, and Institutional Decision Optimization Training Course
+1.000	yes	Short Courses in Educational Leadership and Management	21897	Academic Quality Assurance and Accreditation Management Training Course	21948	Academic Quality Assurance and Accreditation Management Training Course
+0.973	no	Short Courses in Educational Leadership and Management	21901	Electronic Document and Records Management for Universities Training Course	21957	Electronic Records and Document Management for Universities Training Course
+1.000	yes	Short Courses in Educational Leadership and Management	21917	Legal Issues in Higher Education Administration Training Course	21977	Legal Issues in Higher Education Administration Training Course
+1.000	yes	Short Courses in Educational Leadership and Management	21924	Learning Management Systems (LMS) Administration Training Course	21971	Learning Management Systems (LMS) Administration Training Course
+1.000	yes	Short Courses in Educational Leadership and Management	21927	University Rankings, Benchmarking and Global Competitiveness Training Course	21981	University Rankings, Benchmarking and Global Competitiveness Training Course
+0.979	no	Short Courses in Educational Leadership and Management	21929	Research Administration and Grants Management Training Course	21961	Research Administration and Grant Management Training Course
+1.000	yes	Short Courses for NGOs	3283	Digital Storytelling and Advocacy for Social Change Training Course	3284	Digital Storytelling and Advocacy for Social Change Training Course
+1.000	yes	Short Courses for NGOs	18827	Mastering Matching Grants, Donor Funding & Sustainable Resource Management Training Course	18828	Mastering Matching Grants, Donor Funding & Sustainable Resource Management Training Course
+1.000	yes	Short Courses for NGOs	21290	NGO Diversified Funding Strategies Training Course	21291	NGO Diversified Funding Strategies Training Course
+1.000	yes	Short Courses for NGOs	21487	NGO Tableau Data Visualization Mastery: Turning Development Data into Powerful Visual Insights Training Course	21488	NGO Tableau Data Visualization Mastery: Turning Development Data into Powerful Visual Insights Training Course
+0.963	no	Short Courses for Electrical Engineers	3351	Digital Twin for Power Systems Training Course	14174	Digital Twin Technology for Power Systems Training Course
+1.000	yes	Short Courses for Electrical Engineers	6717	Data Analytics for Operations and Performance Monitoring Mastery Training Course	6718	Data Analytics for Operations and Performance Monitoring Mastery Training Course
+1.000	yes	Short Courses for Electrical Engineers	14037	Electrical System Testing and Certification Training Course	14038	Electrical System Testing and Certification Training Course
+0.969	no	Short Courses for Electrical Engineers	14181	Electrical Engineering Digital Platforms Training Course	14205	Electrical Engineering Digital Engineering Platforms Training Course
+1.000	yes	Short Courses for Electrical Engineers	21734	Turbine and Generator Maintenance Management Training Course	21735	Turbine and Generator Maintenance Management Training Course
+1.000	yes	SACCO Courses	18833	Cooperative Policy Development and Implementation Training Course	18834	Cooperative Policy Development and Implementation Training Course
+0.951	no	SACCO Courses	18853	Advanced SACCO Compliance Monitoring Systems Training Course	18855	Advanced SACCO Compliance Monitoring Platforms Training Course
+0.960	no	SACCO Courses	18860	SACCO Governance Dashboards Training Course	18906	SACCO Financial Governance Dashboards Training Course
+0.958	no	SACCO Courses	18861	SACCO Risk Monitoring Systems Training Course	18891	SACCO Financial Risk Monitoring Systems Training Course
+0.950	no	SACCO Courses	18873	SACCO Analytics Dashboards Training Course	18905	SACCO Financial Analytics Dashboards Training Course
+1.000	yes	SACCO Courses	18882	SACCO Financial Risk Management Training Course	18883	SACCO Financial Risk Management Training Course
+0.957	no	SACCO Courses	18889	SACCO Financial Dashboards Training Course	18905	SACCO Financial Analytics Dashboards Training Course
+0.958	no	SACCO Courses	18931	Next-Gen SACCO Credit Monitoring Intelligence Systems Training Course	19011	Next-Gen SACCO Credit Monitoring Systems Training Course
+0.956	no	SACCO Courses	18933	Next-Gen SACCO Credit Risk Intelligence Platforms Training Course	19012	Next-Gen SACCO Credit Intelligence Platforms Training Course
+0.977	no	SACCO Courses	18949	Next-Gen SACCO Compliance Dashboards Training Course	18965	Next-Gen SACCO Compliance Monitoring Dashboards Training Course
+0.962	no	SACCO Courses	18949	Next-Gen SACCO Compliance Dashboards Training Course	18966	Next-Gen SACCO Compliance Analytics Dashboards Training Course
+0.956	no	SACCO Courses	18949	Next-Gen SACCO Compliance Dashboards Training Course	18967	Next-Gen SACCO Compliance Governance Dashboards Training Course
+0.957	no	SACCO Courses	18950	Next-Gen SACCO Compliance Intelligence Systems Training Course	18958	Next-Gen SACCO Compliance Monitoring Intelligence Systems Training Course
+0.964	no	SACCO Courses	18950	Next-Gen SACCO Compliance Intelligence Systems Training Course	18962	Next-Gen SACCO Compliance Strategy Intelligence Systems Training Course
+0.959	no	SACCO Courses	18950	Next-Gen SACCO Compliance Intelligence Systems Training Course	18964	Next-Gen SACCO Compliance Intelligence Platforms Training Course
+0.953	no	SACCO Courses	18951	Next-Gen SACCO Compliance Risk Monitoring Systems Training Course	18968	Next-Gen SACCO Compliance Monitoring Systems Training Course
+0.970	no	SACCO Courses	18960	Next-Gen SACCO Compliance Risk Intelligence Platforms Training Course	18964	Next-Gen SACCO Compliance Intelligence Platforms Training Course
+0.961	no	SACCO Courses	18963	Next-Gen SACCO Compliance Monitoring Platforms Training Course	18968	Next-Gen SACCO Compliance Monitoring Systems Training Course
+0.952	no	SACCO Courses	18965	Next-Gen SACCO Compliance Monitoring Dashboards Training Course	18966	Next-Gen SACCO Compliance Analytics Dashboards Training Course
+0.958	no	SACCO Courses	18980	Next-Gen Digital SACCO Monitoring Systems Training Course	18995	Next-Gen Digital SACCO Monitoring Platforms Training Course
+0.953	no	SACCO Courses	18982	Next-Gen SACCO Innovation Strategy Development Training Course	18994	Next-Gen SACCO Technology Strategy Development Training Course
+0.964	no	SACCO Courses	18983	Next-Gen Digital SACCO Data Analytics Platforms Training Course	18992	Next-Gen Digital SACCO Analytics Platforms Training Course
+0.958	no	SACCO Courses	18985	Next-Gen SACCO Technology Intelligence Platforms Training Course	18989	Next-Gen SACCO Innovation Intelligence Platforms Training Course
+0.963	no	SACCO Courses	18991	Next-Gen SACCO Technology Monitoring Systems Training Course	19004	Next-Gen SACCO Monitoring Systems Training Course
+0.953	no	SACCO Courses	19006	Next-Gen SACCO Financial Monitoring Systems Training Course	19008	Next-Gen SACCO Financial Monitoring Platforms Training Course
+1.000	yes	Public Private Partnerships Courses	3510	PPP Project Identification and Prioritization Training Course	3583	PPP Project Identification and Prioritization Training Course
+1.000	yes	Public Private Partnerships Courses	3525	Structuring Debt and Equity in PPP Deals Training Course	3556	Structuring Debt and Equity in PPP Deals Training Course
+1.000	yes	Public Private Partnerships Courses	3587	PPP Project Lifecycle Management Training Course	17664	PPP Project Lifecycle Management Training Course
+1.000	yes	Public Private Partnerships Courses	7346	Blockchain-Native PPP Financing Protocols, Tokenisation Models & Digital Infrastructure Investment Structures training course	7347	Blockchain-Native PPP Financing Protocols, Tokenisation Models & Digital Infrastructure Investment Structures training course
+1.000	yes	Public Private Partnerships Courses	17656	Public-Private Partnerships: Principles and Practices Training Course	17657	Public-Private Partnerships: Principles and Practices Training Course
+1.000	yes	Public Private Partnerships Courses	17684	PPP Data Integration Systems Training Course	17836	PPP Data Integration Systems Training Course
+0.956	no	Public Private Partnerships Courses	17747	PPP Procurement Dashboards Training Course	17763	PPP Procurement Monitoring Dashboards Training Course
+1.000	yes	Public Private Partnerships Courses	17752	PPP Contract Monitoring Systems Training Course	17770	PPP Contract Monitoring Systems Training Course
+1.000	yes	Public Private Partnerships Courses	17753	PPP Procurement Intelligence Platforms Training Course	17771	 PPP Procurement Intelligence Platforms Training Course
+1.000	yes	Public Private Partnerships Courses	17756	PPP Contract Monitoring Dashboards Training Course	17772	PPP Contract Monitoring Dashboards Training Course
+1.000	yes	Public Private Partnerships Courses	17828	Digital PPP Intelligence Platforms Training Course	17848	Digital PPP Intelligence Platforms Training Course
+1.000	yes	Public Private Partnerships Courses	17829	PPP Technology Monitoring Dashboards Training Course	17847	PPP Technology Monitoring Dashboards Training Course
+0.958	no	Public Private Partnerships Courses	17831	Digital PPP Data Analytics Platforms Training Course	17841	Digital PPP Analytics Platforms Training Course
+1.000	yes	short courses for CEOs and Directors	19446	Governance Analytics Platforms Training Course	19457	Governance Analytics Platforms Training Course
+1.000	yes	short courses for CEOs and Directors	19452	Governance Monitoring Platforms Training Course	19464	Governance Monitoring Platforms Training Course
+1.000	yes	short courses for CEOs and Directors	19505	Financial Performance Monitoring for Executives Training Course	19506	Financial Performance Monitoring for Executives Training Course
+0.961	no	short courses for CEOs and Directors	19548	Digital Monitoring Platforms: Real-Time Performance Tracking, Data-Driven Oversight and Organizational Intelligence Training Course	19558	Digital Monitoring Platforms: Real-Time Performance Intelligence, Data-Driven Oversight and Organizational Control Systems Training Course
+1.000	yes	Property Management Short Courses	3748	The Art of the Lease: Negotiation & Closing training course	3749	The Art of the Lease: Negotiation & Closing training course
+0.961	no	Property Management Short Courses	17095	Property Governance Dashboards Training Course	17117	Property Governance Monitoring Dashboards Training Course
+1.000	yes	Property Management Short Courses	17095	Property Governance Dashboards Training Course	17184	Property Governance Dashboards Training Course
+1.000	yes	Property Management Short Courses	17097	Property Risk Monitoring Systems Training Course	17185	Property Risk Monitoring Systems Training Course
+1.000	yes	Property Management Short Courses	17100	Property Governance Frameworks Training Course	17193	Property Governance Frameworks Training Course
+0.961	no	Property Management Short Courses	17117	Property Governance Monitoring Dashboards Training Course	17184	Property Governance Dashboards Training Course
+1.000	yes	Property Management Short Courses	17136	Digital Property Intelligence Platforms Training Course	17155	Digital Property Intelligence Platforms Training Course
+0.958	no	Property Management Short Courses	17139	Digital Property Data Analytics Platforms Training Course	17149	Digital Property Analytics Platforms Training Course
+1.000	yes	Property Management Short Courses	17142	Digital Property Monitoring Platforms Training Course	17152	Digital Property Monitoring Platforms Training Course
+1.000	yes	Property Management Short Courses	17144	Property Data Integration Systems Training Course	17188	Property Data Integration Systems Training Course
+1.000	yes	Property Management Short Courses	17182	Property Monitoring Systems Training Course	17199	Property Monitoring Systems Training Course
+1.000	yes	Property Management Short Courses	17211	Property Investment Monitoring Systems Training Course	17236	Property Investment Monitoring Systems training course
+1.000	yes	Property Management Short Courses	17212	Real Estate Analytics Platforms Training Course	17223	Real Estate Analytics Platforms training course
+1.000	yes	Property Management Short Courses	17214	Property Portfolio Intelligence Systems Training Course	17237	Property Portfolio Intelligence Systems training course
+1.000	yes	Property Management Short Courses	17216	Real Estate Data Platforms Training Course	17235	Real Estate Data Platforms training course
+1.000	yes	Business Intelligence Courses	5524	Data Mesh Architecture Concepts for BI Teams & Decentralized Data Governance Training Course	5525	Data Mesh Architecture Concepts for BI Teams & Decentralized Data Governance Training Course
+0.961	no	Business Intelligence Courses	9295	DIGITAL TRUST & CONSUMER CONFIDENCE BUILDING TRAINING COURSE	9803	DIGITAL TRUST & CONSUMER CONFIDENCE TRAINING COURSE
+1.000	yes	Business Intelligence Courses	9780	DATA ANALYTICS FOR ENTREPRENEURS TRAINING COURSE	26335	Data Analytics for Entrepreneurs Training Course
+1.000	yes	Business Intelligence Courses	9804	PLATFORM BUSINESS MODELS TRAINING COURSE	26341	Platform Business Models Training Course
+1.000	yes	Business Intelligence Courses	9813	DIGITAL PRODUCT MARKET FIT TRAINING COURSE	9814	DIGITAL PRODUCT MARKET FIT TRAINING COURSE
+0.975	no	Business Intelligence Courses	9894	BUSINESS INTELLIGENCE FOR GROWTH TRAINING COURSE	11739	Business Intelligence for Business Growth Training Course
+0.975	no	Business Intelligence Courses	11707	Business Intelligence Strategy and Implementation Training Course	11741	Business Intelligence Strategy Implementation Training Course
+1.000	yes	Business Intelligence Courses	11797	BI Data Platform Engineering Training Course	11798	BI Data Platform Engineering Training Course
+0.959	no	Business Intelligence Courses	11823	AI-Driven Business Intelligence Training Course	11846	AI-Driven Business Intelligence Strategy Training Course
+0.953	no	Business Intelligence Courses	11868	HR Analytics and Workforce Intelligence Training Course	26507	HR Analytics, Workforce Intelligence and Data-Driven Decision Making Training Course
+0.951	no	Business Intelligence Courses	26069	Succession Planning for Family Enterprises Training Course	26307	Succession Planning for Family Businesses Training Course
+1.000	yes	Business Intelligence Courses	26147	Renewable Energy Project Entrepreneurship: Developing Sustainable Energy Ventures for Future Growth Training Course	26148	Renewable Energy Project Entrepreneurship: Developing Sustainable Energy Ventures for Future Growth Training Course
+1.000	yes	Business Intelligence Courses	26262	Customer Experience Management for Small Businesses Training Course	26267	Customer Experience Management for Small Businesses Training Course
+1.000	yes	Business Intelligence Courses	26526	Innovation Governance, Risk Management and Organizational Excellence Training Course	26527	Innovation Governance, Risk Management and Organizational Excellence Training Course
+1.000	yes	Budgeting Courses	11904	Advanced Budget Preparation and Management Training Course	11905	Advanced Budget Preparation and Management Training Course
+1.000	yes	Budgeting Courses	11907	Public Sector Budgeting and Financial Management Training Course	11908	Public Sector Budgeting and Financial Management Training Course
+1.000	yes	Budgeting Courses	11916	Budgeting for Financial Sustainability Training Course	12009	Budgeting for Financial Sustainability Training Course
+1.000	yes	Budgeting Courses	11950	Fiscal Sustainability and Budget Strategy Training Course	11951	Fiscal Sustainability and Budget Strategy Training Course
+0.970	no	Budgeting Courses	12003	Budget Monitoring through Data Analytics Training Course	12034	Budget Monitoring with Data Analytics Training Course
+1.000	yes	Budgeting Courses	12027	Budget Automation and Digital Transformation Training Course	12028	Budget Automation and Digital Transformation Training Course
+0.954	no	Micro Finance Courses	15465	Microfinance Data Integration Systems training course	15503	Microfinance Credit Data Integration Systems training course
+1.000	yes	Micro Finance Courses	15466	Microfinance Risk Monitoring Platforms training course	15588	Microfinance Risk Monitoring Platforms Training Course
+1.000	yes	Micro Finance Courses	15468	Microfinance Governance Dashboards training course	15572	Microfinance Governance Dashboards Training Course
+0.965	no	Micro Finance Courses	15472	Microfinance Risk Intelligence Platforms training course	15510	Microfinance Credit Risk Intelligence Platforms training course
+1.000	yes	Micro Finance Courses	15472	Microfinance Risk Intelligence Platforms training course	15574	Microfinance Risk Intelligence Platforms Training Course
+0.965	no	Micro Finance Courses	15476	Future Trends in Microfinance training course	15519	Future Trends in Microfinance Lending training course
+1.000	yes	Micro Finance Courses	15500	Microfinance Credit Data Platforms training course	15518	Microfinance Credit Data Platforms training course
+0.965	no	Micro Finance Courses	15510	Microfinance Credit Risk Intelligence Platforms training course	15574	Microfinance Risk Intelligence Platforms Training Course
+1.000	yes	QUALITY ASSURANCE & MANAGEMENT SYSTEMS COURSES	5100	Quality Culture Development in Organizations Training Course	17862	Quality Culture Development in Organizations Training Course
+0.961	no	QUALITY ASSURANCE & MANAGEMENT SYSTEMS COURSES	17962	Audit Monitoring Dashboards Mastery Training Course	17967	Audit Monitoring Automation Dashboards Mastery Training Course
+0.951	no	QUALITY ASSURANCE & MANAGEMENT SYSTEMS COURSES	17996	Process Monitoring Dashboards Mastery Training Course	18002	Process Monitoring Automation Dashboards Mastery Training Course
+1.000	yes	QUALITY ASSURANCE & MANAGEMENT SYSTEMS COURSES	18017	Digital Quality Intelligence Platforms Transformation Training Course	18038	Digital Quality Intelligence Platforms Transformation Training Course
+1.000	yes	QUALITY ASSURANCE & MANAGEMENT SYSTEMS COURSES	18017	Digital Quality Intelligence Platforms Transformation Training Course	18039	Digital Quality Intelligence Platforms Transformation Training Course
+1.000	yes	QUALITY ASSURANCE & MANAGEMENT SYSTEMS COURSES	18018	Quality Technology Monitoring Dashboards Transformation Training Course	18037	Quality Technology Monitoring Dashboards Transformation Training Course
+0.960	no	QUALITY ASSURANCE & MANAGEMENT SYSTEMS COURSES	18020	Digital Quality Data Analytics Platforms Transformation Training Course	18030	Digital Quality Analytics Platforms Transformation Training Course
+1.000	yes	QUALITY ASSURANCE & MANAGEMENT SYSTEMS COURSES	18023	Digital Quality Monitoring Platforms Transformation Training Course	18033	Digital Quality Monitoring Platforms Transformation Training Course
+1.000	yes	QUALITY ASSURANCE & MANAGEMENT SYSTEMS COURSES	18038	Digital Quality Intelligence Platforms Transformation Training Course	18039	Digital Quality Intelligence Platforms Transformation Training Course
+1.000	yes	Short Courses for Manufacturing Professionals	22414	Future Manufacturing Technologies Training Course	22565	Future Manufacturing Technologies Training Course
+1.000	yes	Short Courses for Manufacturing Professionals	22471	Quality Cost Reduction Techniques Training Course	22472	Quality Cost Reduction Techniques Training Course
+1.000	yes	Short Courses for Manufacturing Professionals	22485	Supplier Relationship Management Training Course	22486	Supplier Relationship Management Training Course
+1.000	yes	Short Courses for Manufacturing Professionals	22696	Advanced Factory Transformation: Smart Manufacturing Modernization, Digital Operations and Enterprise Change Leadership Training Course	22697	Advanced Factory Transformation: Smart Manufacturing Modernization, Digital Operations and Enterprise Change Leadership Training Course
+1.000	yes	MIGRATION AND REFUGEES SHORT COURSES	23791	Safeguarding in Humanitarian Settings Training Course	23792	Safeguarding in Humanitarian Settings Training Course
+1.000	yes	MIGRATION AND REFUGEES SHORT COURSES	23925	Digital Twins for Camp Management Training Course	23926	Digital Twins for Camp Management Training Course
+1.000	yes	MIGRATION AND REFUGEES SHORT COURSES	23937	Volunteer Management in Humanitarian Settings Training Course	23938	Volunteer Management in Humanitarian Settings Training Course
+1.000	yes	SHORT COURSES FOR WILDLIFE MANAGEMENT	23612	Wildlife Habitat Restoration Training Course	23613	Wildlife Habitat Restoration Training Course
+1.000	yes	SHORT COURSES FOR TRADE UNIONS	24128	Social Dialogue and Stakeholder Engagement Training Course	24129	Social Dialogue and Stakeholder Engagement Training Course
+1.000	yes	SHORT COURSES FOR TRADE UNIONS	24128	Social Dialogue and Stakeholder Engagement Training Course	24130	Social Dialogue and Stakeholder Engagement Training Course
+1.000	yes	SHORT COURSES FOR TRADE UNIONS	24128	Social Dialogue and Stakeholder Engagement Training Course	24131	Social Dialogue and Stakeholder Engagement Training Course
+1.000	yes	SHORT COURSES FOR TRADE UNIONS	24129	Social Dialogue and Stakeholder Engagement Training Course	24130	Social Dialogue and Stakeholder Engagement Training Course
+1.000	yes	SHORT COURSES FOR TRADE UNIONS	24129	Social Dialogue and Stakeholder Engagement Training Course	24131	Social Dialogue and Stakeholder Engagement Training Course
+1.000	yes	SHORT COURSES FOR TRADE UNIONS	24130	Social Dialogue and Stakeholder Engagement Training Course	24131	Social Dialogue and Stakeholder Engagement Training Course
+1.000	yes	SHORT COURSES FOR TRADE UNIONS	24196	Research Methods in Labour Studies Training Course	24197	Research Methods in Labour Studies Training Course
+1.000	yes	SHORT COURSES FOR TRADE UNIONS	24542	Taxation and Social Protection Policies Training Course	24543	Taxation and Social Protection Policies Training Course
+1.000	yes	SHORT COURSES FOR TRADE UNIONS	24590	Stakeholder and Membership Engagement Training Course	24591	Stakeholder and Membership Engagement Training Course
+1.000	yes	SOCIAL STATISTICIANS AND POPULATION EXPERTS COURSES 	24353	Environmental Demography and GIS Training Course	24354	Environmental Demography and GIS Training Course
+1.000	yes	SOCIAL STATISTICIANS AND POPULATION EXPERTS COURSES 	24677	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course	24678	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course
+1.000	yes	SOCIAL STATISTICIANS AND POPULATION EXPERTS COURSES 	24677	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course	24679	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course
+1.000	yes	SOCIAL STATISTICIANS AND POPULATION EXPERTS COURSES 	24677	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course	24680	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course
+1.000	yes	SOCIAL STATISTICIANS AND POPULATION EXPERTS COURSES 	24677	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course	24681	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course
+1.000	yes	SOCIAL STATISTICIANS AND POPULATION EXPERTS COURSES 	24677	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course	24682	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course
+1.000	yes	SOCIAL STATISTICIANS AND POPULATION EXPERTS COURSES 	24678	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course	24679	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course
+1.000	yes	SOCIAL STATISTICIANS AND POPULATION EXPERTS COURSES 	24678	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course	24680	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course
+1.000	yes	SOCIAL STATISTICIANS AND POPULATION EXPERTS COURSES 	24678	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course	24681	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course
+1.000	yes	SOCIAL STATISTICIANS AND POPULATION EXPERTS COURSES 	24678	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course	24682	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course
+1.000	yes	SOCIAL STATISTICIANS AND POPULATION EXPERTS COURSES 	24679	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course	24680	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course
+1.000	yes	SOCIAL STATISTICIANS AND POPULATION EXPERTS COURSES 	24679	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course	24681	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course
+1.000	yes	SOCIAL STATISTICIANS AND POPULATION EXPERTS COURSES 	24679	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course	24682	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course
+1.000	yes	SOCIAL STATISTICIANS AND POPULATION EXPERTS COURSES 	24680	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course	24681	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course
+1.000	yes	SOCIAL STATISTICIANS AND POPULATION EXPERTS COURSES 	24680	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course	24682	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course
+1.000	yes	SOCIAL STATISTICIANS AND POPULATION EXPERTS COURSES 	24681	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course	24682	Community Health Demography: Integrating Population Insights for Local Health Planning Training Course
+1.000	yes	URBAN PLANNING, URBAN DEVELOPMENT AND SMART CITIES COURSES 	25032	Urban Air Mobility and eVTOL Planning Training Course	25033	Urban Air Mobility and eVTOL Planning Training Course
+1.000	yes	URBAN PLANNING, URBAN DEVELOPMENT AND SMART CITIES COURSES 	25042	Tourism Infrastructure Planning Training Course	25043	Tourism Infrastructure Planning Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25061	Autonomous Maritime Security Systems Training Course	25062	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25061	Autonomous Maritime Security Systems Training Course	25063	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25061	Autonomous Maritime Security Systems Training Course	25064	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25061	Autonomous Maritime Security Systems Training Course	25065	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25061	Autonomous Maritime Security Systems Training Course	25066	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25061	Autonomous Maritime Security Systems Training Course	25067	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25061	Autonomous Maritime Security Systems Training Course	25068	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25061	Autonomous Maritime Security Systems Training Course	25069	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25061	Autonomous Maritime Security Systems Training Course	25070	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25061	Autonomous Maritime Security Systems Training Course	25071	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25062	Autonomous Maritime Security Systems Training Course	25063	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25062	Autonomous Maritime Security Systems Training Course	25064	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25062	Autonomous Maritime Security Systems Training Course	25065	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25062	Autonomous Maritime Security Systems Training Course	25066	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25062	Autonomous Maritime Security Systems Training Course	25067	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25062	Autonomous Maritime Security Systems Training Course	25068	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25062	Autonomous Maritime Security Systems Training Course	25069	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25062	Autonomous Maritime Security Systems Training Course	25070	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25062	Autonomous Maritime Security Systems Training Course	25071	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25063	Autonomous Maritime Security Systems Training Course	25064	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25063	Autonomous Maritime Security Systems Training Course	25065	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25063	Autonomous Maritime Security Systems Training Course	25066	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25063	Autonomous Maritime Security Systems Training Course	25067	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25063	Autonomous Maritime Security Systems Training Course	25068	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25063	Autonomous Maritime Security Systems Training Course	25069	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25063	Autonomous Maritime Security Systems Training Course	25070	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25063	Autonomous Maritime Security Systems Training Course	25071	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25064	Autonomous Maritime Security Systems Training Course	25065	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25064	Autonomous Maritime Security Systems Training Course	25066	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25064	Autonomous Maritime Security Systems Training Course	25067	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25064	Autonomous Maritime Security Systems Training Course	25068	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25064	Autonomous Maritime Security Systems Training Course	25069	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25064	Autonomous Maritime Security Systems Training Course	25070	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25064	Autonomous Maritime Security Systems Training Course	25071	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25065	Autonomous Maritime Security Systems Training Course	25066	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25065	Autonomous Maritime Security Systems Training Course	25067	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25065	Autonomous Maritime Security Systems Training Course	25068	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25065	Autonomous Maritime Security Systems Training Course	25069	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25065	Autonomous Maritime Security Systems Training Course	25070	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25065	Autonomous Maritime Security Systems Training Course	25071	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25066	Autonomous Maritime Security Systems Training Course	25067	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25066	Autonomous Maritime Security Systems Training Course	25068	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25066	Autonomous Maritime Security Systems Training Course	25069	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25066	Autonomous Maritime Security Systems Training Course	25070	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25066	Autonomous Maritime Security Systems Training Course	25071	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25067	Autonomous Maritime Security Systems Training Course	25068	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25067	Autonomous Maritime Security Systems Training Course	25069	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25067	Autonomous Maritime Security Systems Training Course	25070	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25067	Autonomous Maritime Security Systems Training Course	25071	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25068	Autonomous Maritime Security Systems Training Course	25069	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25068	Autonomous Maritime Security Systems Training Course	25070	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25068	Autonomous Maritime Security Systems Training Course	25071	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25069	Autonomous Maritime Security Systems Training Course	25070	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25069	Autonomous Maritime Security Systems Training Course	25071	Autonomous Maritime Security Systems Training Course
+1.000	yes	DEFENSE, SECURITY AND STRATEGIC STUDIES COURSES	25070	Autonomous Maritime Security Systems Training Course	25071	Autonomous Maritime Security Systems Training Course
+1.000	yes	SHORT COURSES FOR PROFESSIONALS IN CHEMICAL, PETROCHEMICAL, REFINERY, PROCESS ENGINEERING, ENERGY, INDUSTRIAL MANUFACTURING	25452	Distributed Control Systems (DCS) Training Course	25453	Distributed Control Systems (DCS) Training Course
+1.000	yes	SHORT COURSES FOR PROFESSIONALS IN CHEMICAL, PETROCHEMICAL, REFINERY, PROCESS ENGINEERING, ENERGY, INDUSTRIAL MANUFACTURING	25452	Distributed Control Systems (DCS) Training Course	25454	Distributed Control Systems (DCS) Training Course
+1.000	yes	SHORT COURSES FOR PROFESSIONALS IN CHEMICAL, PETROCHEMICAL, REFINERY, PROCESS ENGINEERING, ENERGY, INDUSTRIAL MANUFACTURING	25453	Distributed Control Systems (DCS) Training Course	25454	Distributed Control Systems (DCS) Training Course
+1.000	yes	SHORT COURSES FOR PROFESSIONALS IN CHEMICAL, PETROCHEMICAL, REFINERY, PROCESS ENGINEERING, ENERGY, INDUSTRIAL MANUFACTURING	25597	Inventory and Warehouse Management Training Course	25598	Inventory and Warehouse Management Training Course
+1.000	yes	SHORT COURSES FOR PROFESSIONALS IN CHEMICAL, PETROCHEMICAL, REFINERY, PROCESS ENGINEERING, ENERGY, INDUSTRIAL MANUFACTURING	25600	Maritime Logistics for Petrochemicals Training Course	25601	Maritime Logistics for Petrochemicals Training Course
+1.000	yes	SHORT COURSES FOR PROFESSIONALS IN CHEMICAL, PETROCHEMICAL, REFINERY, PROCESS ENGINEERING, ENERGY, INDUSTRIAL MANUFACTURING	25602	Global Petrochemical Market Dynamics Training Course	25603	Global Petrochemical Market Dynamics Training Course
+1.000	yes	SHORT COURSES FOR PROFESSIONALS IN CHEMICAL, PETROCHEMICAL, REFINERY, PROCESS ENGINEERING, ENERGY, INDUSTRIAL MANUFACTURING	25610	Construction Management for Process Plants Training Course	25611	Construction Management for Process Plants Training Course
+1.000	yes	SHORT COURSES FOR PROFESSIONALS IN CHEMICAL, PETROCHEMICAL, REFINERY, PROCESS ENGINEERING, ENERGY, INDUSTRIAL MANUFACTURING	25614	Contract Administration for Engineering Projects Training Course	25615	Contract Administration for Engineering Projects Training Course
+1.000	yes	SHORT COURSES FOR PROFESSIONALS IN CHEMICAL, PETROCHEMICAL, REFINERY, PROCESS ENGINEERING, ENERGY, INDUSTRIAL MANUFACTURING	25614	Contract Administration for Engineering Projects Training Course	25616	Contract Administration for Engineering Projects Training Course
+1.000	yes	SHORT COURSES FOR PROFESSIONALS IN CHEMICAL, PETROCHEMICAL, REFINERY, PROCESS ENGINEERING, ENERGY, INDUSTRIAL MANUFACTURING	25615	Contract Administration for Engineering Projects Training Course	25616	Contract Administration for Engineering Projects Training Course
+1.000	yes	TRAFFIC MANAGEMENT & ROAD SAFETY COURSES	25918	Smart Enforcement and Automated Traffic Systems: Transforming Road Safety, Compliance, and Intelligent Mobility Management Training Course	25919	Smart Enforcement and Automated Traffic Systems: Transforming Road Safety, Compliance, and Intelligent Mobility Management Training Course

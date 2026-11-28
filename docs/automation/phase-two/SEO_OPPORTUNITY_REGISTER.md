@@ -31,6 +31,20 @@ The evidence files are in `evidence/` (crawl summaries, log aggregates and the e
 | **DA-P0-3** | DA | **The sitemap omits the 10,508 oldest courses.** | **V**: the sitemap has 45,000 course URLs while 55,508 are published. `Sitemap.php` has `orderBy courseID DESC ->limit(45000)`. | 10,508 courses (19%) | The oldest pages, usually the ones with links and history, lose sitemap discovery and lastmod signals. | A sitemap index with child sitemaps of ≤ 45k URLs, split by area or by ID range. | S | Generation: L1 | Yes (first rollout) |
 
 ## High value (P1)
+
+> **Status 28 Nov 2026 (STAGING only, not live):**
+> - **BOTH-P1-1:** course listings (home, all courses, categories, SFA city pages, registration forms) now link `/course/{slug}`; 0 country-prefixed course links remain.
+> - **SFA-P1-1 + BOTH-P1-2:** robots.txt disallows `/analytics/`; Crawl-delay is removed for search engines and kept only for SEO-tool bots.
+> - **BOTH-P1-5:** Course + CourseInstance JSON-LD from database facts (next 10 dates, venue or online, USD fee, duration).
+> - **DA-P1-2:** FAQPage JSON-LD on DA.
+> - **BOTH-P1-6 (part):** DA loads `site-events.js` with confirmation markers; its GA4 ID comes from `.env` `ga4.measurementId`, still the shared ID until the owner creates DA's property.
+> - **BOTH-P1-3/4:** staff decision lists in `reports/`.
+> - **Not done:**
+>   - IndexNow (would ping Bing from staging; planned for S6);
+>   - lead source columns (staging uses the live database);
+>   - DA-P1-1 (owner decision);
+>   - BOTH-P1-7 (owner access).
+> - **Backup, diff and rollback:** `/root/da-backups/p1-staging-*`.
 | ID | Site | Finding | Evidence | Affected | Business impact | Recommended solution | Effort | Automatable | Approval |
 |---|---|---|---|---|---|---|---|---|---|
 | **BOTH-P1-1** | Both | **Crawl budget is spent on redirects.** Category and other listing pages link to `/{cc}/course/…`, which 301s bots to `/course/…`. | **V**, logs from 27 Nov (user-agent claimed, not reverse-DNS verified). SFA: Bingbot 10,320 of 12,469 hits were 301s; OAI-SearchBot 12,913 of 15,283; Googlebot 2,524 of 10,298. DA: Bingbot 1,315 of 1,613; Googlebot 517 of 1,591. Crawl: SFA category pages carry a median 50 `/{cc}/course/` links, DA 100. | Category, listing and home pages | Bing (which also feeds Copilot and ChatGPT search) and OpenAI spend more than 80% of their visits on redirects. New courses are discovered slowly. | Internal links point to the canonical `/course/{slug}` (the country stays in the session or cookie, not the link). | M | No (template change) | Yes |
