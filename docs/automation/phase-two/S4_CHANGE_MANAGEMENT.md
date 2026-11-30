@@ -93,3 +93,5 @@ Times UTC.
 **Not switched on:** `auto_seo_geo.changes.enabled` is **off** on both sites, so no one can apply yet. Nothing on the websites has changed for visitors. To start: grant `auto_seo_geo.approve` to the named approvers, then `automation:setting set auto_seo_geo.changes.enabled true` (or Settings → SEO).
 
 **Rollback:** `/root/automation-backups/s4-golive-202611301933/rollback.sh` warns if changes are still applied (undo them first), restores the patched site files on the four sites, points `current` back to 2026-11-30c and reloads PHP; `--tables` also drops the 3 S4 tables.
+
+**30 Nov, after go-live:** owner decided “only user #4 for now”. `auto_seo_geo.changes.enabled` switched **on** on both sites; user #4 (holds `auto_seo_geo.*`) is the only person who can decide, approve, apply and undo. Still nothing applied.
