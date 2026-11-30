@@ -195,8 +195,8 @@ final class BulkDecisionsTest extends AutomationTestCase
         $b = $this->bulk();
         $b->budget = 0.0;
         $out = $b->decideAll($b->review('decide')['hash'], Actor::user(4));
-        $this->assertSame(['done' => 0, 'more' => 2], ['done' => $out['done'], 'more' => $out['more']]);
-        $this->assertCount(2, $b->review('decide')['safe'], 'nothing lost: the groups wait for the next press');
+        $this->assertSame(['done' => 1, 'more' => 1], ['done' => $out['done'], 'more' => $out['more']], 'one per press even without time left');
+        $this->assertCount(1, $b->review('decide')['safe'], 'nothing lost: the rest waits for the next press');
         $b->budget = 45.0;
     }
 }

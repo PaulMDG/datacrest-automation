@@ -101,7 +101,7 @@ final class BulkDecisions
         $more = 0;
         $end  = microtime(true) + $this->budget;
         foreach ($r['safe'] as $g) {
-            if (microtime(true) > $end) {
+            if (($done || $failed) && microtime(true) > $end) { // at least one per press, so every press makes progress
                 $more++;
                 continue;
             }
@@ -126,7 +126,7 @@ final class BulkDecisions
         $more = 0;
         $end  = microtime(true) + $this->budget;
         foreach ($r['safe'] as $g) {
-            if (microtime(true) > $end) {
+            if (($done || $failed) && microtime(true) > $end) { // at least one per press, so every press makes progress
                 $more++;
                 continue;
             }
@@ -158,7 +158,7 @@ final class BulkDecisions
         $end = microtime(true) + $this->budget;
         try {
             foreach ($r['safe'] as $g) {
-                if (microtime(true) > $end) {
+                if (($changes || $failed) && microtime(true) > $end) { // at least one per press
                     $more++;
                     continue;
                 }

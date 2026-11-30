@@ -34,7 +34,7 @@ Anything else is listed with the reason and left for a person (open the group an
   application, a course edited, someone deciding by hand), nothing is done and the page asks to review the new list.
 - Later steps only pick up decisions made by step 1 (marked with a fixed note), and check them again: a group that got an application
   after it was decided is held back.
-- One press works for at most 45 seconds (the proxy cuts web requests at about 100 s); what is left stays listed — press again.
+- One press works for at most 45 seconds (the proxy cuts web requests at about 100 s) and always handles at least one group; what is left stays listed — press again.
 - The site cache is cleared once after a bulk apply (not once per group). The first applied change gets the address check; the rest can
   be checked under SEO → Changes or with `automation:seo changes check ID`.
 - Audit log: every group decision/approval/change as before, plus one summary entry per press (`seo.duplicates_bulk_decided|approved|applied`).
