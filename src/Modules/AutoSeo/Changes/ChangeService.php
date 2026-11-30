@@ -148,8 +148,11 @@ final class ChangeService
         return ['ok' => $problems === [], 'problems' => $problems, 'warnings' => $warnings, 'items' => $items, 'rules' => $rules];
     }
 
-    /** Applies an approved duplicate-group decision in one transaction. Returns the change request. */
-    public function applyGroup(int $groupId, Actor $actor): array
+    /**
+     * Applies an approved duplicate-group decision in one transaction. Returns the change request.
+     * $refresh = false leaves clearing the site cache to the caller (bulk apply clears it once at the end: refreshSite()).
+     */
+    public function applyGroup(int $groupId, Actor $actor, bool $refresh = true): array
     {
         if (! $this->settings->bool('auto_seo_geo.changes.enabled')) {
             throw new InvalidArgumentException('Applying changes is switched off (Settings → SEO).');
@@ -201,7 +204,9 @@ final class ChangeService
         $this->audit->log($actor, 'seo.change_applied', 'seo_change_request', $rid, null,
             ['group' => $groupId, 'decision' => $g['decision'], 'keep' => $keep['course'], 'unpublished' => array_column($retire, 'course'), 'rules' => $p['rules']]);
         $this->audit->log($actor, 'seo.duplicate_applied', 'seo_dup_group', $groupId, null, ['change' => $rid]);
-        ($this->afterChange)();
+        if ($refresh) {
+            ($this->afterChange)();
+        }
 
         return $this->get($rid);
     }
@@ -336,6 +341,18 @@ final class ChangeService
         $c['unpublished_today'] = $this->unpublishedToday();
 
         return $c;
+    }
+
+    /** Clears the site cache and the rule map (after a bulk apply). */
+    public function refreshSite(): void
+    {
+        ($this->afterChange)();
+    }
+
+    /** How many more courses may be unpublished today (daily limit, Settings → SEO). */
+    public function roomToday(): int
+    {
+        return max(0, (int) $this->settings->get('auto_seo_geo.changes.daily_cap', 100) - $this->unpublishedToday());
     }
 
     private function unpublishedToday(): int

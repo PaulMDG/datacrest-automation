@@ -119,6 +119,12 @@ final class AutoSeoServices
         return $this->made[__FUNCTION__] ??= new DuplicateDecisions($this->c->db, $this->c->clock, $this->c->brandCode(), $this->c->audit());
     }
 
+    public function bulk(): \Datacrest\Automation\Modules\AutoSeo\Catalogue\BulkDecisions
+    {
+        return $this->made[__FUNCTION__] ??= new \Datacrest\Automation\Modules\AutoSeo\Catalogue\BulkDecisions($this->c->db, $this->c->brandCode(),
+            $this->decisions(), $this->changes(), $this->c->audit());
+    }
+
     public function accessLog(): string
     {
         return $this->c->config->seoAccessLog;

@@ -22,7 +22,7 @@ class Seo extends AutomationCommand
 {
     protected $name        = 'automation:seo';
     protected $description = 'AUTO_SEO_GEO: status, URL inventory and examples.';
-    protected $usage       = 'automation:seo [status | inventory [--dry-run|--scheduled] | crawl [--scheduled] | logs [--file F] [--day D] | issues [rule] | duplicates [--scheduled] | changes [list | check ID | undo ID [--note T]] | examples db_only|sitemap_only|gone]';
+    protected $usage       = 'automation:seo [status | inventory [--dry-run|--scheduled] | crawl [--scheduled] | logs [--file F] [--day D] | issues [rule] | duplicates [--scheduled] | bulk | changes [list | check ID | undo ID [--note T]] | examples db_only|sitemap_only|gone]';
     protected $options     = ['--dry-run' => 'Count only, write nothing', '--scheduled' => 'Cron mode: skip unless the nightly setting is on',
         '--file' => 'Access log to read (plain or .gz)', '--day' => 'Day to count (YYYY-MM-DD, server local date)'];
 
@@ -115,6 +115,22 @@ class Seo extends AutomationCommand
                     foreach (AutoSeoServices::for($c)->decisions()->counts() as $kind => $by) {
                         CLI::write("  {$kind}: " . implode(', ', array_map(static fn ($k, $v) => "{$k} {$v['groups']} ({$v['courses']} courses)", array_keys($by), $by)));
                     }
+
+                    return EXIT_SUCCESS;
+
+                case 'bulk':
+                    // Read-only preview of the bulk steps for safe same-address groups (acting is done in the admin).
+                    $b = AutoSeoServices::for($c)->bulk();
+                    foreach (['decide', 'approve', 'apply'] as $step) {
+                        $r = $b->review($step);
+                        CLI::write(sprintf('%-8s %5d safe group(s), %5d hidden course(s) to unpublish, %4d left for a person', $step, count($r['safe']), $r['courses'], count($r['skipped'])));
+                        $why = array_count_values(array_column($r['skipped'], 'reason'));
+                        arsort($why);
+                        foreach (array_slice($why, 0, 6, true) as $reason => $n) {
+                            CLI::write(sprintf('           %4d × %s', $n, $reason));
+                        }
+                    }
+                    CLI::write('Room today: ' . AutoSeoServices::for($c)->changes()->roomToday() . ' course(s).');
 
                     return EXIT_SUCCESS;
 

@@ -14,6 +14,7 @@ $qs = static fn (array $over) => '?' . http_build_query(array_filter($over + $f,
         <div class="col-md-4 text-right">
             <?php if ($running): ?><span class="text-info">Search running since <?= esc($running['started_at']) ?> UTC…</span>
             <?php elseif ($can('auto_seo_geo.manage') && ! $why): ?><?= form_open('admin/automation/seo/duplicates/run', ['style' => 'display:inline']) ?><button class="btn btn-default btn-sm">Search again</button><?= form_close() ?><?php endif ?>
+            <a class="btn btn-default btn-sm" href="<?= site_url('admin/automation/seo/duplicates/bulk') ?>">Bulk: safe same-address groups</a>
             <a class="btn btn-default btn-sm" href="<?= site_url('admin/automation/seo/duplicates') ?>?format=csv">Approved actions (CSV)</a>
             <?php if ($runs): $r = $runs[0]; ?><div class="small text-muted" style="margin-top:4px">Last search: <?= esc(substr((string) $r['started_at'], 0, 16)) ?> UTC, <?= esc($r['status']) ?>
                 <?= $r['status'] === 'ok' ? '· similarity ≥ ' . esc((string) ($r['stats']['threshold'] ?? '')) : '' ?></div><?php endif ?>

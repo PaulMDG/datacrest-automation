@@ -161,6 +161,54 @@ class Seo extends AutomationController
         }
     }
 
+    // --- Bulk: safe same-address groups (decide → approve → apply, each its own step) ------------------------------------
+
+    public function bulk(): string
+    {
+        $b = AutoSeoServices::for($this->c)->bulk();
+
+        return $this->page('seo\\bulk', ['steps' => ['decide' => $b->review('decide'), 'approve' => $b->review('approve'), 'apply' => $b->review('apply')],
+            'room' => AutoSeoServices::for($this->c)->changes()->roomToday(), 'applyOn' => $this->c->settings()->bool('auto_seo_geo.changes.enabled'),
+            'all' => (bool) $this->request->getGet('all'), 'why' => $this->c->gate()->pausedReason(AutoSeoServices::MODULE)]);
+    }
+
+    /** do = decide (auto_seo_geo.decide) | approve | apply (auto_seo_geo.approve); hash = fingerprint of the list shown. */
+    public function bulkAction(): RedirectResponse
+    {
+        $do   = (string) $this->request->getPost('do');
+        $hash = (string) $this->request->getPost('hash');
+        $back = site_url('admin/automation/seo/duplicates/bulk');
+        try {
+            if (! isset(\Datacrest\Automation\Modules\AutoSeo\Catalogue\BulkDecisions::STEPS[$do])) {
+                throw new \InvalidArgumentException('Unknown action.');
+            }
+            $this->c->gate()->assert(AutoSeoServices::MODULE, $this->userId(), $do === 'decide' ? 'auto_seo_geo.decide' : 'auto_seo_geo.approve');
+            $b = AutoSeoServices::for($this->c)->bulk();
+            $r = match ($do) {
+                'decide'  => $b->decideAll($hash, $this->actor()),
+                'approve' => $b->approveAll($hash, $this->actor()),
+                'apply'   => $b->applyAll($hash, $this->actor()),
+            };
+            $msg = number_format($r['done']) . ' group(s) ' . ['decide' => 'decided (they now wait for approval)', 'approve' => 'approved', 'apply' => 'applied'][$do] . '.';
+            if ($r['more']) {
+                $msg .= ' ' . number_format($r['more']) . ' not done yet (time limit of one step): press the button again.';
+            }
+            if ($do === 'apply') {
+                $msg .= $r['waiting'] ? ' ' . number_format($r['waiting']) . ' wait for another day (daily limit).' : '';
+                if ($r['changes']) {
+                    $msg .= $this->checkQuietly($r['changes'][0]) ? ' Address check of the first change: OK.' : ' The address check of the first change found a problem: see SEO → Changes.';
+                }
+            }
+            if ($r['failed']) {
+                $msg .= ' ' . count($r['failed']) . ' failed: ' . implode('; ', array_map(static fn ($f) => '#' . $f['id'] . ' ' . $f['reason'], array_slice($r['failed'], 0, 5)));
+            }
+
+            return redirect()->to($back)->with($r['failed'] ? 'warning' : 'success', $msg);
+        } catch (Throwable $e) {
+            return redirect()->to($back)->with('error', $this->safe($e));
+        }
+    }
+
     public function changes(): string
     {
         $ch     = AutoSeoServices::for($this->c)->changes();

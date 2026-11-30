@@ -75,6 +75,9 @@ final class AutomationRoutes
             // Duplicate-course workbench (S7): decisions are records only; approving needs auto_seo_geo.approve (re-checked in the action).
             $routes->get('seo/duplicates', 'Seo::duplicates', ['filter' => ['adminauth', 'csrf', 'automation:auto_seo_geo.view']]);
             $routes->post('seo/duplicates/run', 'Seo::duplicatesRun', ['filter' => ['adminauth', 'csrf', 'automation:auto_seo_geo.manage']]);
+            // Bulk handling of safe same-address groups: the action re-checks decide / approve per step.
+            $routes->get('seo/duplicates/bulk', 'Seo::bulk', ['filter' => ['adminauth', 'csrf', 'automation:auto_seo_geo.view']]);
+            $routes->post('seo/duplicates/bulk', 'Seo::bulkAction', ['filter' => ['adminauth', 'csrf', 'automation:auto_seo_geo.view']]);
             $routes->get('seo/duplicates/(:num)', 'Seo::duplicate/$1', ['filter' => ['adminauth', 'csrf', 'automation:auto_seo_geo.view']]);
             $routes->post('seo/duplicates/(:num)', 'Seo::duplicateAction/$1', ['filter' => ['adminauth', 'csrf', 'automation:auto_seo_geo.view']]);
             // Change management (S4): apply / undo need auto_seo_geo.approve (re-checked in the action).
