@@ -16,6 +16,8 @@ Do SFA first, run it for a week, then DA. Each step lists how to undo it.
    chown -R root:www-data /opt/datacrest-automation && chmod -R g+rX,o-rwx /opt/datacrest-automation
    ```
    Live points at `/opt/datacrest-automation/current/src`; staging keeps pointing at the repo.
+   Then push the new tag to GitHub (section 9) so other servers can pull it:
+   `git -C /var/www/datacrest-automation push origin release-<date>`
 4. **Reconcile live with the build copy.** The `upgrade/build` copy must match live for the 3 config files below; diff them first.
 
 ## 1. Site code (3 small edits per site, identical to staging)
@@ -110,3 +112,34 @@ DA: the same lines with `data-afriqueconsultancy.org` and `da-` lock names. `aut
 - the Health page
 - `cron-automation.log`
 - the first digest
+
+## 9. GitHub repo and other servers
+The module's master copy is the **private** GitHub repo **`PaulMDG/datacrest-automation`**
+(set up 30 Nov 2026). It holds code, tests and docs only. Secrets never go in it: each server keeps its own `.env`,
+OpenAI key and `/etc/datacrest-automation` files (all in `.gitignore`).
+
+| Server | Access | Deploy key (GitHub → Settings → Deploy keys) | Checkout |
+|---|---|---|---|
+| SFA/DA server (this one) | read/write, pushes | "SFA server", `SHA256:hVs28RAEW2rJMnhL0xWPE9iyOlcvYoBGG5rtTGYThEc`, key `/root/.ssh/datacrest_automation_deploy` | `/var/www/datacrest-automation` (`origin`) |
+| Macskills server (.com/.org) | read-only, pulls | "Macskills server (read-only)", `SHA256:d+62psCKwar4tWsOs9chSkBW3+UA3pVcWBV5XQZgYNc`, key `/home/deploy/.ssh/datacrest_automation_deploy` (user `deploy`) | `/opt/datacrest-automation/repo` |
+
+Both servers reach GitHub through the SSH alias `github-datacrest` (in that user's `~/.ssh/config`), so the remote
+is `github-datacrest:PaulMDG/datacrest-automation.git`.
+
+**Pushing is manual.** After a new release tag (step 0.3), push it, and push branches now and then:
+```
+git -C /var/www/datacrest-automation push origin release-<date>
+git -C /var/www/datacrest-automation push origin --all
+```
+
+**On the Macskills server** the Claude login `paulmg` has no root. It may run only `git`, as `deploy`
+(`/etc/sudoers.d/datacrest-deploy`):
+```
+sudo -u deploy git -C /opt/datacrest-automation/repo fetch --tags origin
+sudo -u deploy git -C /opt/datacrest-automation/repo checkout --detach release-<date>
+```
+Don't put keys or checkouts under `/home/paulmg`: it is a git repo with `.ssh/` staged.
+
+**Adding a server:** make a new ed25519 key there, add it on GitHub as a deploy key **without** write access
+(one key per server; GitHub won't let one key go on two repos), add the row above.
+**Removing a server:** delete its deploy key on GitHub; that cuts its access at once.
