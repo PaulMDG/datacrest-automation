@@ -9,7 +9,8 @@ This file follows `DEPLOYMENT.md`; only the differences are listed here.
 | Topic | Macskills |
 |---|---|
 | Scheduler (`automation.scheduler`) | MSC `comcentres` (App\Services\ComSchedules, 5 centres); MSO `nairobiweekly` (App\Services\NairobiSchedules) |
-| Importer change | **Not** the SFA/DA files. Each Macskills site has its own importer fork; apply A2 with `tools/apply_a2.php <site>` (adds `$extraFolderIds`, `listAllFiles()`, `blockingIssues()`; backups `*.pre-automation`) |
+| Importer change | **Not** the SFA/DA files. Each Macskills site has its own importer fork; apply A2 with `php8.4 tools/macskills/apply_a2.php <site-root>` (adds `$extraFolderIds`, `listAllFiles()`, `blockingIssues()`; backups `*.pre-automation`) |
+| Site wiring | `php8.4 tools/macskills/apply_wiring.php <site-root> /opt/datacrest-automation/current/src` does the Autoload, Filters and Routes edits (each anchor must match once or nothing is written; backups `*.pre-automation`; refuses to run twice) |
 | Admin menu | One "Course automation" group in `app/Views/templates/admin-header.php` (different layouts per site), shown only when `automation.brandCode` is set |
 | Web root | The app root is the web root; the module stays in `/opt/datacrest-automation/...` (outside it) |
 | Auth | Site `AdminAuth` (global, deny-by-default, userType 1/4) runs before the module's own permission checks. MSC has **no userType 1 account** yet: create one with Add User first |
