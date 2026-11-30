@@ -41,3 +41,16 @@ Course structured data (the other half of S7 in the roadmap) has been live since
 2. Grant `auto_seo_geo.decide` and `auto_seo_geo.approve` to the staff who will decide and approve (two people, ideally).
 3. Run `automation:seo duplicates` once per site: about 2 minutes for SFA and 5 for DA.
 4. Optional: a weekly cron (Sundays, for example `0 1 * * 0` SFA and `30 1 * * 0` DA, UTC), plus the setting.
+
+## Go-live — 30 Nov 2026 (both sites, owner approved "Yes, push to live")
+Times UTC.
+
+| Time | Step |
+|---|---|
+| 11:49 | Backup of the automation tables + `migrations` and the crontab → `/root/automation-backups/s7-golive-202611301149/`. Release `2026-11-30c` (tag `release-2026-11-30c`, commit 979280d; includes the 30b fixes) switched in. `automation:install` on both sites: 8 module migrations, 26 tables. `systemctl reload php8.5-fpm`. Pages OK; the workbench is behind the staff login. |
+| 11:50 | First search. **SFA:** 525 same-address groups (1,127 courses), 455 same-meaning groups (579 pairs, 954 courses), 105 s. **DA:** 303 same-address groups (618 courses), 926 same-meaning groups (1,022 pairs, 1,911 courses), 276 s. Both match the audit exactly. |
+| 11:52 | Weekly cron: Sundays 01:00 (SFA) and 01:30 (DA) UTC, with flock; setting `auto_seo_geo.duplicates.schedule` on. |
+
+No new errors in the site or PHP logs. User #4 holds `auto_seo_geo.*`, which includes decide and approve; other staff need these granted. Nothing has been decided yet, and nothing on the website has changed.
+
+**Rollback:** `/root/automation-backups/s7-golive-202611301149/rollback.sh` restores the crontab, points `current` back to 2026-11-30b and reloads PHP; add `--tables` to also drop the 2 tables.
