@@ -27,7 +27,7 @@ final class CrawlService
     public const SITE_RULES = ['link_broken', 'link_redirect', 'link_www', 'sitemap_unreadable', 'sitemap_missing_urls', 'sitemap_extra_urls',
         'sitemap_duplicates', 'robots_unreadable', 'robots_blocks_all', 'robots_no_sitemap', 'www_not_redirected', 'title_duplicate'];
     public const MAX_LINKS_TRACKED = 3000;
-    public const SKIP_LINKS = '#\.(css|js|png|jpe?g|gif|webp|svg|ico|pdf|docx?|xlsx?|zip|woff2?)(\?|$)|^/(admin|analytics|applyonline|applycourse|[a-z]{2}/apply)(/|$|\?)#i';
+    public const SKIP_LINKS = '#\.(css|js|png|jpe?g|gif|webp|svg|ico|pdf|docx?|xlsx?|zip|woff2?)(\?|$)|^/(admin|analytics|applyonline|applycourse|cdn-cgi|[a-z]{2}/apply)(/|$|\?)#i';
     public const MAX_TEMPLATE_PAGES = 400;
 
     /** @param Closure(int): void $sleep milliseconds */
@@ -197,8 +197,7 @@ final class CrawlService
             return;
         }
         $this->pause($state);
-        $r = $this->client->get($this->origin . $path);
-        $state['requests']++;
+        $r = $this->get($this->origin . $path, $state);
         $state['link_results'][$path] = ['status' => $r->status, 'location' => isset($r->headers['location']) ? mb_substr($r->headers['location'], 0, 300) : null];
     }
 
@@ -315,8 +314,7 @@ final class CrawlService
         $host = $this->originHost();
         while (true) {
             $this->pause($state);
-            $r = $this->client->get($url);
-            $state['requests']++;
+            $r   = $this->get($url, $state);
             $loc = $r->headers['location'] ?? null;
             if ($r->status >= 300 && $r->status < 400 && $loc && $hops < 5) {
                 $next = PageParser::resolve($url, $loc);
@@ -334,6 +332,21 @@ final class CrawlService
         }
     }
 
+    /** One request; a server error or connection failure is retried once after 2 s, so a momentary blip (e.g. a PHP reload) is not reported. */
+    private function get(string $url, array &$state): PageResponse
+    {
+        $r = $this->client->get($url);
+        $state['requests']++;
+        if ($r->status === 0 || $r->status >= 500) {
+            ($this->sleep)(2000);
+            $r = $this->client->get($url);
+            $state['requests']++;
+            $state['retries'] = ($state['retries'] ?? 0) + 1;
+        }
+
+        return $r;
+    }
+
     /** Internal links: known published URLs are fine (or known bad), unknown targets are queued for one check. */
     private function collectLinks(array $links, string $from, array &$state): void
     {
@@ -345,7 +358,7 @@ final class CrawlService
                 continue;
             }
             if (preg_match(self::SKIP_LINKS, $l)) {
-                continue; // files, staff pages, tracking and per-date application forms are not SEO pages (and apply pages are noindex)
+                continue; // files, staff pages, tracking, Cloudflare's /cdn-cgi/ helpers (e-mail protection) and per-date application forms are not SEO pages
             }
             $paths[$l] = sha1($l);
         }

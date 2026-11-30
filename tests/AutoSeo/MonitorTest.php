@@ -318,9 +318,25 @@ final class MonitorTest extends AutomationTestCase
         $this->s()->logs()->aggregate('/nonexistent/access.log', '2026-11-29');
     }
 
+    public function testMomentaryServerErrorsAreRetriedOnce(): void
+    {
+        $this->sitemap();
+        $this->buildSite(true);
+        $n = 0;
+        $this->site->pages['/about-us'] = function () use (&$n) {
+            return ++$n === 1 ? new PageResponse(503, 'reloading') : FakeSite::html('About', '/about-us');
+        };
+        $this->site->pages['/course/broken'] = new PageResponse(500, 'still broken');
+        $this->crawl();
+        $this->assertSame([], $this->open('link_broken'), 'a single 503 is not a broken link');
+        $this->assertSame(2, $n);
+        $this->assertCount(1, $this->open('status_5xx'), 'a page that keeps failing is still reported');
+        $this->assertSame(2, count(array_filter($this->site->requests, static fn ($u) => str_ends_with($u, '/course/broken'))), 'retried once');
+    }
+
     public function testNonSeoLinksAreNotChecked(): void
     {
-        foreach (['/applyonline/x/12', '/applycourse/x/3', '/ke/apply/x', '/admin/login', '/analytics/track?x=1', '/files/a.pdf', '/img/a.webp?v=2'] as $l) {
+        foreach (['/applyonline/x/12', '/applycourse/x/3', '/ke/apply/x', '/admin/login', '/analytics/track?x=1', '/files/a.pdf', '/img/a.webp?v=2', '/cdn-cgi/l/email-protection'] as $l) {
             $this->assertMatchesRegularExpression(CrawlService::SKIP_LINKS, $l, $l);
         }
         foreach (['/about-us', '/applications-guide', '/ke/course/x', '/category/admin-courses'] as $l) {
