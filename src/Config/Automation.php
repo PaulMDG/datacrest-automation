@@ -24,7 +24,7 @@ class Automation extends BaseConfig
 
     public string $timezone = 'Africa/Nairobi';
 
-    /** 'schedulekeeper' (SFA) or 'coursescheduler' (DA). */
+    /** 'schedulekeeper' (SFA), 'coursescheduler' (DA), 'comcentres' (Macskills .com) or 'nairobiweekly' (Macskills .org). */
     public string $scheduler = '';
 
     /** Optional read-only view of the OTHER brand's titles for cross-brand similarity (its DB name; needs a SELECT grant). */
