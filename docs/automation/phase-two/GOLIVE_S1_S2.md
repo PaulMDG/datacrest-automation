@@ -38,3 +38,22 @@ There were no P0/P1 page problems (status, canonical, noindex, lang, structured 
 - with `--tables`, also removes the SEO tables and columns.
 
 Then run `systemctl reload php8.5-fpm`.
+
+## Crawler statistics switched on (30 Nov 2026, owner chose the narrow access rule)
+- **Package:** installed Ubuntu's `acl` package (setfacl).
+- **Access:** `www-data` may read **only** `/var/log/apache2/skillsforafrica_access.log` and `dataafrique_ssl_access.log` (plus their rotated copies), using `setfacl -m u:www-data:r`. Other logs stay unreadable to it (checked with n8n's log).
+- **Rotation:** `/etc/logrotate.d/apache2` postrotate re-applies the rule to the new files every night, so yesterday's `.1` file is always readable. The original config is backed up in `/root/automation-backups/seo-golive-202611301032/logrotate-apache2.before`.
+- **.env:** `automation.seoAccessLog` added on both sites (backups `env-*.before` in the same folder).
+- **Cron:** `automation:seo logs` at 00:20 (SFA) and 00:25 (DA) UTC, after the 00:00 rotation.
+- **Data:** 29 Nov loaded, and 23–28 Nov backfilled from the compressed logs. SFA reads 855k lines in 6 s; DA reads 1.86M lines.
+
+**First week, SFA:**
+- Googlebot's share on `/analytics/` fell from 43–49% a day to **0%** on 29 Nov (robots.txt change of 28 Nov).
+- Bingbot went from about 12k to **25k** requests a day after the Crawl-delay was removed.
+- OAI-SearchBot went from 15–30k to **83k**.
+- The redirect share rose on 29 Nov (Googlebot 56%, Bing and OpenAI 89%) as crawlers recheck old country-prefixed and www addresses. Watch this fall on the Crawlers page.
+
+**Undo:**
+1. `setfacl -x u:www-data` on the files.
+2. Restore `logrotate-apache2.before`.
+3. Remove the two cron lines and the `.env` keys.
