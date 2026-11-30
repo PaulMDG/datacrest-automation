@@ -92,6 +92,9 @@ class Automation extends BaseConfig
         'auto_seo_geo.crawl.link_checks'  => 300,   // unknown internal link targets checked per run
         'auto_seo_geo.duplicates.schedule'       => false, // automation:seo duplicates --scheduled (weekly) runs only when this is on
         'auto_seo_geo.duplicates.min_similarity' => 0.95,  // title meaning similarity for "same meaning" groups (same area)
+        'auto_seo_geo.changes.enabled'      => false, // S4: approvers may apply approved duplicate decisions to the website (undo always works)
+        'auto_seo_geo.changes.daily_cap'    => 100,   // courses unpublished per day at most (all change sets together)
+        'auto_seo_geo.changes.cooldown_days' => 28,   // a course changed by S4 is not changed again within this many days
 
         // AI: model per task ("default" used when a task has no entry). Prices/budgets must be set by an admin.
         'ai.models'             => ['default' => 'gpt-4o-mini'],

@@ -54,6 +54,9 @@ final class SettingsSchema
         'auto_seo_geo.crawl.link_checks'            => ['SEO', 'Unknown internal link targets checked per run', 'int', ['min' => 0, 'max' => 2000]],
         'auto_seo_geo.duplicates.schedule'          => ['SEO', 'Weekly duplicate-course search (needs the cron line)', 'bool', []],
         'auto_seo_geo.duplicates.min_similarity'    => ['SEO', 'Title similarity for "same meaning" duplicates (0.90–0.99)', 'float', ['min' => 0.9, 'max' => 0.99]],
+        'auto_seo_geo.changes.enabled'              => ['SEO', 'Allow approvers to apply approved duplicate decisions to the website (undo always works)', 'bool', []],
+        'auto_seo_geo.changes.daily_cap'            => ['SEO', 'Courses unpublished per day at most', 'int', ['min' => 1, 'max' => 500]],
+        'auto_seo_geo.changes.cooldown_days'        => ['SEO', 'Days before a course changed by S4 may be changed again', 'int', ['min' => 0, 'max' => 90]],
         'notify.recipients'                         => ['Notifications', 'Alert and digest recipients (one e-mail per line)', 'emails', ['max_items' => 10]],
         'notify.digest'                             => ['Notifications', 'Summary e-mail', 'enum', ['values' => ['off' => 'Off', 'daily' => 'Daily', 'weekly' => 'Weekly (Mondays)']]],
     ];

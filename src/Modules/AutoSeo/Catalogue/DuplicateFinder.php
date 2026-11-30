@@ -198,7 +198,7 @@ final class DuplicateFinder
         }
 
         // Not found again: gone (open) — decided groups keep their decision but are marked gone too.
-        $this->db->query("UPDATE seo_dup_groups SET status = 'gone' WHERE brand_code = ? AND last_run_id <> ? AND status <> 'gone'", [$this->brandCode, $runId]);
+        $this->db->query("UPDATE seo_dup_groups SET status = 'gone' WHERE brand_code = ? AND last_run_id <> ? AND status NOT IN ('gone', 'applied')", [$this->brandCode, $runId]);
         $gone = $this->db->affectedRows();
         $this->db->table('seo_dup_pairs')->where(['brand_code' => $this->brandCode, 'run_id <' => $runId])->delete();
 

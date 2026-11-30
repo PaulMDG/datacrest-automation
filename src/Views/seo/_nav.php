@@ -9,6 +9,7 @@ $here = uri_string();
         <li class="<?= $here === 'admin/automation/seo/issues' ? 'active' : '' ?>"><a href="<?= site_url('admin/automation/seo/issues') ?>">Issues</a></li>
         <li class="<?= $here === 'admin/automation/seo/crawlers' ? 'active' : '' ?>"><a href="<?= site_url('admin/automation/seo/crawlers') ?>">Crawlers</a></li>
         <li class="<?= str_starts_with($here, 'admin/automation/seo/duplicates') ? 'active' : '' ?>"><a href="<?= site_url('admin/automation/seo/duplicates') ?>">Duplicate courses</a></li>
+        <li class="<?= str_starts_with($here, 'admin/automation/seo/changes') ? 'active' : '' ?>"><a href="<?= site_url('admin/automation/seo/changes') ?>">Changes</a></li>
         <?php if ($courses): ?>
             <li><a href="<?= site_url('admin/automation') ?>">AI courses</a></li>
         <?php endif ?>

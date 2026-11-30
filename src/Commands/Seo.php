@@ -22,7 +22,7 @@ class Seo extends AutomationCommand
 {
     protected $name        = 'automation:seo';
     protected $description = 'AUTO_SEO_GEO: status, URL inventory and examples.';
-    protected $usage       = 'automation:seo [status | inventory [--dry-run|--scheduled] | crawl [--scheduled] | logs [--file F] [--day D] | issues [rule] | duplicates [--scheduled] | examples db_only|sitemap_only|gone]';
+    protected $usage       = 'automation:seo [status | inventory [--dry-run|--scheduled] | crawl [--scheduled] | logs [--file F] [--day D] | issues [rule] | duplicates [--scheduled] | changes [list | check ID | undo ID [--note T]] | examples db_only|sitemap_only|gone]';
     protected $options     = ['--dry-run' => 'Count only, write nothing', '--scheduled' => 'Cron mode: skip unless the nightly setting is on',
         '--file' => 'Access log to read (plain or .gz)', '--day' => 'Day to count (YYYY-MM-DD, server local date)'];
 
@@ -118,6 +118,32 @@ class Seo extends AutomationCommand
 
                     return EXIT_SUCCESS;
 
+                case 'changes':
+                    $s  = AutoSeoServices::for($c);
+                    $ch = $s->changes();
+                    $id = (int) ($params[2] ?? 0);
+                    switch ($params[1] ?? 'list') {
+                        case 'check':
+                            foreach ($ch->check($id, $s->pageClient(), $s->origin()) as $r) {
+                                CLI::write(sprintf('%s  %-60s expected %-40s got %s', $r['ok'] ? 'OK ' : 'BAD', $r['path'], $r['expect'], $r['got']), $r['ok'] ? 'green' : 'red');
+                            }
+
+                            return EXIT_SUCCESS;
+                        case 'undo':
+                            $r = $ch->undo($id, (string) (CLI::getOption('note') ?? 'undone from the command line'), \Datacrest\Automation\Foundation\Support\Actor::cli());
+                            CLI::write("Change #{$r['id']} undone: " . count($r['versions']) . ' step(s) reverted.', 'green');
+
+                            return EXIT_SUCCESS;
+                        default:
+                            $n = $ch->counts();
+                            CLI::write("{$n['applied']} applied, {$n['reverted']} undone, {$n['rules']} active address rules, {$n['unpublished_today']} unpublished today.");
+                            foreach ($ch->list('', 1, 30)['rows'] as $r) {
+                                CLI::write(sprintf('#%-5d %-8s %s  %s', $r['id'], $r['status'], substr((string) $r['applied_at'], 0, 16), $r['summary']));
+                            }
+
+                            return EXIT_SUCCESS;
+                    }
+                    // no break
                 case 'issues':
                     $is = AutoSeoServices::for($c)->issues();
                     if (isset($params[1])) {

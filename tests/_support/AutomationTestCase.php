@@ -29,6 +29,11 @@ abstract class AutomationTestCase extends CIUnitTestCase
 
     protected function setUp(): void
     {
+        // The S4 migration refuses to drop its tables while SEO changes are applied; a crashed earlier test may have left some.
+        $db = \Config\Database::connect('tests');
+        if ($db->tableExists('seo_change_requests', false)) {
+            $db->query("UPDATE seo_change_requests SET status = 'reverted'");
+        }
         parent::setUp();
         $this->clock = Clock::frozenAt('2026-11-26 09:00:00'); // 12:00 in Nairobi
         $this->ai    = new FakeAiProvider();

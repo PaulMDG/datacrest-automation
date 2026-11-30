@@ -1,12 +1,12 @@
 <?php
-/** @var array $g @var array $areas @var array $names @var string $origin @var array $decisions @var array $history @var callable $can */
-$st = ['open' => 'To decide', 'changed' => 'Changed since the decision: review it', 'decided' => 'Decided, waiting for approval', 'approved' => 'Approved (on the to-do list)', 'gone' => 'Gone (no longer duplicated on the site)'];
+/** @var array $g @var array $areas @var array $names @var string $origin @var array $decisions @var array $history @var callable $can @var ?array $plan @var ?array $change @var bool $applyOn */
+$st = ['open' => 'To decide', 'changed' => 'Changed since the decision: review it', 'decided' => 'Decided, waiting for approval', 'approved' => 'Approved (on the to-do list)', 'applied' => 'Applied to the website', 'gone' => 'Gone (no longer duplicated on the site)'];
 ?>
 <div class="container-fluid">
     <p><a href="<?= site_url('admin/automation/seo/duplicates') ?>">&larr; Duplicate courses</a></p>
     <h4>Group #<?= (int) $g['id'] ?> — <?= $g['kind'] === 'slug' ? 'same address /course/' . esc($g['group_key']) : 'same meaning' ?>
         <small><?= esc($areas[(int) $g['area_id']] ?? '') ?><?= $g['max_similarity'] !== null ? ' · title similarity up to ' . number_format((float) $g['max_similarity'], 3) : '' ?></small></h4>
-    <p><span class="label label-<?= ['open' => 'warning', 'changed' => 'danger', 'decided' => 'info', 'approved' => 'success', 'gone' => 'default'][$g['status']] ?? 'default' ?>"><?= esc($st[$g['status']] ?? $g['status']) ?></span>
+    <p><span class="label label-<?= ['open' => 'warning', 'changed' => 'danger', 'decided' => 'info', 'approved' => 'success', 'applied' => 'primary', 'gone' => 'default'][$g['status']] ?? 'default' ?>"><?= esc($st[$g['status']] ?? $g['status']) ?></span>
         <span class="small text-muted">first seen <?= esc(substr((string) $g['first_seen_at'], 0, 10)) ?>, last seen <?= esc(substr((string) $g['last_seen_at'], 0, 10)) ?></span></p>
     <table class="table table-condensed small">
         <thead><tr><th>Course</th><th>Title</th><th>Created</th><th>Modified</th><th class="text-right">Upcoming dates</th><th class="text-right">Applications</th><th>Opens at its address</th></tr></thead>
@@ -39,7 +39,39 @@ $st = ['open' => 'To decide', 'changed' => 'Changed since the decision: review i
         </div></div>
     <?php endif ?>
 
-    <?php if ($can('auto_seo_geo.decide') && $g['status'] !== 'gone'): ?>
+    <?php if ($change): ?>
+        <div class="alert alert-<?= $change['status'] === 'applied' ? 'success' : 'default' ?> small">
+            <?= $change['status'] === 'applied' ? 'Applied to the website' : 'Applied and later undone' ?> —
+            <a href="<?= site_url('admin/automation/seo/changes/' . (int) $change['id']) ?>">change #<?= (int) $change['id'] ?></a> (<?= esc((string) $change['applied_at']) ?> UTC).
+        </div>
+    <?php endif ?>
+
+    <?php if ($plan !== null && $can('auto_seo_geo.approve')): ?>
+        <div class="panel panel-<?= $plan['ok'] ? 'warning' : 'default' ?>"><div class="panel-heading"><strong>Apply to the website</strong>
+            <span class="small text-muted">(versioned; one click undoes it)</span></div><div class="panel-body small">
+            <?php if ($plan['items']): ?>
+                <ul style="padding-left:18px">
+                <?php foreach ($plan['items'] as $i): ?>
+                    <li><?= $i['action'] === 'keep' ? '<strong>Keep</strong>' : 'Unpublish' ?> #<?= (int) $i['course'] ?> “<?= esc($i['title']) ?>” <span class="text-muted">/course/<?= esc($i['slug']) ?></span></li>
+                <?php endforeach ?>
+                <?php foreach ($plan['rules'] as $r): ?>
+                    <li><?= (int) $r['code'] === 301 ? 'Redirect (301)' : 'Answer “gone” (410) at' ?> /course/<?= esc($r['from']) ?><?= $r['to'] ? ' → /course/' . esc($r['to']) : '' ?></li>
+                <?php endforeach ?>
+                <?php if (! $plan['rules']): ?><li class="text-muted">No redirect needed: the unpublished courses' addresses stay with a published course.</li><?php endif ?>
+                </ul>
+            <?php endif ?>
+            <?php foreach ($plan['warnings'] as $w): ?><div class="text-warning">⚠ <?= esc($w) ?></div><?php endforeach ?>
+            <?php foreach ($plan['problems'] as $p): ?><div class="text-danger">✖ <?= esc($p) ?></div><?php endforeach ?>
+            <?php if (! $applyOn): ?>
+                <p class="text-muted" style="margin-top:8px">Applying is switched off (Settings → SEO → “Allow approvers to apply…”).</p>
+            <?php elseif ($plan['ok']): ?>
+                <?= form_open('admin/automation/seo/duplicates/' . (int) $g['id'], ['style' => 'margin-top:8px', 'onsubmit' => "return confirm('Apply this change to the live website? It can be undone from SEO → Changes.')"]) ?>
+                    <input type="hidden" name="do" value="apply"><button class="btn btn-warning btn-sm">Apply to the website</button><?= form_close() ?>
+            <?php endif ?>
+        </div></div>
+    <?php endif ?>
+
+    <?php if ($can('auto_seo_geo.decide') && ! in_array($g['status'], ['gone', 'applied'], true)): ?>
         <div class="panel panel-default"><div class="panel-heading"><strong><?= $g['decision'] ? 'Change the decision' : 'Record a decision' ?></strong>
             <span class="small text-muted">(an approver confirms it; nothing changes on the website)</span></div><div class="panel-body">
             <?= form_open('admin/automation/seo/duplicates/' . (int) $g['id']) ?><input type="hidden" name="do" value="decide">

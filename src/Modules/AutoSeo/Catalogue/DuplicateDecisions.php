@@ -13,7 +13,8 @@ use InvalidArgumentException;
  * a person with auto_seo_geo.approve approves or rejects it. Every step is in the audit log.
  *
  * Nothing here changes a course, a redirect or the sitemap: approved decisions are a to-do list (CSV) for the staff who
- * edit courses. Applying them automatically needs the versioned change management of milestone S4.
+ * edit courses. Merges and unpublish decisions can be applied (and undone) by the change management of milestone S4
+ * (ChangeService); the group is then "applied".
  */
 final class DuplicateDecisions
 {
@@ -50,6 +51,9 @@ final class DuplicateDecisions
         $g = $this->get($id) ?? throw new InvalidArgumentException('Group not found.');
         if ($g['status'] === 'gone') {
             throw new InvalidArgumentException('This group no longer exists on the site (it was resolved or changed). Nothing to decide.');
+        }
+        if ($g['status'] === 'applied') {
+            throw new InvalidArgumentException('This decision has been applied to the website. Undo the change first (SEO → Changes) to decide again.');
         }
         if (! isset(self::DECISIONS[$decision])) {
             throw new InvalidArgumentException('Choose a decision.');

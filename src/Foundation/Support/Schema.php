@@ -58,10 +58,16 @@ final class Schema
         'seo_dup_groups',
     ];
 
+    public const AUTO_SEO_S4_TABLES = [
+        'seo_redirects',
+        'seo_change_versions',
+        'seo_change_requests',
+    ];
+
     /** @return list<string> every automation table */
     public static function all(): array
     {
         return [...self::FOUNDATION_TABLES, ...self::AUTO_COURSE_M2_TABLES, ...self::AUTO_COURSE_M3_TABLES, ...self::AUTO_COURSE_M4_TABLES,
-            ...self::AUTO_COURSE_M7_TABLES, ...self::AUTO_SEO_S1_TABLES, ...self::AUTO_SEO_S7_TABLES];
+            ...self::AUTO_COURSE_M7_TABLES, ...self::AUTO_SEO_S1_TABLES, ...self::AUTO_SEO_S7_TABLES, ...self::AUTO_SEO_S4_TABLES];
     }
 }

@@ -90,6 +90,30 @@ final class AutoSeoServices
             (string) $this->c->settings()->get('auto_course.embeddings.model', 'text-embedding-3-small'));
     }
 
+    public function changes(): \Datacrest\Automation\Modules\AutoSeo\Changes\ChangeService
+    {
+        $brand = $this->c->brandCode();
+
+        return $this->made[__FUNCTION__] ??= new \Datacrest\Automation\Modules\AutoSeo\Changes\ChangeService($this->c->db, $this->c->clock, $brand,
+            $this->c->settings(), $this->c->audit(), $this->afterChange ?? static function () use ($brand): void {
+                // Same as the site's own course delete: the whole site cache (lists, counts, sitemap), which includes the rule map.
+                try {
+                    cache()->clean();
+                } catch (\Throwable) {
+                    cache()->delete(\Datacrest\Automation\Modules\AutoSeo\Changes\SiteRules::cacheKey($brand));
+                }
+            });
+    }
+
+    /** Tests replace the cache clearing after a change. */
+    public ?\Closure $afterChange = null;
+
+    /** The page client used for crawls and change checks. */
+    public function pageClient(): PageClient
+    {
+        return $this->pages ?? new CurlPageClient();
+    }
+
     public function decisions(): DuplicateDecisions
     {
         return $this->made[__FUNCTION__] ??= new DuplicateDecisions($this->c->db, $this->c->clock, $this->c->brandCode(), $this->c->audit());

@@ -77,6 +77,10 @@ final class AutomationRoutes
             $routes->post('seo/duplicates/run', 'Seo::duplicatesRun', ['filter' => ['adminauth', 'csrf', 'automation:auto_seo_geo.manage']]);
             $routes->get('seo/duplicates/(:num)', 'Seo::duplicate/$1', ['filter' => ['adminauth', 'csrf', 'automation:auto_seo_geo.view']]);
             $routes->post('seo/duplicates/(:num)', 'Seo::duplicateAction/$1', ['filter' => ['adminauth', 'csrf', 'automation:auto_seo_geo.view']]);
+            // Change management (S4): apply / undo need auto_seo_geo.approve (re-checked in the action).
+            $routes->get('seo/changes', 'Seo::changes', ['filter' => ['adminauth', 'csrf', 'automation:auto_seo_geo.view']]);
+            $routes->get('seo/changes/(:num)', 'Seo::change/$1', ['filter' => ['adminauth', 'csrf', 'automation:auto_seo_geo.view']]);
+            $routes->post('seo/changes/(:num)', 'Seo::changeAction/$1', ['filter' => ['adminauth', 'csrf', 'automation:auto_seo_geo.view']]);
             $routes->post('recommendations/(:num)/edit', 'Recommendations::edit/$1', ['filter' => ['adminauth', 'csrf', 'automation:auto_course.approve_recommendation']]);
             $routes->post('recommendations/(:num)/decide', 'Recommendations::decide/$1', ['filter' => ['adminauth', 'csrf', 'automation:auto_course.approve_recommendation']]);
         });

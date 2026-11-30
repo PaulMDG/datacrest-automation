@@ -120,7 +120,12 @@ class Seo extends AutomationController
             }
         }
 
+        $ch     = AutoSeoServices::for($this->c)->changes();
+        $change = $ch->forGroup($id);
+        $plan   = $g['status'] === 'approved' && in_array($g['decision'], \Datacrest\Automation\Modules\AutoSeo\Changes\ChangeService::APPLICABLE, true) ? $ch->plan($g) : null;
+
         return $this->page('seo\duplicate', ['g' => $g, 'areas' => $this->areaNames(), 'names' => $names, 'origin' => AutoSeoServices::for($this->c)->origin(),
+            'plan' => $plan, 'change' => $change, 'applyOn' => $this->c->settings()->bool('auto_seo_geo.changes.enabled'),
             'decisions' => \Datacrest\Automation\Modules\AutoSeo\Catalogue\DuplicateDecisions::DECISIONS,
             'history' => $this->c->audit()->recent(20, 'seo_dup_group', (string) $id)]);
     }
@@ -134,6 +139,13 @@ class Seo extends AutomationController
         try {
             $this->c->gate()->assert(AutoSeoServices::MODULE, $this->userId(), $perm);
             $d = AutoSeoServices::for($this->c)->decisions();
+            if ($do === 'apply') {
+                $r = AutoSeoServices::for($this->c)->changes()->applyGroup($id, $this->actor());
+                $checks = $this->checkQuietly((int) $r['id']);
+
+                return redirect()->to(site_url('admin/automation/seo/changes/' . (int) $r['id']))->with($checks === false ? 'warning' : 'success',
+                    'Applied. ' . ($checks === false ? 'Some addresses do not answer as expected yet: see the check below.' : 'The addresses answer as expected.'));
+            }
             match ($do) {
                 'decide'  => $d->decide($id, (string) $this->request->getPost('decision'), (int) $this->request->getPost('keep') ?: null,
                     (string) $this->request->getPost('note'), $this->actor()),
@@ -147,6 +159,89 @@ class Seo extends AutomationController
         } catch (Throwable $e) {
             return redirect()->to($back)->with('error', $this->safe($e));
         }
+    }
+
+    public function changes(): string
+    {
+        $ch     = AutoSeoServices::for($this->c)->changes();
+        $status = (string) $this->request->getGet('status');
+        $page   = max(1, (int) $this->request->getGet('page'));
+
+        $res    = $ch->list($status, $page, 50);
+
+        return $this->page('seo\changes', ['res' => $res, 'status' => $status, 'pageNo' => $page, 'counts' => $ch->counts(),
+            'applyOn' => $this->c->settings()->bool('auto_seo_geo.changes.enabled'), 'names' => $this->names($res['rows'])]);
+    }
+
+    public function change(int $id): string
+    {
+        $r = AutoSeoServices::for($this->c)->changes()->get($id);
+        if (! $r) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+
+        return $this->page('seo\change', ['r' => $r, 'names' => $this->names([$r]), 'origin' => AutoSeoServices::for($this->c)->origin()]);
+    }
+
+    /** undo / check (auto_seo_geo.approve; undo works even when applying is switched off or the module is paused). */
+    public function changeAction(int $id): RedirectResponse
+    {
+        $do   = (string) $this->request->getPost('do');
+        $back = site_url('admin/automation/seo/changes/' . $id);
+        try {
+            if (! $this->c->permissions()->has($this->userId(), 'auto_seo_geo.approve')) {
+                throw new \InvalidArgumentException('You need the “approve” permission for SEO changes.');
+            }
+            if ($do === 'undo') {
+                AutoSeoServices::for($this->c)->changes()->undo($id, (string) $this->request->getPost('note'), $this->actor());
+
+                return redirect()->to($back)->with('success', 'Undone: the courses are published again and the rules removed.');
+            }
+            if ($do === 'check') {
+                $ok = $this->checkQuietly($id);
+
+                return redirect()->to($back)->with($ok ? 'success' : 'warning', $ok ? 'All addresses answer as expected.' : 'Some addresses do not answer as expected: see below.');
+            }
+            throw new \InvalidArgumentException('Unknown action.');
+        } catch (Throwable $e) {
+            return redirect()->to($back)->with('error', $this->safe($e));
+        }
+    }
+
+    /** Requests the addresses of a change (at most 51, no pause between them); false when one answers wrongly. */
+    private function checkQuietly(int $id): bool
+    {
+        try {
+            $s = AutoSeoServices::for($this->c);
+            $out = $s->changes()->check($id, $s->pageClient(), $s->origin());
+
+            return ! in_array(false, array_column($out, 'ok'), true);
+        } catch (Throwable $e) {
+            log_message('warning', 'SEO change check failed: ' . $this->safe($e));
+
+            return false;
+        }
+    }
+
+    /** @return array<int, string> */
+    private function names(array $rows): array
+    {
+        $ids = [];
+        foreach ($rows as $r) {
+            foreach (['approved_by', 'applied_by', 'reverted_by'] as $k) {
+                if (! empty($r[$k])) {
+                    $ids[(int) $r[$k]] = true;
+                }
+            }
+        }
+        $out = [];
+        if ($ids) {
+            foreach ($this->c->db->query("SELECT userID, TRIM(CONCAT(COALESCE(firstName,''),' ',COALESCE(surName,''))) AS n FROM users WHERE userID IN (" . implode(',', array_keys($ids)) . ')')->getResultArray() as $u) {
+                $out[(int) $u['userID']] = $u['n'] ?: 'User ' . $u['userID'];
+            }
+        }
+
+        return $out;
     }
 
     /** Queues a duplicate search now (one at a time). */

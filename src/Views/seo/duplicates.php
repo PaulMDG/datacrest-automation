@@ -1,6 +1,6 @@
 <?php
 /** @var array $res @var array $f @var int $pageNo @var array $counts @var array $runs @var ?array $running @var array $areas @var ?string $why @var callable $can */
-$st = ['open' => 'To decide', 'changed' => 'Changed since decision', 'decided' => 'Waiting for approval', 'approved' => 'Approved', 'gone' => 'Gone'];
+$st = ['open' => 'To decide', 'changed' => 'Changed since decision', 'decided' => 'Waiting for approval', 'approved' => 'Approved', 'applied' => 'Applied', 'gone' => 'Gone'];
 $n  = static fn ($k, $s) => (int) ($counts[$k][$s]['groups'] ?? 0);
 $qs = static fn (array $over) => '?' . http_build_query(array_filter($over + $f, static fn ($v) => $v !== '' && $v !== 0));
 ?>
@@ -8,8 +8,8 @@ $qs = static fn (array $over) => '?' . http_build_query(array_filter($over + $f,
     <div class="row">
         <div class="col-md-8">
             <p class="small text-muted">Published courses that compete with each other: <strong>same address</strong> (only the oldest can be opened) or <strong>same meaning</strong>
-                (titles in the same area that mean almost the same). Decisions here are records: nothing on the website changes. Approved decisions are a to-do list
-                for the course editors (CSV).</p>
+                (titles in the same area that mean almost the same). Deciding and approving change nothing on the website. An approver can then <strong>apply</strong>
+                an approved merge or unpublish decision (versioned, undo under Changes); other approved decisions are a to-do list for the course editors (CSV).</p>
         </div>
         <div class="col-md-4 text-right">
             <?php if ($running): ?><span class="text-info">Search running since <?= esc($running['started_at']) ?> UTC…</span>
