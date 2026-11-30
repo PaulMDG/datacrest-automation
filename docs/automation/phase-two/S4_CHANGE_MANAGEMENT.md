@@ -1,6 +1,6 @@
 # Phase Two — milestone S4: change management (AUTO_SEO_GEO)
 
-**Status:** built and tested on the isolated staging copies (127.0.0.1:8096 SFA, :8097 DA) on 30 Nov 2026; full suite 186 tests OK. Branch `phase-two-s4-changes`.
+**Status:** built and tested on the isolated staging copies (127.0.0.1:8096 SFA, :8097 DA) on 30 Nov 2026; full suite 186 tests OK. **LIVE on both sites since 30 Nov 2026 19:37 UTC** (applying switched off until the owner names approvers). Branch `phase-two-s4-changes`.
 
 S4 turns an **approved** duplicate-course decision (S7) into a change on the website, keeps a version of every step and undoes it with one click.
 Measuring the effect 28 and 56 days later needs Search Console (S3) and is not part of this build.
@@ -79,3 +79,17 @@ The isolated staging copies were first brought up to date with the live site cod
 2. Site patch on both live sites (and the `new.*` staging sites and build copies), with the same before/after page comparison on live as on staging; `php-fpm8.5 -t` then reload.
 3. Leave **“Allow approvers to apply…” off** until the owner names who approves; grant `auto_seo_geo.approve` to those people. Then switch it on.
 4. Suggested start: a handful of same-address groups (no redirects needed), then merges, watching the Changes page and the nightly technical check.
+
+## Go-live — 30 Nov 2026 (both sites, owner approved "Yes, push to live")
+Times UTC.
+
+| Time | Step |
+|---|---|
+| 19:33 | Backup → `/root/automation-backups/s4-golive-202611301933/`: www-data crontab, `migrations` + `seo_dup_groups` of both sites, the site files the patch touches (live SFA, live DA, new.skillsforafrica.org, new.data-afriqueconsultancy.org), the SFA package zip. Live page baseline: 23 SFA and 18 DA pages (real courses incl. a shared-address one, with and without `/ke/`), fetched twice: stable. |
+| 19:36 | Full suite 186 tests OK; commit 98f827e, tag `release-2026-11-30d`, release switched in. `automation:install` on both sites: 9 module migrations, 29 tables (health OK). `systemctl reload php8.5-fpm`. Changes / Duplicate courses / group pages render (200) for an admin; 302 to the login otherwise. |
+| 19:37 | Site patch `s4_published_only.py` on live SFA (9 files) and DA (8 files); lint OK; FPM reload. **All 23 SFA and 18 DA pages identical to the baseline** (status, size, content hash). No new errors in the site or PHP logs. Date top-ups dry-run: SFA `schedules:maintain` 264,120 course/location pairs checked, 0 to add; DA `courses:top-up-dates` 0 to add. |
+| 19:40 | Same patch on new.skillsforafrica.org, new.data-afriqueconsultancy.org (PHP 8.5, pages OK) and both `upgrade/build` copies; the SFA package (`upgrade/package/skills` + zip) got the live versions of the 9 files (4 of them were already behind live). |
+
+**Not switched on:** `auto_seo_geo.changes.enabled` is **off** on both sites, so no one can apply yet. Nothing on the websites has changed for visitors. To start: grant `auto_seo_geo.approve` to the named approvers, then `automation:setting set auto_seo_geo.changes.enabled true` (or Settings → SEO).
+
+**Rollback:** `/root/automation-backups/s4-golive-202611301933/rollback.sh` warns if changes are still applied (undo them first), restores the patched site files on the four sites, points `current` back to 2026-11-30c and reloads PHP; `--tables` also drops the 3 S4 tables.
