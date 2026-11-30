@@ -52,10 +52,16 @@ final class Schema
         'seo_urls',
     ];
 
+    /** AUTO_SEO_GEO milestone S7 (duplicate-course workbench), drop order. */
+    public const AUTO_SEO_S7_TABLES = [
+        'seo_dup_pairs',
+        'seo_dup_groups',
+    ];
+
     /** @return list<string> every automation table */
     public static function all(): array
     {
         return [...self::FOUNDATION_TABLES, ...self::AUTO_COURSE_M2_TABLES, ...self::AUTO_COURSE_M3_TABLES, ...self::AUTO_COURSE_M4_TABLES,
-            ...self::AUTO_COURSE_M7_TABLES, ...self::AUTO_SEO_S1_TABLES];
+            ...self::AUTO_COURSE_M7_TABLES, ...self::AUTO_SEO_S1_TABLES, ...self::AUTO_SEO_S7_TABLES];
     }
 }

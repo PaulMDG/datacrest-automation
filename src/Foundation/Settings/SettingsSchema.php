@@ -52,6 +52,8 @@ final class SettingsSchema
         'auto_seo_geo.crawl.courses_per_run'        => ['SEO', 'Course pages checked per night (least recently checked first)', 'int', ['min' => 0, 'max' => 5000]],
         'auto_seo_geo.crawl.delay_ms'               => ['SEO', 'Pause between page requests (milliseconds)', 'int', ['min' => 500, 'max' => 10000]],
         'auto_seo_geo.crawl.link_checks'            => ['SEO', 'Unknown internal link targets checked per run', 'int', ['min' => 0, 'max' => 2000]],
+        'auto_seo_geo.duplicates.schedule'          => ['SEO', 'Weekly duplicate-course search (needs the cron line)', 'bool', []],
+        'auto_seo_geo.duplicates.min_similarity'    => ['SEO', 'Title similarity for "same meaning" duplicates (0.90–0.99)', 'float', ['min' => 0.9, 'max' => 0.99]],
         'notify.recipients'                         => ['Notifications', 'Alert and digest recipients (one e-mail per line)', 'emails', ['max_items' => 10]],
         'notify.digest'                             => ['Notifications', 'Summary e-mail', 'enum', ['values' => ['off' => 'Off', 'daily' => 'Daily', 'weekly' => 'Weekly (Mondays)']]],
     ];

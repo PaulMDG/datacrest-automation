@@ -37,7 +37,11 @@ final class MigrationTest extends AutomationTestCase
             'namespace' => 'App', 'time' => time(), 'batch' => 99]);
         $u = new \Datacrest\Automation\Foundation\Support\Uninstaller($this->db);
         try {
-            $this->assertCount(7, $u->installed());
+            $this->assertCount(8, $u->installed());
+            $this->assertSame(['Datacrest\\Automation\\Database\\Migrations\\CreateAutoSeoCatalogueTools'], $u->rollback(1));
+            foreach (\Datacrest\Automation\Foundation\Support\Schema::AUTO_SEO_S7_TABLES as $t) {
+                $this->assertFalse($this->db->tableExists($t, false), "{$t} still there");
+            }
             $this->assertSame(['Datacrest\\Automation\\Database\\Migrations\\ExtendAutoSeoForMonitor'], $u->rollback(1));
             $this->assertFalse($this->db->fieldExists('last_crawled_at', 'seo_urls'), 'S2 columns removed');
             $this->assertTrue($this->db->tableExists('seo_urls', false), 'only the newest step');

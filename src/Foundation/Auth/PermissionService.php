@@ -24,7 +24,9 @@ class PermissionService
         'auto_course.publish'                => 'Send approved courses to the website',
         'auto_course.settings'               => 'Change automation settings, budgets and permissions',
         'auto_seo_geo.view'                  => 'See the SEO pages and reports',
-        'auto_seo_geo.manage'                => 'Run SEO checks now (URL inventory)',
+        'auto_seo_geo.manage'                => 'Run SEO checks now; ignore issues',
+        'auto_seo_geo.decide'                => 'Record decisions on duplicate courses',
+        'auto_seo_geo.approve'               => 'Approve or reject duplicate-course decisions',
     ];
 
     private array $cache = [];

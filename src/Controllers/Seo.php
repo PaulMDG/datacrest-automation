@@ -90,6 +90,111 @@ class Seo extends AutomationController
         }
     }
 
+    // --- Duplicate courses (S7) ---------------------------------------------------------------------------------------
+
+    public function duplicates(): string|\CodeIgniter\HTTP\ResponseInterface
+    {
+        $s   = AutoSeoServices::for($this->c);
+        $f   = ['kind' => (string) $this->request->getGet('kind'), 'status' => (string) ($this->request->getGet('status') ?: 'todo'),
+            'area_id' => (int) $this->request->getGet('area_id'), 'q' => mb_substr(trim((string) $this->request->getGet('q')), 0, 100)];
+        if ($this->request->getGet('format') === 'csv') {
+            return $this->approvedCsv();
+        }
+        $page = max(1, (int) $this->request->getGet('page'));
+
+        return $this->page('seo\duplicates', ['res' => $s->decisions()->search($f, $page, 50), 'f' => $f, 'pageNo' => $page,
+            'counts' => $s->decisions()->counts(), 'runs' => $s->duplicates()->runs(3), 'running' => $s->duplicates()->running(),
+            'areas' => $this->areaNames(), 'why' => $this->c->gate()->pausedReason(AutoSeoServices::MODULE)]);
+    }
+
+    public function duplicate(int $id): string
+    {
+        $g = AutoSeoServices::for($this->c)->decisions()->get($id);
+        if (! $g) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+        $names = [];
+        foreach ([$g['decided_by'], $g['approved_by']] as $u) {
+            if ($u) {
+                $names[(int) $u] = (string) ($this->c->db->query("SELECT TRIM(CONCAT(COALESCE(firstName,''),' ',COALESCE(surName,''))) AS n FROM users WHERE userID = ?", [$u])->getRow('n') ?: 'User ' . $u);
+            }
+        }
+
+        return $this->page('seo\duplicate', ['g' => $g, 'areas' => $this->areaNames(), 'names' => $names, 'origin' => AutoSeoServices::for($this->c)->origin(),
+            'decisions' => \Datacrest\Automation\Modules\AutoSeo\Catalogue\DuplicateDecisions::DECISIONS,
+            'history' => $this->c->audit()->recent(20, 'seo_dup_group', (string) $id)]);
+    }
+
+    /** decide (auto_seo_geo.decide), approve / reject (auto_seo_geo.approve) — the route filter checks the first, the action re-checks. */
+    public function duplicateAction(int $id): RedirectResponse
+    {
+        $do   = (string) $this->request->getPost('do');
+        $back = site_url('admin/automation/seo/duplicates/' . $id);
+        $perm = $do === 'decide' ? 'auto_seo_geo.decide' : 'auto_seo_geo.approve';
+        try {
+            $this->c->gate()->assert(AutoSeoServices::MODULE, $this->userId(), $perm);
+            $d = AutoSeoServices::for($this->c)->decisions();
+            match ($do) {
+                'decide'  => $d->decide($id, (string) $this->request->getPost('decision'), (int) $this->request->getPost('keep') ?: null,
+                    (string) $this->request->getPost('note'), $this->actor()),
+                'approve' => $d->approve($id, $this->actor()),
+                'reject'  => $d->reject($id, (string) $this->request->getPost('reason'), $this->actor()),
+                default   => throw new \InvalidArgumentException('Unknown action.'),
+            };
+
+            return redirect()->to($back)->with('success', ['decide' => 'Decision recorded. It now waits for approval.', 'approve' => 'Approved. It is on the to-do list (CSV) for the course editors.',
+                'reject' => 'Sent back: the group is open again.'][$do]);
+        } catch (Throwable $e) {
+            return redirect()->to($back)->with('error', $this->safe($e));
+        }
+    }
+
+    /** Queues a duplicate search now (one at a time). */
+    public function duplicatesRun(): RedirectResponse
+    {
+        $back = site_url('admin/automation/seo/duplicates');
+        try {
+            $this->c->gate()->assert(AutoSeoServices::MODULE, $this->userId(), 'auto_seo_geo.manage');
+            if (AutoSeoServices::for($this->c)->duplicates()->running() || $this->waiting('auto_seo_geo.duplicates')) {
+                return redirect()->to($back)->with('warning', 'A search is already running.');
+            }
+            $j = $this->c->queue()->enqueue(AutoSeoServices::MODULE, 'auto_seo_geo.duplicates', ['trigger' => 'user:' . $this->userId()],
+                ['created_by' => $this->userId(), 'max_attempts' => 2]);
+            $this->c->audit()->log($this->actor(), 'seo.duplicates_requested', 'job', $j['id']);
+
+            return redirect()->to($back)->with('success', 'Duplicate search queued; it takes a few minutes.');
+        } catch (Throwable $e) {
+            return redirect()->to($back)->with('error', $this->safe($e));
+        }
+    }
+
+    private function approvedCsv(): \CodeIgniter\HTTP\ResponseInterface
+    {
+        $rows = AutoSeoServices::for($this->c)->decisions()->approvedActions(AutoSeoServices::for($this->c)->origin());
+        $out  = fopen('php://temp', 'w+');
+        fputcsv($out, ['Group', 'Kind', 'Decision', 'Course ID', 'Title', 'URL', 'What to do', 'Note', 'Approved (UTC)'], ',', '"', '');
+        $cell = static fn ($v): string => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'" . $v : (string) $v;
+        foreach ($rows as $r) {
+            fputcsv($out, array_map($cell, array_values($r)), ',', '"', '');
+        }
+        rewind($out);
+
+        return $this->response->setHeader('Content-Type', 'text/csv; charset=UTF-8')
+            ->setHeader('Content-Disposition', 'attachment; filename="duplicate-course-actions-' . $this->c->clock->now()->format('Y-m-d') . '.csv"')
+            ->setBody(stream_get_contents($out));
+    }
+
+    /** @return array<int, string> */
+    private function areaNames(): array
+    {
+        $out = [];
+        foreach ($this->c->db->query('SELECT facultyID, facultyName FROM faculties ORDER BY facultyName')->getResultArray() as $r) {
+            $out[(int) $r['facultyID']] = (string) $r['facultyName'];
+        }
+
+        return $out;
+    }
+
     private function waiting(string $type): int
     {
         return $this->c->db->table('automation_jobs')->where(['brand_code' => $this->c->brandCode(), 'type' => $type])

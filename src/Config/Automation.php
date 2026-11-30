@@ -90,6 +90,8 @@ class Automation extends BaseConfig
         'auto_seo_geo.crawl.courses_per_run' => 200, // courses checked per night, least recently checked first (all main pages + areas always)
         'auto_seo_geo.crawl.delay_ms'     => 1000,  // pause between requests
         'auto_seo_geo.crawl.link_checks'  => 300,   // unknown internal link targets checked per run
+        'auto_seo_geo.duplicates.schedule'       => false, // automation:seo duplicates --scheduled (weekly) runs only when this is on
+        'auto_seo_geo.duplicates.min_similarity' => 0.95,  // title meaning similarity for "same meaning" groups (same area)
 
         // AI: model per task ("default" used when a task has no entry). Prices/budgets must be set by an admin.
         'ai.models'             => ['default' => 'gpt-4o-mini'],
@@ -151,6 +153,7 @@ class Automation extends BaseConfig
         'auto_course.upload'    => \Datacrest\Automation\Modules\AutoCourse\Jobs\UploadHandler::class,
         'auto_seo_geo.inventory' => \Datacrest\Automation\Modules\AutoSeo\Jobs\InventoryHandler::class,
         'auto_seo_geo.crawl'     => \Datacrest\Automation\Modules\AutoSeo\Jobs\CrawlHandler::class,
+        'auto_seo_geo.duplicates' => \Datacrest\Automation\Modules\AutoSeo\Jobs\DuplicatesHandler::class,
     ];
 
     public function __construct()

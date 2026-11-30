@@ -6,6 +6,8 @@ use Closure;
 use Datacrest\Automation\Foundation\Ai\Http\CurlTransport;
 use Datacrest\Automation\Foundation\Ai\Http\HttpTransport;
 use Datacrest\Automation\Foundation\Container;
+use Datacrest\Automation\Modules\AutoSeo\Catalogue\DuplicateDecisions;
+use Datacrest\Automation\Modules\AutoSeo\Catalogue\DuplicateFinder;
 use Datacrest\Automation\Modules\AutoSeo\Crawl\CrawlService;
 use Datacrest\Automation\Modules\AutoSeo\Crawl\CurlPageClient;
 use Datacrest\Automation\Modules\AutoSeo\Crawl\IssueStore;
@@ -80,6 +82,17 @@ final class AutoSeoServices
     public function logs(): AccessLogAggregator
     {
         return $this->made[__FUNCTION__] ??= new AccessLogAggregator($this->c->db, $this->c->brandCode(), $this->issues());
+    }
+
+    public function duplicates(): DuplicateFinder
+    {
+        return $this->made[__FUNCTION__] ??= new DuplicateFinder($this->c->db, $this->c->clock, $this->c->brandCode(), $this->c->settings(),
+            (string) $this->c->settings()->get('auto_course.embeddings.model', 'text-embedding-3-small'));
+    }
+
+    public function decisions(): DuplicateDecisions
+    {
+        return $this->made[__FUNCTION__] ??= new DuplicateDecisions($this->c->db, $this->c->clock, $this->c->brandCode(), $this->c->audit());
     }
 
     public function accessLog(): string

@@ -16,12 +16,13 @@ use Throwable;
  *   automation:seo crawl [--scheduled]   nightly technical check (S2), run to the end in this process
  *   automation:seo logs [--file F] [--day Y-m-d]  crawler statistics from the access log (default: yesterday's rotated file)
  *   automation:seo issues [rule]         open issues by rule, or the URLs of one rule
+ *   automation:seo duplicates [--scheduled]  duplicate-course search (S7): same address, same meaning; then counts
  */
 class Seo extends AutomationCommand
 {
     protected $name        = 'automation:seo';
     protected $description = 'AUTO_SEO_GEO: status, URL inventory and examples.';
-    protected $usage       = 'automation:seo [status | inventory [--dry-run|--scheduled] | crawl [--scheduled] | logs [--file F] [--day D] | issues [rule] | examples db_only|sitemap_only|gone]';
+    protected $usage       = 'automation:seo [status | inventory [--dry-run|--scheduled] | crawl [--scheduled] | logs [--file F] [--day D] | issues [rule] | duplicates [--scheduled] | examples db_only|sitemap_only|gone]';
     protected $options     = ['--dry-run' => 'Count only, write nothing', '--scheduled' => 'Cron mode: skip unless the nightly setting is on',
         '--file' => 'Access log to read (plain or .gz)', '--day' => 'Day to count (YYYY-MM-DD, server local date)'];
 
@@ -89,6 +90,30 @@ class Seo extends AutomationCommand
                     CLI::write("{$day}: {$r['lines']} lines read, {$r['matched']} crawler requests, {$r['rows']} rows saved.", 'green');
                     foreach (array_slice($r['bots'], 0, 12, true) as $b => $n) {
                         CLI::write(sprintf('  %-18s %8d', $b, $n));
+                    }
+
+                    return EXIT_SUCCESS;
+
+                case 'duplicates':
+                    if (CLI::getOption('scheduled') !== null && ! $c->settings()->bool('auto_seo_geo.duplicates.schedule')) {
+                        return EXIT_SUCCESS;
+                    }
+                    if ($why = $c->gate()->pausedReason(AutoSeoServices::MODULE)) {
+                        return $this->fail("Not run: {$why}.");
+                    }
+                    $df  = AutoSeoServices::for($c)->duplicates();
+                    $run = $df->start('cli');
+                    $t0  = microtime(true);
+                    while (! $df->step($run, 60)) {
+                        $st = json_decode((string) $c->db->table('seo_crawl_runs')->select('state')->where('id', $run)->get()->getRow('state'), true) ?: [];
+                        CLI::write(sprintf('  %s: %d areas left, %d pairs so far', $st['phase'] ?? '?', count($st['areas'] ?? []), $st['pairs'] ?? 0));
+                    }
+                    $s = $df->runs(1)[0]['stats'] ?? [];
+                    CLI::write(sprintf('Done in %.0f s: %d same-address groups, %d same-meaning groups (%d pairs ≥ %.2f among %d courses; %d of %d pairs needed the full comparison), %d gone.',
+                        microtime(true) - $t0, $s['slug_groups'] ?? 0, $s['meaning_groups'] ?? 0, $s['pairs'] ?? 0, $s['threshold'] ?? 0, $s['courses'] ?? 0,
+                        $s['full_comparisons'] ?? 0, $s['compared'] ?? 0, $s['gone'] ?? 0), 'green');
+                    foreach (AutoSeoServices::for($c)->decisions()->counts() as $kind => $by) {
+                        CLI::write("  {$kind}: " . implode(', ', array_map(static fn ($k, $v) => "{$k} {$v['groups']} ({$v['courses']} courses)", array_keys($by), $by)));
                     }
 
                     return EXIT_SUCCESS;
