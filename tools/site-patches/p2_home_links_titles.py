@@ -10,6 +10,8 @@ Usage:  p2_home_links_titles.py sfa|da /path/to/core [--check]
      ("Kenya - Skills for Africa"). An area without an alias is now titled by its name (names written in
      capitals are tidied, as the page heading already does); the gallery page is titled "Photo gallery".
      Areas that have an alias keep their title unchanged.
+  3. DA only: the About page was cached under one key for every country, so the first visitor's country
+     (title, language tag, og:locale) was shown to all. It is now cached per country, like the other pages.
 
 Every edit must match exactly the expected number of times, or the file is left alone and the script stops.
 An edit whose old text is gone and whose new text is present counts as done, so running it twice is safe.
@@ -39,6 +41,15 @@ GALLERY_NEW = """    public function ViewGallery()
         $data['page_title'] = 'Photo gallery'; // P2-TITLES
 """
 
+ABOUT_OLD = """        $cacheKey = 'page_about';
+
+        if ($cachedPage = cache($cacheKey)) {
+"""
+ABOUT_NEW = """        $cacheKey = 'page_about_' . da_cc($this->countryCode); // P2-ABOUT: one copy per country (was one for all)
+
+        if (is_string($cachedPage = cache($cacheKey))) {
+"""
+
 # (file, old, new, expected number of matches)
 EDITS = {
     'sfa': [
@@ -65,6 +76,7 @@ EDITS = {
     'da': [
         ('app/Views/course_da.php', CRUMB, CRUMB_NEW, 2),
         ('app/Views/catcourses.php', "['Home', site_url($cc) . '/']", "['Home', site_url($cc)]", 1),
+        ('app/Controllers/Home.php', ABOUT_OLD, ABOUT_NEW, 1),
     ],
 }
 
