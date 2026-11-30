@@ -8,8 +8,9 @@ use Datacrest\Automation\Foundation\Support\Util;
 use InvalidArgumentException;
 
 /**
- * Registry of automation modules installed in this site. Phase One registers AUTO_COURSE only; the future modules
- * (AUTO_SEO_GEO, AUTO_SOCIAL, AUTO_CONTENT, AUTO_MARKET, AUTO_LEAD) are documented contracts and are NOT registered.
+ * Registry of automation modules installed in this site: AUTO_COURSE (Phase One) and AUTO_SEO_GEO (Phase Two, from
+ * milestone S1). The other future modules (AUTO_SOCIAL, AUTO_CONTENT, AUTO_MARKET, AUTO_LEAD) are NOT registered.
+ * Registering only creates the module row; every module still starts disabled for the brand.
  */
 class ModuleRegistry
 {
@@ -18,7 +19,8 @@ class ModuleRegistry
 
     /** @var array<string, array{name: string, version: string, depends_on: list<string>}> */
     public const KNOWN = [
-        'AUTO_COURSE' => ['name' => 'AI course recommendations and generation', 'version' => '0.1.0', 'depends_on' => []],
+        'AUTO_COURSE'  => ['name' => 'AI course recommendations and generation', 'version' => '0.1.0', 'depends_on' => []],
+        'AUTO_SEO_GEO' => ['name' => 'SEO and AI-search monitoring', 'version' => '0.1.0', 'depends_on' => []],
     ];
 
     public function __construct(private readonly BaseConnection $db, private readonly Clock $clock)
@@ -28,7 +30,7 @@ class ModuleRegistry
     /** Idempotent: inserts the module (enabled = code available) or updates its version. */
     public function register(string $code): array
     {
-        $def = self::KNOWN[$code] ?? throw new InvalidArgumentException("Unknown module {$code}. Only Phase One modules can be registered.");
+        $def = self::KNOWN[$code] ?? throw new InvalidArgumentException("Unknown module {$code}. Only AUTO_COURSE and AUTO_SEO_GEO can be registered.");
         $now = $this->clock->sql();
         $this->db->query(
             'INSERT INTO automation_modules (code, name, version, enabled, depends_on, installed_at, updated_at)

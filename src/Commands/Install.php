@@ -8,13 +8,13 @@ use Datacrest\Automation\Foundation\Support\Actor;
 use Throwable;
 
 /**
- * Creates the automation tables (migrations in the module namespace), registers AUTO_COURSE, writes the brand row
- * from .env and creates a DISABLED entitlement. Safe to run again. Changes no existing site table.
+ * Creates the automation tables (migrations in the module namespace), registers AUTO_COURSE and AUTO_SEO_GEO, writes the
+ * brand row from .env and creates DISABLED entitlements. Safe to run again. Changes no existing site table.
  */
 class Install extends AutomationCommand
 {
     protected $name        = 'automation:install';
-    protected $description = 'Create/upgrade the automation tables and register the brand and AUTO_COURSE (stays OFF).';
+    protected $description = 'Create/upgrade the automation tables and register the brand, AUTO_COURSE and AUTO_SEO_GEO (both stay OFF).';
     protected $usage       = 'automation:install';
 
     public function run(array $params)
@@ -54,6 +54,7 @@ class Install extends AutomationCommand
         CLI::write('  php spark automation:setting set ai.budget.daily_usd 2   (and ai.budget.monthly_usd)');
         CLI::write('  php spark automation:module enable AUTO_COURSE');
         CLI::write('  php spark automation:health');
+        CLI::write('SEO (AUTO_SEO_GEO, also off): automation:permission grant <userID> auto_seo_geo.view, then automation:module enable AUTO_SEO_GEO');
 
         return EXIT_SUCCESS;
     }

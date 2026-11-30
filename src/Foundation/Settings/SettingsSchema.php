@@ -47,12 +47,17 @@ final class SettingsSchema
         'ai.prices'                                 => ['AI and budget', 'Prices per 1M tokens (USD), from the provider\'s price page', 'prices', []],
         'ai.budget.daily_usd'                       => ['AI and budget', 'Daily AI budget (USD)', 'float', ['min' => 0.01, 'max' => 1000]],
         'ai.budget.monthly_usd'                     => ['AI and budget', 'Monthly AI budget (USD)', 'float', ['min' => 0.01, 'max' => 20000]],
+        'auto_seo_geo.inventory.schedule'           => ['SEO', 'Refresh the URL list every night (needs the cron line)', 'bool', []],
+        'auto_seo_geo.crawl.schedule'               => ['SEO', 'Nightly technical check (needs the cron line)', 'bool', []],
+        'auto_seo_geo.crawl.courses_per_run'        => ['SEO', 'Course pages checked per night (least recently checked first)', 'int', ['min' => 0, 'max' => 5000]],
+        'auto_seo_geo.crawl.delay_ms'               => ['SEO', 'Pause between page requests (milliseconds)', 'int', ['min' => 500, 'max' => 10000]],
+        'auto_seo_geo.crawl.link_checks'            => ['SEO', 'Unknown internal link targets checked per run', 'int', ['min' => 0, 'max' => 2000]],
         'notify.recipients'                         => ['Notifications', 'Alert and digest recipients (one e-mail per line)', 'emails', ['max_items' => 10]],
         'notify.digest'                             => ['Notifications', 'Summary e-mail', 'enum', ['values' => ['off' => 'Off', 'daily' => 'Daily', 'weekly' => 'Weekly (Mondays)']]],
     ];
 
     /** Switches handled by the pause controls, not the form. */
-    public const PAUSE_KEYS = ['automation.paused', 'auto_course.paused'];
+    public const PAUSE_KEYS = ['automation.paused', 'auto_course.paused', 'auto_seo_geo.paused'];
 
     /**
      * Turns raw form input for $key into a validated value. Throws InvalidArgumentException with an admin-readable message.

@@ -37,10 +37,15 @@ final class MigrationTest extends AutomationTestCase
             'namespace' => 'App', 'time' => time(), 'batch' => 99]);
         $u = new \Datacrest\Automation\Foundation\Support\Uninstaller($this->db);
         try {
-            $this->assertCount(5, $u->installed());
-            $this->assertSame(['Datacrest\\Automation\\Database\\Migrations\\CreateAutoCourseEmbeddings'], $u->rollback(1));
-            $this->assertFalse($this->db->tableExists('course_title_embeddings', false));
-            $this->assertTrue($this->db->tableExists('course_publications', false), 'only the newest step');
+            $this->assertCount(7, $u->installed());
+            $this->assertSame(['Datacrest\\Automation\\Database\\Migrations\\ExtendAutoSeoForMonitor'], $u->rollback(1));
+            $this->assertFalse($this->db->fieldExists('last_crawled_at', 'seo_urls'), 'S2 columns removed');
+            $this->assertTrue($this->db->tableExists('seo_urls', false), 'only the newest step');
+            $this->assertSame(['Datacrest\\Automation\\Database\\Migrations\\CreateAutoSeoFoundation'], $u->rollback(1));
+            foreach (\Datacrest\Automation\Foundation\Support\Schema::AUTO_SEO_S1_TABLES as $t) {
+                $this->assertFalse($this->db->tableExists($t, false), "{$t} still there");
+            }
+            $this->assertTrue($this->db->tableExists('course_title_embeddings', false), 'only the newest step');
             $u->rollback();
             foreach (\Datacrest\Automation\Foundation\Support\Schema::all() as $t) {
                 $this->assertFalse($this->db->tableExists($t, false), "{$t} still there");

@@ -116,10 +116,11 @@ final class SettingsPermissionsGateTest extends AutomationTestCase
         $this->c->gate()->assertAvailable('AUTO_COURSE', 1, 'auto_course.view');
     }
 
-    public function testOnlyPhaseOneModulesCanRegister(): void
+    public function testOnlyCommissionedModulesCanRegister(): void
     {
+        $this->assertSame('AUTO_SEO_GEO', $this->c->registry()->register('AUTO_SEO_GEO')['code'], 'Phase Two S1');
         $this->expectException(InvalidArgumentException::class);
-        $this->c->registry()->register('AUTO_SEO_GEO');
+        $this->c->registry()->register('AUTO_SOCIAL');
     }
 
     public function testBrandSyncValidatesConfig(): void

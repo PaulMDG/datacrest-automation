@@ -58,6 +58,12 @@ class Automation extends BaseConfig
     public int $openaiMaxRetries = 3;
 
     /**
+     * AUTO_SEO_GEO crawler statistics: this site's Apache access log ("combined" format). automation:seo logs reads the
+     * rotated file of yesterday ("<file>.1", or ".1.gz"). Empty = crawler statistics off. Trusted configuration (.env only).
+     */
+    public string $seoAccessLog = '';
+
+    /**
      * Default setting values. Anything saved in automation_settings overrides these per brand.
      * Every feature starts OFF; publishing defaults to review mode. No prices or budgets are assumed:
      * until an administrator sets them, AI calls are refused.
@@ -75,6 +81,15 @@ class Automation extends BaseConfig
         'auto_course.auto_queue_on_approval'    => false,
         'auto_course.publishing_mode'           => 'review', // review | controlled_auto | manual
         'auto_course.embeddings'                => false,
+
+        // AUTO_SEO_GEO (Phase Two). Off until enabled; S1 only reads the site's sitemap and its own tables.
+        'auto_seo_geo.enabled'            => false,
+        'auto_seo_geo.paused'             => false,
+        'auto_seo_geo.inventory.schedule' => false, // automation:seo inventory --scheduled runs only when this is on
+        'auto_seo_geo.crawl.schedule'     => false, // automation:seo crawl --scheduled (nightly check) runs only when this is on
+        'auto_seo_geo.crawl.courses_per_run' => 200, // courses checked per night, least recently checked first (all main pages + areas always)
+        'auto_seo_geo.crawl.delay_ms'     => 1000,  // pause between requests
+        'auto_seo_geo.crawl.link_checks'  => 300,   // unknown internal link targets checked per run
 
         // AI: model per task ("default" used when a task has no entry). Prices/budgets must be set by an admin.
         'ai.models'             => ['default' => 'gpt-4o-mini'],
@@ -134,6 +149,8 @@ class Automation extends BaseConfig
         'auto_course.recommend' => \Datacrest\Automation\Modules\AutoCourse\Jobs\RecommendHandler::class,
         'auto_course.generate'  => \Datacrest\Automation\Modules\AutoCourse\Jobs\GenerateHandler::class,
         'auto_course.upload'    => \Datacrest\Automation\Modules\AutoCourse\Jobs\UploadHandler::class,
+        'auto_seo_geo.inventory' => \Datacrest\Automation\Modules\AutoSeo\Jobs\InventoryHandler::class,
+        'auto_seo_geo.crawl'     => \Datacrest\Automation\Modules\AutoSeo\Jobs\CrawlHandler::class,
     ];
 
     public function __construct()

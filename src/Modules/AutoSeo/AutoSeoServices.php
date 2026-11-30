@@ -1,0 +1,89 @@
+<?php
+
+namespace Datacrest\Automation\Modules\AutoSeo;
+
+use Closure;
+use Datacrest\Automation\Foundation\Ai\Http\CurlTransport;
+use Datacrest\Automation\Foundation\Ai\Http\HttpTransport;
+use Datacrest\Automation\Foundation\Container;
+use Datacrest\Automation\Modules\AutoSeo\Crawl\CrawlService;
+use Datacrest\Automation\Modules\AutoSeo\Crawl\CurlPageClient;
+use Datacrest\Automation\Modules\AutoSeo\Crawl\IssueStore;
+use Datacrest\Automation\Modules\AutoSeo\Crawl\PageClient;
+use Datacrest\Automation\Modules\AutoSeo\Inventory\SitemapReader;
+use Datacrest\Automation\Modules\AutoSeo\Inventory\UrlInventory;
+use Datacrest\Automation\Modules\AutoSeo\Logs\AccessLogAggregator;
+
+/** Builds the AUTO_SEO_GEO services on top of the foundation container (one instance per container). */
+final class AutoSeoServices
+{
+    public const MODULE = 'AUTO_SEO_GEO';
+
+    private static \WeakMap $instances;
+
+    private array $made = [];
+
+    private function __construct(private readonly Container $c, private readonly ?HttpTransport $http = null, private readonly ?PageClient $pages = null)
+    {
+    }
+
+    /** $http / $pages replace the network in tests (only used on the first call for a container). */
+    public static function for(Container $c, ?HttpTransport $http = null, ?PageClient $pages = null): self
+    {
+        self::$instances ??= new \WeakMap();
+
+        return self::$instances[$c] ??= new self($c, $http, $pages);
+    }
+
+    /** Origin pages are fetched from: the brand's base URL (staging copies use their own local address). */
+    public function origin(): string
+    {
+        $u = parse_url($this->c->config->baseURL ?: ('https://' . $this->c->config->domain . '/'));
+
+        return ($u['scheme'] ?? 'https') . '://' . ($u['host'] ?? $this->c->config->domain) . (isset($u['port']) ? ':' . $u['port'] : '');
+    }
+
+    public function domain(): string
+    {
+        return strtolower($this->c->config->domain);
+    }
+
+    /** Hosts accepted in sitemap <loc>: the brand domain and the origin host. www is NOT accepted (it redirects). */
+    public function hosts(): array
+    {
+        return array_values(array_unique(array_filter([$this->domain(), strtolower((string) parse_url($this->origin(), PHP_URL_HOST))])));
+    }
+
+    private function sleeper(): ?Closure
+    {
+        return ($this->http || $this->pages) ? null : static fn (int $ms) => usleep($ms * 1000);
+    }
+
+    public function inventory(): UrlInventory
+    {
+        return $this->made[__FUNCTION__] ??= new UrlInventory($this->c->db, $this->c->clock, $this->c->brandCode(),
+            new SitemapReader($this->http ?? new CurlTransport(), $this->sleeper()), $this->origin(), $this->hosts());
+    }
+
+    public function issues(): IssueStore
+    {
+        return $this->made[__FUNCTION__] ??= new IssueStore($this->c->db, $this->c->clock, $this->c->brandCode());
+    }
+
+    public function crawler(): CrawlService
+    {
+        return $this->made[__FUNCTION__] ??= new CrawlService($this->c->db, $this->c->clock, $this->c->brandCode(), $this->c->settings(),
+            $this->inventory(), $this->issues(), $this->pages ?? new CurlPageClient(), $this->c->notifier(), $this->origin(), $this->domain(),
+            $this->sleeper() ?? static fn (int $ms) => null, $this->c->config->brandName);
+    }
+
+    public function logs(): AccessLogAggregator
+    {
+        return $this->made[__FUNCTION__] ??= new AccessLogAggregator($this->c->db, $this->c->brandCode(), $this->issues());
+    }
+
+    public function accessLog(): string
+    {
+        return $this->c->config->seoAccessLog;
+    }
+}

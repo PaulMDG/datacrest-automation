@@ -11,6 +11,7 @@ use CodeIgniter\Router\RouteCollection;
  *   \Datacrest\Automation\Config\AutomationRoutes::register($routes);
  *
  * Filters: site "adminauth" (staff login) → "csrf" (these routes only) → "automation:<permission>".
+ * The permission prefix picks the module: auto_course.* → AUTO_COURSE, auto_seo_geo.* → AUTO_SEO_GEO.
  */
 final class AutomationRoutes
 {
@@ -63,6 +64,14 @@ final class AutomationRoutes
             $routes->post('courses/(:num)/dates', 'Generations::dates/$1', $pub);
             $routes->get('courses/(:num)/docx', 'Generations::docx/$1', $view);
             $routes->get('recommendations/(:num)', 'Recommendations::show/$1', $view);
+
+            // AUTO_SEO_GEO (Phase Two, milestone S1): module AUTO_SEO_GEO and its own permissions.
+            $routes->get('seo', 'Seo::index', ['filter' => ['adminauth', 'csrf', 'automation:auto_seo_geo.view']]);
+            $routes->post('seo/refresh', 'Seo::refresh', ['filter' => ['adminauth', 'csrf', 'automation:auto_seo_geo.manage']]);
+            $routes->post('seo/crawl', 'Seo::crawl', ['filter' => ['adminauth', 'csrf', 'automation:auto_seo_geo.manage']]);
+            $routes->get('seo/issues', 'Seo::issues', ['filter' => ['adminauth', 'csrf', 'automation:auto_seo_geo.view']]);
+            $routes->post('seo/issues/(:num)', 'Seo::issueStatus/$1', ['filter' => ['adminauth', 'csrf', 'automation:auto_seo_geo.manage']]);
+            $routes->get('seo/crawlers', 'Seo::crawlers', ['filter' => ['adminauth', 'csrf', 'automation:auto_seo_geo.view']]);
             $routes->post('recommendations/(:num)/edit', 'Recommendations::edit/$1', ['filter' => ['adminauth', 'csrf', 'automation:auto_course.approve_recommendation']]);
             $routes->post('recommendations/(:num)/decide', 'Recommendations::decide/$1', ['filter' => ['adminauth', 'csrf', 'automation:auto_course.approve_recommendation']]);
         });

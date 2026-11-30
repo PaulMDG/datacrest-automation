@@ -42,6 +42,7 @@ abstract class AutomationController extends Controller
             'can'     => static fn (string $p): bool => Container::shared()->permissions()->has($uid, $p),
             'brand'   => $this->c->config->brandName ?: $this->c->brandCode(),
             'paused'  => ! $this->c->gate()->isOperational('AUTO_COURSE'),
+            'seo'     => $this->c->gate()->isAvailable('AUTO_SEO_GEO') && $this->c->permissions()->has($uid, 'auto_seo_geo.view'),
         ];
 
         return view('templates/admin-header')

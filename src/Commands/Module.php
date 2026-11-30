@@ -19,7 +19,7 @@ class Module extends AutomationCommand
 {
     protected $name        = 'automation:module';
     protected $description = 'Show, enable, disable, pause or resume an automation module; stop/start = emergency stop.';
-    protected $usage       = 'automation:module status | enable|disable|pause|resume AUTO_COURSE | stop | start';
+    protected $usage       = 'automation:module status | enable|disable|pause|resume AUTO_COURSE|AUTO_SEO_GEO | stop | start';
 
     public function run(array $params)
     {

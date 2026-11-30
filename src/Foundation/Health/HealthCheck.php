@@ -60,6 +60,9 @@ class HealthCheck
         $p = $r ? null : $this->gate->pausedReason('AUTO_COURSE');
         $add('module AUTO_COURSE', $r || $p ? 'warn' : 'ok', $r ?? $p ?? 'enabled and running');
         $add('publishing mode', 'ok', (string) $this->settings->get('auto_course.publishing_mode'));
+        $r = $this->gate->unavailableReason('AUTO_SEO_GEO');
+        $p = $r ? null : $this->gate->pausedReason('AUTO_SEO_GEO');
+        $add('module AUTO_SEO_GEO', $p ? 'warn' : 'ok', $r ? 'off (' . $r . ')' : ($p ?? 'enabled and running'));
 
         // AI configuration
         $problems = [];

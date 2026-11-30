@@ -1,5 +1,5 @@
 <?php
-/** @var string $brand @var bool $paused @var array $flash @var callable $can @var string $base */
+/** @var string $brand @var bool $paused @var array $flash @var callable $can @var string $base @var bool $seo */
 $here = uri_string();
 ?>
 <div class="container-fluid" style="margin-top:10px">
@@ -22,6 +22,9 @@ $here = uri_string();
             <li class="<?= $here === 'admin/automation/settings' ? 'active' : '' ?>"><a href="<?= site_url('admin/automation/settings') ?>">Settings</a></li>
         <?php endif ?>
         <li><a href="<?= site_url('admin/automation/health') ?>">Health</a></li>
+        <?php if (! empty($seo)): ?>
+            <li><a href="<?= site_url('admin/automation/seo') ?>">SEO</a></li>
+        <?php endif ?>
     </ul>
     <?php if ($paused): ?>
         <div class="alert alert-warning">Automation is paused. You can look around, but nothing can be requested or decided until it is resumed.</div>

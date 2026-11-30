@@ -44,6 +44,7 @@ class Settings extends AutomationController
             ],
             'emergency' => $c->settings()->bool('automation.paused'),
             'modPaused' => $c->settings()->bool('auto_course.paused'),
+            'seoPaused' => $c->settings()->bool('auto_seo_geo.paused'),
             'holders'   => $c->permissions()->holders(),
             'perms'     => PermissionService::PERMISSIONS,
             'staff'     => $this->staff(),
@@ -91,7 +92,7 @@ class Settings extends AutomationController
         return redirect()->to(site_url(self::BASE))->with('success', SettingsSchema::FIELDS[$key][1] . ' reset to its default.');
     }
 
-    /** Emergency stop (all automation) and AUTO_COURSE pause; both audited. */
+    /** Emergency stop (all automation), AUTO_COURSE pause and SEO pause; all audited. */
     public function pause(): RedirectResponse
     {
         $key = (string) $this->request->getPost('switch');
@@ -100,7 +101,7 @@ class Settings extends AutomationController
             return redirect()->to(site_url(self::BASE))->with('error', 'Unknown switch.');
         }
         $this->c->settings()->set($key, $on, $this->actor());
-        $what = $key === 'automation.paused' ? 'Emergency stop' : 'AUTO_COURSE pause';
+        $what = ['automation.paused' => 'Emergency stop', 'auto_course.paused' => 'AUTO_COURSE pause', 'auto_seo_geo.paused' => 'SEO pause'][$key];
 
         return redirect()->to(site_url($this->request->getPost('back') === 'overview' ? 'admin/automation' : self::BASE))
             ->with($on ? 'warning' : 'success', $on ? "{$what} is ON: workers take no new jobs and no AI calls are made. Running jobs finish or are put back."

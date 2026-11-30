@@ -43,10 +43,19 @@ final class Schema
         'course_title_embeddings',
     ];
 
+    /** AUTO_SEO_GEO milestone S1 (Phase Two), drop order. */
+    public const AUTO_SEO_S1_TABLES = [
+        'seo_issues',
+        'seo_page_snapshots',
+        'seo_crawler_daily',
+        'seo_crawl_runs',
+        'seo_urls',
+    ];
+
     /** @return list<string> every automation table */
     public static function all(): array
     {
         return [...self::FOUNDATION_TABLES, ...self::AUTO_COURSE_M2_TABLES, ...self::AUTO_COURSE_M3_TABLES, ...self::AUTO_COURSE_M4_TABLES,
-            ...self::AUTO_COURSE_M7_TABLES];
+            ...self::AUTO_COURSE_M7_TABLES, ...self::AUTO_SEO_S1_TABLES];
     }
 }

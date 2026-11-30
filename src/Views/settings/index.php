@@ -11,11 +11,11 @@ $areaNames = $areas; // facultyID => name
 <div class="container-fluid">
     <div class="row">
         <div class="col-md-6">
-            <div class="panel panel-<?= $emergency || $modPaused ? 'warning' : 'default' ?>">
+            <div class="panel panel-<?= $emergency || $modPaused || ! empty($seoPaused) ? 'warning' : 'default' ?>">
                 <div class="panel-heading"><strong>Pause controls</strong></div>
                 <div class="panel-body">
                     <p class="small">A pause stops new work at once: workers take no new jobs, no AI calls are made, nothing is uploaded. Pages stay readable. Every switch is recorded in the audit log.</p>
-                    <?php foreach ([['auto_course.paused', 'AUTO_COURSE', $modPaused], ['automation.paused', 'Emergency stop (all automation)', $emergency]] as [$k, $l, $on]): ?>
+                    <?php foreach ([['auto_course.paused', 'AUTO_COURSE', $modPaused], ['auto_seo_geo.paused', 'SEO (AUTO_SEO_GEO)', $seoPaused ?? false], ['automation.paused', 'Emergency stop (all automation)', $emergency]] as [$k, $l, $on]): ?>
                         <form method="post" action="<?= site_url('admin/automation/settings/pause') ?>" style="display:inline-block;margin-right:8px"><?= csrf_field() ?>
                             <input type="hidden" name="switch" value="<?= $k ?>"><input type="hidden" name="on" value="<?= $on ? '0' : '1' ?>">
                             <button class="btn btn-sm btn-<?= $on ? 'success' : ($k === 'automation.paused' ? 'danger' : 'warning') ?>"

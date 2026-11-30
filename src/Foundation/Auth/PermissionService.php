@@ -11,7 +11,7 @@ use InvalidArgumentException;
 
 /**
  * Per-user automation permissions, on top of the site's own staff login (userType 1/4).
- * Nobody has any automation permission until it is granted explicitly. "auto_course.*" grants all AUTO_COURSE ones.
+ * Nobody has any automation permission until it is granted explicitly. "auto_course.*" grants all AUTO_COURSE ones, "auto_seo_geo.*" all AUTO_SEO_GEO ones.
  */
 class PermissionService
 {
@@ -23,6 +23,8 @@ class PermissionService
         'auto_course.approve_content'        => 'Approve generated course content',
         'auto_course.publish'                => 'Send approved courses to the website',
         'auto_course.settings'               => 'Change automation settings, budgets and permissions',
+        'auto_seo_geo.view'                  => 'See the SEO pages and reports',
+        'auto_seo_geo.manage'                => 'Run SEO checks now (URL inventory)',
     ];
 
     private array $cache = [];
