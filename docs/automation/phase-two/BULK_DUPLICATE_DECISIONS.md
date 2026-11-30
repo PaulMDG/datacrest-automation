@@ -1,6 +1,6 @@
 # Phase Two — bulk decisions for safe same-address duplicates (S7 + S4)
 
-**Status:** built and tried on the isolated staging copies on 1 Dec 2026 (SFA through the admin, DA preview). **Not live** (needs approval).
+**Status:** built and tried on the isolated staging copies; **LIVE on both sites since 30 Nov 2026 22:49 UTC** (release `2026-12-01b`, owner approved "Yes, push to live"). Nothing decided yet.
 Branch `phase-two-bulk-decisions`.
 
 ## Why
@@ -67,3 +67,12 @@ the time budget leaves the rest listed. `ChangeService::applyGroup` gained `$ref
 ## Going live (needs approval)
 New release of the module (no database changes, no site patch), `php-fpm8.5 -t` + reload. Then, as user #4: decide, approve, and apply
 day by day (or raise the daily limit first). Watch SEO → Changes and the nightly technical check.
+
+## Go-live — 30 Nov 2026 (times UTC)
+| Time | Step |
+|---|---|
+| 22:38–22:48 | Full suite: 191 of 192 OK; the one failure was the new time-budget test (with no time left the first group could still slip through). Made deliberate — every press handles at least one group — and the test fixed; bulk + S4 tests 11/11 OK. Commit 326e8c1, tag `release-2026-12-01b`. |
+| 22:49 | Backup `/root/automation-backups/bulk-golive-202611302249/` (seo_dup_groups, seo_change_requests, seo_change_versions, seo_redirects of both sites). `current` → `2026-12-01b`, `php-fpm8.5 -t`, reload. Health OK on both sites. |
+| 22:50 | Live preview: **SFA 521 safe groups (598 hidden copies), 4 left (titles differ); DA 302 safe (314), 1 left (only the hidden copy has dates).** Room today 100 on both. Bulk, Duplicates, Changes and SEO pages 200 for user #4; bulk page 302 to the login otherwise; no new errors; no course changed (0 unpublished on both). |
+
+**Rollback:** `rollback.sh` in the backup folder (points `current` back to 2026-11-30d and reloads PHP). Changes already applied with the tool are ordinary S4 changes: undo them under SEO → Changes.
