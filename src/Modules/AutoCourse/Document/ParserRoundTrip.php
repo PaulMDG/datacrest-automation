@@ -29,6 +29,12 @@ final class ParserRoundTrip
             ['title' => $c->title]);
     }
 
+    /**
+     * Always appends " Courses", even when the area name already ends in "Courses" (Macskills .com: "Banking Courses"
+     * gives "Banking Courses Courses"). This is deliberate: the sites' CourseDocParser treats the first line as the
+     * area heading only if it ends in "Courses", then strips ONE trailing "Courses" to get the area name. Dropping the
+     * suffix would turn "Banking Courses" into the area "Banking". The heading line is never published.
+     */
     public static function areaHeading(string $areaName): string
     {
         return trim((string) preg_replace('/\s+/u', ' ', $areaName)) . ' Courses';
