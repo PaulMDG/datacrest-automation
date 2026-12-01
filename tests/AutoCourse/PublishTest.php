@@ -106,7 +106,7 @@ final class PublishTest extends AutomationTestCase
     }
 
     /** Recommendation → generation → content approved (M2/M3 are tested elsewhere). */
-    private function approvedCourse(string $title = self::TITLE): int
+    private function approvedCourse(string $title = self::TITLE, ?array $content = null): int
     {
         $this->clock->advance(61);
         $this->ai->willReturn(['recommendations' => [[
@@ -119,7 +119,7 @@ final class PublishTest extends AutomationTestCase
         $rec = (int) $this->db->table('course_recommendations')->where('title', $title)->get()->getRow()->id;
         $this->s->recommendations()->decide([$rec], 'approve', Actor::user(1));
         $this->s->recommendations()->queueGeneration([$rec], Actor::user(1));
-        $this->ai->willReturn(ContentFactory::valid($title), 3000, 5000)->willReturn(ContentFactory::review());
+        $this->ai->willReturn($content ?? ContentFactory::valid($title), 3000, 5000)->willReturn(ContentFactory::review());
         $this->c->worker()->run(10, 5);
         $id = (int) $this->db->table('course_generations')->where('recommendation_id', $rec)->get()->getRow()->id;
         if ($this->gen($id)['status'] === 'needs_review') {
@@ -492,6 +492,18 @@ final class PublishTest extends AutomationTestCase
         $id = $this->approvedCourse();
         $this->assertSame('awaiting_import', $this->gen($id)['status'], 'approved, sent and uploaded by the same worker run');
         $this->seeInDatabase('course_generation_history', ['generation_id' => $id, 'action' => 'auto_approve']);
+        $this->seeInDatabase('course_generation_history', ['generation_id' => $id, 'action' => 'send', 'note' => 'Sent automatically after approval']);
+    }
+
+    public function testPublishAsGeneratedSendsACourseThatMissesOnlyTheHouseStyle(): void
+    {
+        $this->c->settings()->set('auto_course.publishing.as_is', true, Actor::cli());
+        $short = ContentFactory::valid(self::TITLE);
+        $short['intro'] = ['The ' . self::TITLE . ' builds practical skills.', 'Participants practise with exercises.'];
+        $id = $this->approvedCourse(self::TITLE, $short);
+        $g  = $this->gen($id);
+        $this->assertSame('awaiting_import', $g['status'], (string) $g['last_error']);
+        $this->assertSame('0', (string) $g['ai_revisions']);
         $this->seeInDatabase('course_generation_history', ['generation_id' => $id, 'action' => 'send', 'note' => 'Sent automatically after approval']);
     }
 

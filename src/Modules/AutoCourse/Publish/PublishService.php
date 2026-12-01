@@ -113,7 +113,9 @@ class PublishService
     {
         $out = ['problems' => [], 'docx' => '', 'area' => '', 'html' => '', 'content' => null, 'version' => (int) $gen['current_version'], 'hash' => ''];
         $val = $this->gens->latestValidation((int) $gen['id']);
-        if (! $val || (int) $val['version_no'] !== (int) $gen['current_version'] || ! (int) $val['mandatory_ok']) {
+        $styleOnly = $val && $this->gens->asIs()
+            && GenerationService::onlyStyleFails(json_decode((string) $val['mandatory'], true) ?: []); // "publish as generated"
+        if (! $val || (int) $val['version_no'] !== (int) $gen['current_version'] || ! (int) $val['mandatory_ok'] && ! $styleOnly) {
             $out['problems'][] = 'The approved version has not passed every blocking check.';
         }
         $content = $this->gens->content((int) $gen['id']);
