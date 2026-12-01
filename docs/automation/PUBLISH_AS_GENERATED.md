@@ -27,3 +27,4 @@ Code: `GenerationService::STYLE_CHECKS`, `asIs()`, `onlyStyleFails()`; routing i
 
 **Turning it off:** Settings → Publishing, untick "Publish as generated" (or `spark automation:setting set auto_course.publishing.as_is false`).
 Courses already published stay; withdraw one from its course page if needed. Code rollback: `rollback.sh` (setting off, release `2026-12-01f`).
+| 18:37–18:50 | Published: SFA courses 29994–30002 (9, 40 dates each), DA 55805 and 55806 (52 dates each). |

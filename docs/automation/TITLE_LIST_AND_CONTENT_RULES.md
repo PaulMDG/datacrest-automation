@@ -61,3 +61,10 @@ and reload (the new table can stay; it is unused by the old code).
 Unrelated, noted: MySQL was restarted by unattended-upgrades at 06:05:50 UTC (libevent update), about 4 s; DA logged ~190 "Unable to connect" errors then.
 
 **Rollback:** `rollback.sh` in the backup folder (points `current` back to `2026-12-01b` and reloads PHP). The new table and setting can stay.
+
+## Up to 1,000 titles — LIVE 1 Dec 2026 19:05 UTC (release `2026-12-01i`, owner: "Yes, do both")
+One paste takes up to 1,000 titles. Quick checks (repeats, already waiting, length) run on every line; the full check against
+existing courses runs for 40 s, the rest is checked when each title starts (a failing one becomes "Not added" then). After a long
+paste the worker starts the first titles within a minute. The area list is read once per 30 s during checks.
+Staging: 1,000 titles in 47 s (178 fully checked at once). Tests: `TitleListTest` (8). Full suite 217/217 with "publish as generated".
+Rollback: `/root/automation-backups/title1000-golive-202612011905/rollback.sh` (back to `2026-12-01h`).
