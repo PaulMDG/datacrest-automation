@@ -24,7 +24,7 @@ Code: `GenerationService::STYLE_CHECKS`, `asIs()`, `onlyStyleFails()`; routing i
 | 18:17 | Backup `/root/automation-backups/asis-golive-*/` (automation_settings + course_generations, both sites) + `rollback.sh`. Release `2026-12-01g`, reload. Setting ON on SFA and DA. |
 | 18:18 | Waiting drafts approved as user #4 ("Published as generated"): SFA #4–#12 (all failed only the introduction length, 106–158 words vs 170–230), DA #2–#3 (passed). DA sent at once; SFA not sent: the send pre-check still required every check. |
 | 18:23 | Fix released (`2026-12-01h`); SFA #4–#12 sent (`automation:publish --send`). |
+| 18:37–18:50 | Published: SFA courses 29994–30002 (9, 40 dates each), DA 55805 and 55806 (52 dates each). |
 
 **Turning it off:** Settings → Publishing, untick "Publish as generated" (or `spark automation:setting set auto_course.publishing.as_is false`).
 Courses already published stay; withdraw one from its course page if needed. Code rollback: `rollback.sh` (setting off, release `2026-12-01f`).
-| 18:37–18:50 | Published: SFA courses 29994–30002 (9, 40 dates each), DA 55805 and 55806 (52 dates each). |
