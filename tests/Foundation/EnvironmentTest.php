@@ -12,8 +12,9 @@ final class EnvironmentTest extends CIUnitTestCase
         $db = db_connect('tests');
         $name = $db->query('SELECT DATABASE() AS d')->getRow()->d;
 
-        $this->assertSame('auto_test', $name);
-        $this->assertNotContains($name, ['skills_connect', 'dataafrique_db']);
+        // 'auto_test' here; other servers may suffix it (Macskills: 'auto_test_msk').
+        $this->assertMatchesRegularExpression('/^auto_test(_[a-z0-9]+)?$/', $name);
+        $this->assertNotContains($name, ['skills_connect', 'dataafrique_db', 'macskills', 'macskills_org']);
     }
 
     public function testRealIntegrationsAreDisabled(): void

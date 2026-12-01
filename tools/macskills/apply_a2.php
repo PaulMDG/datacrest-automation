@@ -42,7 +42,7 @@ $edits = [
                 }
             } catch (\Throwable $e) {
                 $complete     = false;
-                $fileErrors[] = "Extra folder {$folderId} could not be read (" . $e->getMessage() . '); no rows were marked as gone this run';
+                $fileErrors[] = "Extra folder {$folderId} could not be listed (" . $e->getMessage() . '); no rows were marked as gone this run';
             }
         }
 
