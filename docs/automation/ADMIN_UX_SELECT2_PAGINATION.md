@@ -1,6 +1,6 @@
 # Admin pages: Word file names, searchable dropdowns, page bars (1 Dec 2026)
 
-**Status:** built and tried on the isolated SFA staging copy. **Not live yet.** Branch `admin-ux-select2-pagination`.
+**Status:** **LIVE on both sites since 1 Dec 2026 09:23 UTC** (release `2026-12-01d`, owner approved "Yes, push to live"). Branch `admin-ux-select2-pagination`.
 
 ## 1. Word file name no longer cut off
 `PublishService::fileName()` cut the title slug at 80 characters, mid-word
@@ -30,7 +30,7 @@ Short fixed tables (SEO overview, crawlers 14 days, AI costs, settings) need no 
 "Show all" link (the button always covers the whole list).
 
 ## Tests
-`PublishTest::testFileNameKeepsTheWholeTitle` (the 1 Dec title; an extreme title cut at a word boundary).
+`PublishTest::testFileNameKeepsTheWholeTitle` (the 1 Dec title; an extreme title cut at a word boundary). Full suite 1 Dec: 199 of 199 OK.
 
 ## Staging check (1 Dec 2026, SFA, user #4)
 14 module pages 200, each wrapped and carrying the dropdown script (after jQuery and Select2 in the page). Page bars: audit
@@ -40,3 +40,12 @@ Not checked in a real browser (staging is only reachable on the server): the loo
 
 ## Going live (needs approval)
 New release only (no database or site changes), `php-fpm8.5 -t` + reload. Rollback: point `current` back to `2026-12-01c`.
+
+## Go-live — 1 Dec 2026 (times UTC)
+| Time | Step |
+|---|---|
+| 09:05 | `rollback.sh` in `/root/automation-backups/adminux-golive-202612010905/` (no database changes, so no dump). |
+| 09:23 | Full suite 199/199 OK. Commit af06fa5, tag `release-2026-12-01d`, worktree, `current` → `2026-12-01d`, `php-fpm8.5 -t`, reload. |
+| 09:24–09:27 | 16 module pages × 2 sites: 200 for user #4, each wrapped with the dropdown script; logged out 302; home pages 200. Page bars live: SFA duplicates "101–150 of 980", DA "of 1,229", audit page 2, SFA issues `title_long` page 2 "101–200 of 627" (was capped at 300). No new errors after the switch. |
+
+**Rollback:** `rollback.sh` (points `current` back to `2026-12-01c` and reloads PHP).
