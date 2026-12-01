@@ -43,6 +43,11 @@ final class Schema
         'course_title_embeddings',
     ];
 
+    /** List of course titles staff want written (added 2026-12-01), drop order. */
+    public const AUTO_COURSE_M8_TABLES = [
+        'course_title_requests',
+    ];
+
     /** AUTO_SEO_GEO milestone S1 (Phase Two), drop order. */
     public const AUTO_SEO_S1_TABLES = [
         'seo_issues',
@@ -68,6 +73,6 @@ final class Schema
     public static function all(): array
     {
         return [...self::FOUNDATION_TABLES, ...self::AUTO_COURSE_M2_TABLES, ...self::AUTO_COURSE_M3_TABLES, ...self::AUTO_COURSE_M4_TABLES,
-            ...self::AUTO_COURSE_M7_TABLES, ...self::AUTO_SEO_S1_TABLES, ...self::AUTO_SEO_S7_TABLES, ...self::AUTO_SEO_S4_TABLES];
+            ...self::AUTO_COURSE_M7_TABLES, ...self::AUTO_COURSE_M8_TABLES, ...self::AUTO_SEO_S1_TABLES, ...self::AUTO_SEO_S7_TABLES, ...self::AUTO_SEO_S4_TABLES];
     }
 }

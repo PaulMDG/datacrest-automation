@@ -144,7 +144,7 @@ class GenerationService
      *
      * @return array{ok: bool, problems: list<string>, warnings: list<string>, duplicate: array, estimate_usd: ?float, input: array}
      */
-    public function checkDirect(array $in): array
+    public function checkDirect(array $in, bool $checkRoom = true): array
     {
         $input = [
             'title'        => trim((string) preg_replace('/\s+/u', ' ', strip_tags((string) ($in['title'] ?? '')))),
@@ -167,10 +167,12 @@ class GenerationService
         if ($this->activeGenerationFor($input['title'])) {
             $problems[] = 'a course with this title is already being generated';
         }
-        try {
-            $this->assertDailyRoom(1);
-        } catch (InvalidArgumentException $e) {
-            $problems[] = $e->getMessage();
+        if ($checkRoom) {
+            try {
+                $this->assertDailyRoom(1);
+            } catch (InvalidArgumentException $e) {
+                $problems[] = $e->getMessage();
+            }
         }
         $warnings = $dup['verdict'] === 'possible_duplicate' ? ['Close to existing courses — check the list below.'] : [];
         $spec     = $this->validator->specialistHits(CourseContent::fromArray($input['title'], $input['duration'], []));
@@ -182,7 +184,7 @@ class GenerationService
     }
 
     /** Mode B. Re-runs the checks, then queues. */
-    public function createDirect(array $in, Actor $actor): int
+    public function createDirect(array $in, Actor $actor, string $source = 'direct'): int
     {
         $this->gate->assert(self::MODULE, $actor->userId, 'auto_course.generate');
         $chk = $this->checkDirect($in);
@@ -192,7 +194,7 @@ class GenerationService
         $i = $chk['input'];
         Tx::begin($this->db);
         try {
-            $id = $this->insertAndQueue(['recommendation_id' => null, 'source' => 'direct', 'title' => $i['title'], 'area_id' => $i['area_id'],
+            $id = $this->insertAndQueue(['recommendation_id' => null, 'source' => $source === 'list' ? 'list' : 'direct', 'title' => $i['title'], 'area_id' => $i['area_id'],
                 'duration' => $i['duration'], 'audience_hint' => $i['audience'], 'instructions' => $i['instructions'],
                 'idempotency_key' => 'direct:' . sha1(TitleText::normalise($i['title']) . '|' . substr($this->clock->sql(), 0, 16))], $actor);
             Tx::commit($this->db);
@@ -554,7 +556,7 @@ class GenerationService
         $job = $this->queue->enqueue(self::MODULE, self::JOB_TYPE, ['generation_id' => $id, 'mode' => 'generate'],
             ['idempotency_key' => 'gen:' . $uid, 'created_by' => $actor->userId, 'correlation_id' => $uid]);
         $this->db->table('course_generations')->where('id', $id)->update(['job_id' => $job['id']]);
-        $this->addHistory($id, null, 'queued', 'created', $actor, $f['source'] === 'direct' ? 'Direct request' : 'From recommendation #' . $f['recommendation_id']);
+        $this->addHistory($id, null, 'queued', 'created', $actor, match ($f['source']) { 'direct' => 'Direct request', 'list' => 'From the title list', default => 'From recommendation #' . $f['recommendation_id'] });
         $this->audit->log($actor, 'generation.queued', 'generation', $id, null, ['title' => $f['title'], 'source' => $f['source']]);
         $this->outbox->record('CourseGenerationRequested', ['generation_id' => $id, 'source' => $f['source'], 'recommendation_id' => $f['recommendation_id']], $uid);
 
@@ -749,6 +751,7 @@ class GenerationService
         return [
             'name'               => $this->brandName,
             'guidelines'         => (string) $this->settings->get('auto_course.brand.writing_guidelines', ''),
+            'avoid_words'        => array_values((array) $this->settings->get('auto_course.content.avoid_words', [])),
             'other_brand_titles' => array_values(array_map(static fn ($m) => $m['title'], array_slice(array_filter($other['matches'], static fn ($m) => $m['other_brand']), 0, 5))),
         ];
     }
@@ -779,6 +782,12 @@ class GenerationService
             [$this->brandCode, sha1(implode(' ', TitleText::tokens($title)))])->getRow()->id ?? null;
 
         return $id ? (int) $id : null;
+    }
+
+    /** Courses that can still be started today under auto_course.limits.generations_per_day. */
+    public function roomToday(): int
+    {
+        return max(0, (int) $this->settings->get('auto_course.limits.generations_per_day', 10) - $this->createdToday());
     }
 
     private function assertDailyRoom(int $n): void

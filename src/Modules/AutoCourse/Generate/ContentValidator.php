@@ -131,6 +131,21 @@ class ContentValidator
         [$pa, $pb] = $style->range('intro_paragraphs');
         $chk('intro_length', $words >= $wa && $words <= $wb && count($c->intro) >= $pa && count($c->intro) <= $pb,
             "Introduction is {$words} words in " . count($c->intro) . " paragraph(s) (needs {$wa}–{$wb} words in {$pa}–{$pb}).");
+        // The course length is shown on its own line; the introduction does not repeat it ("5 days", "10-day", "five days").
+        $chk('intro_no_duration', ! preg_match('/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)[\s-]*days?\b/iu', $introText),
+            'The introduction mentions the number of days; leave the duration out of the introduction.');
+        // Words this brand never uses in course content (setting auto_course.content.avoid_words, e.g. ["Kenya"]).
+        $avoid = array_values(array_filter(array_map(static fn ($w) => trim((string) $w), (array) $this->settings->get('auto_course.content.avoid_words', [])), 'strlen'));
+        $found = [];
+        if ($avoid) {
+            $all = implode("\n", $c->allText());
+            foreach ($avoid as $w) {
+                if (preg_match('/\b' . preg_quote($w, '/') . '\b/iu', $all)) {
+                    $found[] = $w;
+                }
+            }
+        }
+        $chk('avoid_words', $found === [], 'The content mentions ' . implode(', ', array_map(static fn ($w) => '"' . $w . '"', $found)) . ', which must not appear.');
 
         // 6 safety: HTML, markdown, control characters, personal data
         $unsafe = [];

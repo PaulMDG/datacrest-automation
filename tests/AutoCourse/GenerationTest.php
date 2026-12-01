@@ -142,12 +142,26 @@ final class GenerationTest extends AutomationTestCase
             'structure'      => fn ($a) => ['modules' => array_slice($a['modules'], 0, 7)] + $a,
             'title_relevance' => fn ($a) => ['intro' => ['A course about something entirely different, covering many unrelated topics for many participants across the region and beyond, with practical sessions and group work and exercises for everyone involved in the work.', 'Second paragraph with more words about general management, leadership, teamwork, communication, planning and delivery in organisations of all sizes and kinds today and tomorrow.']] + $a,
             'parser'         => fn ($a) => ['intro' => [...$a['intro'], 'Course Modules']] + $a,
+            'intro_no_duration' => fn ($a) => ['intro' => [$a['intro'][0] . ' Over five days, participants practise each step.', $a['intro'][1]]] + $a,
+            'intro_no_duration ' => fn ($a) => ['intro' => [$a['intro'][0], 'This 10-day course ' . $a['intro'][1]]] + $a,
         ];
         foreach ($cases as $rule => $mutate) {
             $v = $this->validate($mutate($base));
             $this->assertFalse($v['mandatory_ok'], "rule {$rule} did not block");
             $this->assertContains(trim($rule), $this->failed($v), "expected {$rule}, got " . implode(',', $this->failed($v)));
         }
+    }
+
+    public function testAvoidWordsAreBlockedAnywhere(): void
+    {
+        $base = ContentFactory::valid(self::TITLE);
+        $base['target_audience'][0] = 'Programme officers in Kenya';
+        $this->assertTrue($this->validate($base)['mandatory_ok'], 'not set: allowed');
+        $this->c->settings()->set('auto_course.content.avoid_words', ['Kenya'], Actor::cli());
+        $v = $this->validate($base);
+        $this->assertContains('avoid_words', $this->failed($v));
+        $this->assertStringContainsString('"Kenya"', implode(' ', $v['problems']));
+        $this->assertTrue($this->validate(ContentFactory::valid(self::TITLE))['mandatory_ok']);
     }
 
     public function testTopicsThatMerelyMentionFeesOrAccreditationAreAllowed(): void

@@ -22,6 +22,7 @@ use Datacrest\Automation\Modules\AutoCourse\Catalogue\CatalogueIndex;
 use Datacrest\Automation\Modules\AutoCourse\Catalogue\TitleEmbeddings;
 use Datacrest\Automation\Modules\AutoCourse\Generate\ContentValidator;
 use Datacrest\Automation\Modules\AutoCourse\Generate\GenerationService;
+use Datacrest\Automation\Modules\AutoCourse\Generate\TitleList;
 use Datacrest\Automation\Modules\AutoCourse\Recommend\DuplicateDetector;
 use Datacrest\Automation\Modules\AutoCourse\Recommend\OpportunityScorer;
 use Datacrest\Automation\Modules\AutoCourse\Recommend\RecommendationService;
@@ -110,6 +111,12 @@ final class AutoCourseServices
         }
 
         return $this->made[__FUNCTION__];
+    }
+
+    public function titleList(): TitleList
+    {
+        return $this->made[__FUNCTION__] ??= new TitleList($this->c->db, $this->c->clock, $this->c->brandCode(), $this->generations(),
+            $this->c->audit(), $this->c->gate(), (bool) $this->c->settings()->get('auto_course.title_list.enabled', true));
     }
 
     // ------------------------------------------------------------------ publishing (Milestone 4)
