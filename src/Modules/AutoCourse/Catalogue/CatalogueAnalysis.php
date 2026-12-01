@@ -16,19 +16,32 @@ class CatalogueAnalysis
     {
     }
 
-    /** @return list<array{area_id: int, area: string, courses: int, d5: int, d10: int, beginner: int, intermediate: int, advanced: int}> */
+    /**
+     * The site's training areas (its own `faculties` table, active ones only), with their published-course counts from the index.
+     * Areas without courses are included (a new area can get its first course); courses filed under an area that no longer
+     * exists are not offered as an "area" (it has no name and the importer could not file into it).
+     *
+     * @return list<array{area_id: int, area: string, courses: int, d5: int, d10: int, beginner: int, intermediate: int, advanced: int}>
+     */
     public function areas(): array
     {
+        $active = $this->db->query("SHOW COLUMNS FROM faculties LIKE 'facultyStatus'")->getRowArray() ? 'WHERE f.facultyStatus = 1' : '';
+
         return array_map(static fn (array $r): array => array_map(static fn ($v) => is_numeric($v) ? (int) $v : $v, $r), $this->db->query(
-            "SELECT area_id, MAX(area_name) AS area, COUNT(*) AS courses,
-                    SUM(duration = 5) AS d5, SUM(duration = 10) AS d10,
-                    SUM(level = 'beginner') AS beginner, SUM(level = 'intermediate') AS intermediate, SUM(level = 'advanced') AS advanced
-               FROM course_catalogue_index WHERE brand_code = ? AND course_status = 1
-              GROUP BY area_id ORDER BY area", [$this->brandCode]
+            "SELECT f.facultyID AS area_id, TRIM(f.facultyName) AS area, COUNT(i.course_id) AS courses,
+                    COALESCE(SUM(i.duration = 5), 0) AS d5, COALESCE(SUM(i.duration = 10), 0) AS d10,
+                    COALESCE(SUM(i.level = 'beginner'), 0) AS beginner, COALESCE(SUM(i.level = 'intermediate'), 0) AS intermediate,
+                    COALESCE(SUM(i.level = 'advanced'), 0) AS advanced
+               FROM faculties f
+               LEFT JOIN course_catalogue_index i ON i.area_id = f.facultyID AND i.brand_code = ? AND i.course_status = 1
+              {$active}
+              GROUP BY f.facultyID, f.facultyName
+             HAVING area <> ''
+              ORDER BY area", [$this->brandCode]
         )->getResultArray());
     }
 
-    /** @return array<int, string> area id → name (areas that have at least one indexed course) */
+    /** @return array<int, string> area id → name (the site's active training areas) */
     public function areaNames(): array
     {
         return array_column($this->areas(), 'area', 'area_id');
@@ -109,7 +122,9 @@ class CatalogueAnalysis
      */
     public function pickGapAreas(int $count, array $priorityIds = [], array $avoidIds = []): array
     {
-        $areas = $this->areas();
+        // Automatic gap discovery looks at areas that already have courses (as before 1 Dec 2026); an empty area is only
+        // picked when it is a priority area.
+        $areas = array_values(array_filter($this->areas(), static fn ($a) => $a['courses'] > 0 || in_array($a['area_id'], array_map('intval', $priorityIds), true)));
         usort($areas, static fn ($a, $b) => $a['courses'] <=> $b['courses']);
         $ids   = array_map('intval', array_values(array_intersect($priorityIds, array_column($areas, 'area_id'))));
         foreach ($areas as $a) {

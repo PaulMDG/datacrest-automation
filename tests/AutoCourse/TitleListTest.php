@@ -94,6 +94,29 @@ final class TitleListTest extends AutomationTestCase
         $this->assertSame(1, $list->feed()['queued']);
     }
 
+    public function testANewAreaWithoutCoursesCanBeChosenAndUnnamedAreasAreNot(): void
+    {
+        // The site's area table as on live: a status column, a new empty area, an inactive one, and courses under a deleted area.
+        $this->db->query('ALTER TABLE faculties ADD facultyStatus INT NOT NULL DEFAULT 1');
+        $this->db->query("INSERT INTO faculties (facultyID, facultyName, facultyStatus) VALUES (74, 'TRADE AND TRADE POLICY TRAINING COURSES', 1), (75, 'Old Area Courses', 0)");
+        $this->db->query("INSERT INTO courses (facultyID, courseName, slug, duration, status) VALUES (38, 'Orphan Algorithms Training Course', 'orphan-algorithms', 5, 1)");
+        $this->s->index()->refresh(true);
+
+        $areas = array_column($this->s->analysis()->areas(), null, 'area_id');
+        $ids = array_keys($areas);
+        sort($ids);
+        $this->assertSame([10, 20, 30, 74], $ids);
+        $this->assertSame(0, $areas[74]['courses']);
+        $this->assertArrayNotHasKey(38, $areas, 'courses under a deleted area do not make a nameless area');
+        $this->assertArrayNotHasKey(75, $areas, 'inactive areas are not offered');
+        $this->assertSame(7, $areas[10]['courses']);
+
+        $r = $this->s->titleList()->add('Trade Facilitation and Customs Modernisation', 74, 5, 'client_request', '', Actor::user(1));
+        $this->assertSame(1, $r['added'], json_encode($r['skipped']));
+        $this->assertNotContains(74, $this->s->analysis()->pickGapAreas(10), 'automatic recommendations skip empty areas');
+        $this->assertContains(74, $this->s->analysis()->pickGapAreas(10, [74]), 'unless it is a priority area');
+    }
+
     public function testEmptyOrTooLongListsAreRefused(): void
     {
         $this->expectException(InvalidArgumentException::class);
