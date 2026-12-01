@@ -7,6 +7,7 @@ use Datacrest\Automation\Foundation\Google\ServiceAccountAuth;
 use Datacrest\Automation\Foundation\Support\Actor;
 use Datacrest\Automation\Foundation\Support\Util;
 use Datacrest\Automation\Modules\AutoCourse\AutoCourseServices;
+use Datacrest\Automation\Modules\AutoCourse\Publish\PublishService;
 use Throwable;
 
 /**
@@ -50,8 +51,13 @@ class Publish extends AutomationCommand
                 return EXIT_SUCCESS;
             }
             if (($id = (int) (CLI::getOption('recheck') ?? 0)) > 0) {
-                $ok = $pub->recheck($id);
-                CLI::write("Course #{$id}: " . ($ok ? 'published, all checks pass' : 'not (yet) fully published — see the course page'));
+                $ok     = $pub->recheck($id);
+                $checks = json_decode((string) ($pub->currentPublication($id)['checks'] ?? ''), true);
+                [$line, $failed] = self::recheckSummary($ok, is_array($checks) ? $checks : []);
+                CLI::write("Course #{$id}: " . $line, $ok ? ($failed ? 'yellow' : 'green') : 'red');
+                foreach ($failed as $f) {
+                    CLI::write('  - ' . $f, 'yellow');
+                }
 
                 return EXIT_SUCCESS;
             }
@@ -67,6 +73,34 @@ class Publish extends AutomationCommand
         CLI::write('Usage: ' . $this->usage);
 
         return EXIT_ERROR;
+    }
+
+    /**
+     * The --recheck result line plus one line per failed check. "Published" only needs the CRITICAL checks
+     * (PublishService::CRITICAL), so the line never says "all checks pass" while an advisory one (fee, meta, FAQ,
+     * page) has failed.
+     *
+     * @param list<array{key: string, label: string, ok: bool, detail: string}> $checks
+     * @return array{0: string, 1: list<string>}
+     */
+    public static function recheckSummary(bool $ok, array $checks): array
+    {
+        $failed = [];
+        foreach ($checks as $c) {
+            if (! ($c['ok'] ?? false)) {
+                $critical = in_array($c['key'] ?? '', PublishService::CRITICAL, true);
+                $failed[] = ($critical ? 'CRITICAL ' : 'advisory ') . ($c['label'] ?? $c['key'] ?? '?') . ': ' . ($c['detail'] ?? '');
+            }
+        }
+        $n = count($checks);
+        if (! $ok) {
+            return [$n ? 'not (yet) fully published, a critical check failed' : 'not (yet) fully published (no checks yet), see the course page', $failed];
+        }
+        if ($failed === []) {
+            return ["published, all {$n} checks pass", []];
+        }
+
+        return ['published, all critical checks pass, but ' . count($failed) . ' advisory ' . (count($failed) === 1 ? 'check' : 'checks') . ' failed:', $failed];
     }
 
     private function check(AutoCourseServices $svc): int
