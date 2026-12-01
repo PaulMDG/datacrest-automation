@@ -54,7 +54,16 @@ php8.5 spark migrate -n 'Datacrest\Automation'     # 18 new tables, nothing exis
 php8.5 spark automation:install                     # brand row + module registry
 php8.5 spark automation:health
 ```
-- **Optional cross-brand grant:** a column-level `SELECT (courseID, courseName, facultyID, status)` on the other brand's `courses` table, for the site DB user.
+- **Optional cross-brand grant** (only if `automation.crossBrandCode` / `automation.crossBrandDatabase` are set): column-level
+  SELECT on TWO tables of the other brand's database, for this site's DB user. The catalogue index
+  (`CatalogueIndex::refreshSource` / `areaNames`) reads exactly these columns; with fewer, `automation:index` fails
+  with "SELECT command denied":
+  ```sql
+  GRANT SELECT (courseID, facultyID, courseName, slug, duration, status, dateModified) ON `<other_db>`.`courses` TO '<site_user>'@'<host>';
+  GRANT SELECT (facultyID, facultyName) ON `<other_db>`.`faculties` TO '<site_user>'@'<host>';
+  ```
+  Undo: the same lines with `REVOKE ... FROM`. (Corrected 1 Dec 2026; the old line listed only 4 courses columns. Live
+  SFA/DA have cross-brand off, so they were never affected.)
 - **Undo:** dump the database, then `php8.5 spark automation:uninstall --all --yes`. This drops only the automation tables and their migration records. Never use `spark migrate:rollback` for the module: it rolls back by batch, ignores `-n`, and can undo the site's own migrations (see MILESTONE_6.md).
 
 ## 4. Settings (Settings page or CLI) — everything starts OFF
