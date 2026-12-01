@@ -121,6 +121,7 @@ class Automation extends BaseConfig
 
         // AUTO_COURSE generation (Milestone 3).
         'auto_course.limits.generations_per_day'    => 10,
+        'auto_course.publishing.as_is'              => false, // publish as generated: no AI revisions, no review (safety checks still hold a course)
         'auto_course.content.avoid_words'           => [],  // words never allowed in course content (checked, e.g. ["Kenya"])
         'auto_course.title_list.enabled'            => true, // titles added by staff are queued automatically, within the daily limit
         'auto_course.generation.max_revisions'      => 2,   // automatic AI revisions per course

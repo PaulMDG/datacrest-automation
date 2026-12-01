@@ -18,6 +18,7 @@ final class SettingsSchema
         'auto_course.publishing_mode'               => ['Publishing', 'Publishing mode', 'enum', ['values' => ['review' => 'Review (staff approve every course)', 'controlled_auto' => 'Controlled automatic (passing courses approve themselves)', 'manual' => 'Manual (staff upload the Word file)']]],
         'auto_course.publishing.enabled'            => ['Publishing', 'Send approved courses to the website', 'bool', []],
         'auto_course.publishing.auto_send'          => ['Publishing', 'Review mode: send as soon as content is approved', 'bool', []],
+        'auto_course.publishing.as_is'              => ['Publishing', 'Publish as generated: no AI revisions and no review — every course that passes the safety checks is approved and sent (house-style lengths/counts and the quality score do not hold it; specialist topics and safety failures still wait for a person)', 'bool', []],
         'auto_course.publishing.stall_minutes'      => ['Publishing', 'Alert when the importer has not listed an upload after (minutes)', 'int', ['min' => 15, 'max' => 1440]],
         'auto_course.publishing.min_dates'          => ['Publishing', 'Upcoming dates required for "Published"', 'int', ['min' => 1, 'max' => 100]],
         'auto_course.publishing.verify_page'        => ['Publishing', 'Load the public course page during checks', 'bool', []],

@@ -193,7 +193,8 @@ class PublishService
             return;
         }
         $mode = (string) ($gen['publishing_mode'] ?: $this->settings->get('auto_course.publishing_mode', 'review'));
-        $auto = $mode === 'controlled_auto' || ($mode === 'review' && (bool) $this->settings->get('auto_course.publishing.auto_send', false));
+        $auto = $mode === 'controlled_auto' || (bool) $this->settings->get('auto_course.publishing.as_is', false)
+            || ($mode === 'review' && (bool) $this->settings->get('auto_course.publishing.auto_send', false));
         if (! $auto) {
             return;
         }

@@ -47,6 +47,13 @@ use Datacrest\Automation\Foundation\Support\Tx;
 class GenerationService
 {
     public const MODULE   = 'AUTO_COURSE';
+
+    /**
+     * House-style checks: lengths and counts, and how closely the introduction echoes the title. With "publish as generated"
+     * (auto_course.publishing.as_is) a course that misses only these is still approved and sent. Every other blocking check
+     * (claims, HTML, brand name, importer read-back, originality, words never used, days in the introduction…) always holds it.
+     */
+    public const STYLE_CHECKS = ['intro_length', 'structure', 'title_relevance'];
     public const JOB_TYPE = 'auto_course.generate';
 
     public const LABELS = [
@@ -257,7 +264,8 @@ class GenerationService
         }
 
         // 2. validate; automatic revisions while it fails, up to the limit
-        $max = max(0, min(5, (int) $this->settings->get('auto_course.generation.max_revisions', 2)));
+        $asIs = $this->asIs();
+        $max  = $asIs ? 0 : max(0, min(5, (int) $this->settings->get('auto_course.generation.max_revisions', 2)));
         while (true) {
             $gen = $this->find($id);
             $val = $this->validateCurrent($gen, $style, $brief, $job, true);
@@ -276,7 +284,9 @@ class GenerationService
         $gen    = $this->find($id);
         $mode   = (string) $this->settings->get('auto_course.publishing_mode', 'review');
         $spec   = (int) $gen['specialist_flag'] === 1;
+        $styleOnly = ! $val['mandatory_ok'] && self::onlyStyleFails($val['mandatory']);
         $action = match (true) {
+            $asIs && ($val['mandatory_ok'] || $styleOnly) && ! $spec => 'auto_approve',
             ! $val['mandatory_ok'] => 'to_manual',
             $val['quality_score'] < $val['threshold'] => 'to_manual',
             $mode === 'controlled_auto' && ! $spec => 'auto_approve',
@@ -286,6 +296,9 @@ class GenerationService
             'to_manual' => ! $val['mandatory_ok']
                 ? 'Blocking checks still fail after ' . $gen['ai_revisions'] . ' automatic revision(s): ' . implode(' ', array_slice(array_filter(array_column($val['mandatory'], 'message')), 0, 3))
                 : sprintf('Quality %.0f is below the %.0f threshold after %d automatic revision(s).', $val['quality_score'], $val['threshold'], $gen['ai_revisions']),
+            'auto_approve' => $asIs ? 'Published as generated (no review)' . ($styleOnly || $val['quality_score'] < $val['threshold']
+                ? sprintf(' — house style not fully met: %s; quality %.0f.', implode(' ', array_slice(array_filter(array_column($val['mandatory'], 'message')), 0, 3)) ?: 'ok', $val['quality_score'])
+                : '.') : null,
             default => $spec ? 'Specialist topic: needs review by a subject expert before approval.' : null,
         };
         $this->transition($id, $action, Actor::system(), $reason, ['review_reason' => $reason, 'publishing_mode' => $mode]
@@ -333,6 +346,20 @@ class GenerationService
         }
     }
 
+    /** "Publish as generated": no AI revisions, no review; only safety checks and specialist topics hold a course. */
+    public function asIs(): bool
+    {
+        return (bool) $this->settings->get('auto_course.publishing.as_is', false);
+    }
+
+    /** @param list<array{check: string, ok: bool}> $mandatory true when at least one check fails and every failing one is a house-style check */
+    public static function onlyStyleFails(array $mandatory): bool
+    {
+        $failed = array_column(array_filter($mandatory, static fn ($m) => ! $m['ok']), 'check');
+
+        return $failed !== [] && array_diff($failed, self::STYLE_CHECKS) === [];
+    }
+
     private function approved(int $id, bool $automatic): void
     {
         if ($this->afterApproval !== null) {
@@ -351,7 +378,8 @@ class GenerationService
         $this->gate->assert(self::MODULE, $actor->userId, 'auto_course.approve_content');
         $gen = $this->find($id) ?? throw new TransitionException("Course #{$id} not found.");
         $val = $this->latestValidation($id);
-        if (! $val || ! (int) $val['mandatory_ok']) {
+        $mandatory = $val ? (is_array($val['mandatory']) ? $val['mandatory'] : (json_decode((string) $val['mandatory'], true) ?: [])) : [];
+        if (! $val || ! (int) $val['mandatory_ok'] && ! ($this->asIs() && self::onlyStyleFails($mandatory))) {
             throw new TransitionException('Blocking checks fail for the current version — edit the content or request a revision first.');
         }
         $expert = trim((string) $expert);

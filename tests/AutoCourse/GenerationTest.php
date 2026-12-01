@@ -288,6 +288,57 @@ final class GenerationTest extends AutomationTestCase
         $this->seeInDatabase('course_generations', ['id' => $g['id'], 'status' => 'content_approved', 'expert_reviewed_by' => 'Dr A. Expert', 'content_approved_by' => 1]);
     }
 
+    public function testPublishAsGeneratedSkipsRevisionsAndReviewButNotSafetyChecks(): void
+    {
+        $short = ContentFactory::valid(self::TITLE);
+        $short['intro'] = ['The ' . self::TITLE . ' builds practical skills.', 'Participants practise with exercises.']; // too short: house style only
+
+        // Without the setting (and no revisions): a style-only miss waits for a person, and staff cannot approve it.
+        $this->c->settings()->set('auto_course.generation.max_revisions', 0, Actor::cli());
+        $rec = $this->approvedRec();
+        $this->s->recommendations()->queueGeneration([$rec], Actor::user(1));
+        $this->ai->willReturn($short)->willReturn(ContentFactory::review());
+        $this->c->worker()->run(10, 5);
+        $g = $this->genFor($rec);
+        $this->assertSame('manual_review', $g['status']);
+        try {
+            $this->s->generations()->approve((int) $g['id'], Actor::user(1), null);
+            $this->fail('approved with a failing check');
+        } catch (TransitionException) {
+        }
+
+        // With "publish as generated": that course can be approved as it is …
+        $this->c->settings()->set('auto_course.generation.max_revisions', 2, Actor::cli());
+        $this->c->settings()->set('auto_course.publishing.as_is', true, Actor::cli());
+        $this->s->generations()->approve((int) $g['id'], Actor::user(1), 'as generated');
+        $this->assertSame('content_approved', $this->genFor($rec)['status']);
+
+        // … a new one approves itself with no revision (only 2 AI calls: write + review) …
+        $t2   = 'Ripple Effects Mapping Training Course';
+        $rec2 = $this->approvedRec($t2);
+        $this->s->recommendations()->queueGeneration([$rec2], Actor::user(1));
+        $s2 = ContentFactory::valid($t2);
+        $s2['intro'] = ['The ' . $t2 . ' builds practical skills.', 'Participants practise with exercises.'];
+        $this->ai->willReturn($s2)->willReturn(ContentFactory::review());
+        $this->c->worker()->run(10, 5);
+        $g2 = $this->genFor($rec2);
+        $this->assertSame(['content_approved', '0'], [$g2['status'], (string) $g2['ai_revisions']]);
+        $this->assertStringContainsString('Published as generated', (string) $g2['review_reason']);
+
+        // … but a safety failure (a fee) still waits for a person, without revisions.
+        $t3   = 'Outcome Mapping for NGOs Training Course';
+        $rec3 = $this->approvedRec($t3);
+        $this->s->recommendations()->queueGeneration([$rec3], Actor::user(1));
+        $bad = ContentFactory::valid($t3);
+        $bad['intro'][1] .= ' Course fees: KES 120,000 per participant.';
+        $this->ai->willReturn($bad)->willReturn(ContentFactory::review());
+        $this->c->worker()->run(10, 5);
+        $g3 = $this->genFor($rec3);
+        $this->assertSame(['manual_review', '0'], [$g3['status'], (string) $g3['ai_revisions']]);
+        $this->assertTrue(\Datacrest\Automation\Modules\AutoCourse\Generate\GenerationService::onlyStyleFails([['check' => 'intro_length', 'ok' => false], ['check' => 'claims', 'ok' => true]]));
+        $this->assertFalse(\Datacrest\Automation\Modules\AutoCourse\Generate\GenerationService::onlyStyleFails([['check' => 'intro_length', 'ok' => false], ['check' => 'claims', 'ok' => false]]));
+    }
+
     private function reviewedGeneration(): array
     {
         $rec = $this->approvedRec();
