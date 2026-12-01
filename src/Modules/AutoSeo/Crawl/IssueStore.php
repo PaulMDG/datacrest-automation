@@ -86,16 +86,21 @@ final class IssueStore
     }
 
     /** Issues of one rule with their URL. */
-    public function list(string $rule, string $status = 'open', int $limit = 100): array
+    public function list(string $rule, string $status = 'open', int $limit = 100, int $offset = 0): array
     {
         $rows = $this->db->query('SELECT i.*, u.path, u.url_type FROM seo_issues i LEFT JOIN seo_urls u ON u.id = i.url_id
-            WHERE i.brand_code = ? AND i.rule = ? AND i.status = ? ORDER BY i.last_seen_at DESC, i.id DESC LIMIT ' . max(1, min(1000, $limit)),
+            WHERE i.brand_code = ? AND i.rule = ? AND i.status = ? ORDER BY i.last_seen_at DESC, i.id DESC LIMIT ' . max(1, min(1000, $limit)) . ' OFFSET ' . max(0, $offset),
             [$this->brandCode, $rule, $status])->getResultArray();
         foreach ($rows as &$r) {
             $r['evidence'] = json_decode((string) $r['evidence'], true) ?: [];
         }
 
         return $rows;
+    }
+
+    public function countFor(string $rule, string $status = 'open'): int
+    {
+        return $this->db->table('seo_issues')->where(['brand_code' => $this->brandCode, 'rule' => $rule, 'status' => $status])->countAllResults();
     }
 
     public function counts(): array

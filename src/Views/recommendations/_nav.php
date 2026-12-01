@@ -11,9 +11,10 @@ $here = uri_string();
         <?php if ($can('auto_course.recommend')): ?>
             <li class="<?= $here === 'admin/automation/recommendations/new' ? 'active' : '' ?>"><a href="<?= site_url('admin/automation/recommendations/new') ?>">Ask for recommendations</a></li>
         <?php endif ?>
-        <li class="<?= str_starts_with($here, 'admin/automation/courses') && $here !== 'admin/automation/courses/new' ? 'active' : '' ?>"><a href="<?= site_url('admin/automation/courses') ?>">Generated courses</a></li>
+        <li class="<?= str_starts_with($here, 'admin/automation/courses') && ! in_array($here, ['admin/automation/courses/new', 'admin/automation/courses/list'], true) ? 'active' : '' ?>"><a href="<?= site_url('admin/automation/courses') ?>">Generated courses</a></li>
         <?php if ($can('auto_course.generate')): ?>
             <li class="<?= $here === 'admin/automation/courses/new' ? 'active' : '' ?>"><a href="<?= site_url('admin/automation/courses/new') ?>">Write a specific course</a></li>
+            <li class="<?= $here === 'admin/automation/courses/list' ? 'active' : '' ?>"><a href="<?= site_url('admin/automation/courses/list') ?>">Title list</a></li>
         <?php endif ?>
         <li class="<?= $here === 'admin/automation/published' ? 'active' : '' ?>"><a href="<?= site_url('admin/automation/published') ?>">Published</a></li>
         <li class="<?= $here === 'admin/automation/costs' ? 'active' : '' ?>"><a href="<?= site_url('admin/automation/costs') ?>">AI costs</a></li>

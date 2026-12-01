@@ -1,0 +1,233 @@
+<?php
+
+namespace Datacrest\Automation\Modules\AutoCourse\Generate;
+
+use CodeIgniter\Database\BaseConnection;
+use Datacrest\Automation\Foundation\Audit\AuditLogger;
+use Datacrest\Automation\Foundation\Modules\ModuleGate;
+use Datacrest\Automation\Foundation\Support\Actor;
+use Datacrest\Automation\Foundation\Support\Clock;
+use Datacrest\Automation\Foundation\Support\Util;
+use Datacrest\Automation\Modules\AutoCourse\Text\TitleText;
+use InvalidArgumentException;
+use Throwable;
+
+/**
+ * Title list: staff paste course titles they want written (client requests, experience in the industry).
+ * Each title is checked when it is added (same checks as "Write a specific course", except the daily limit), then waits.
+ * feed() turns waiting titles into ordinary generated courses while today's generation limit has room (the background
+ * worker calls it every minute), oldest first. The written courses go through review and approval as usual.
+ */
+final class TitleList
+{
+    public const SOURCES  = ['client_request' => 'Client request', 'industry' => 'Experience in the industry', 'other' => 'Other'];
+    public const MAX_LINES = 200;
+
+    public function __construct(
+        private readonly BaseConnection $db,
+        private readonly Clock $clock,
+        private readonly string $brandCode,
+        private readonly GenerationService $generations,
+        private readonly AuditLogger $audit,
+        private readonly ModuleGate $gate,
+        private readonly bool $enabled = true,
+    ) {
+    }
+
+    /**
+     * "Data analysis with Power BI" → "Data Analysis with Power BI Training Course". The wording is kept; only a trailing
+     * "Course", "Training" or "Training Course" is replaced by " Training Course", and a list number or bullet is dropped.
+     */
+    public static function cleanTitle(string $line): string
+    {
+        $t = trim((string) preg_replace('/\s+/u', ' ', strip_tags($line)));
+        $t = trim((string) preg_replace('/^(\d{1,3}\s*[.)\-:]\s*|[-–•*·]\s*)/u', '', $t));
+        $t = trim($t, " \t\"'“”;,.");
+        if ($t === '') {
+            return '';
+        }
+        $t = trim((string) preg_replace('/\s*\b(training\s+course|training\s+courses|course|courses|training)\s*$/iu', '', $t));
+
+        return $t === '' ? '' : $t . ' Training Course';
+    }
+
+    /**
+     * Parse pasted lines. A line may end with "| 5" or "| 10" to set its own duration.
+     *
+     * @return list<array{line: string, title: string, duration: int}>
+     */
+    public static function parse(string $text, int $duration): array
+    {
+        $out = [];
+        foreach (preg_split('/\R/u', $text) ?: [] as $line) {
+            if (trim($line) === '') {
+                continue;
+            }
+            $d = $duration;
+            if (preg_match('/^(.*)\|\s*(\d{1,2})\s*(days?)?\s*$/iu', $line, $m)) {
+                [$line, $d] = [$m[1], (int) $m[2]];
+            }
+            $out[] = ['line' => mb_substr(trim($line), 0, 200), 'title' => self::cleanTitle($line), 'duration' => $d];
+        }
+
+        return $out;
+    }
+
+    /**
+     * @return array{added: int, skipped: list<array{title: string, reason: string}>, queued: int}
+     */
+    public function add(string $text, int $areaId, int $duration, string $source, string $note, Actor $actor): array
+    {
+        $source = isset(self::SOURCES[$source]) ? $source : 'other';
+        $note   = mb_substr(trim(strip_tags($note)), 0, 1000);
+        $lines  = self::parse($text, $duration);
+        if ($lines === []) {
+            throw new InvalidArgumentException('Paste at least one course title, one per line.');
+        }
+        if (count($lines) > self::MAX_LINES) {
+            throw new InvalidArgumentException('At most ' . self::MAX_LINES . ' titles at a time.');
+        }
+
+        $batch   = Util::uuid();
+        $now     = $this->clock->sql();
+        $seen    = [];
+        $added   = 0;
+        $skipped = [];
+        foreach ($lines as $l) {
+            $title  = $l['title'];
+            $norm   = mb_substr(TitleText::normalise($title), 0, 255);
+            $reason = null;
+            if ($title === '' || mb_strlen($title) > 150) {
+                $reason = $title === '' ? 'not a title' : 'title longer than 150 characters';
+            } elseif (isset($seen[$norm])) {
+                $reason = 'twice in this list';
+            } elseif ($this->waitingOrQueued($norm)) {
+                $reason = 'already in the title list';
+            } else {
+                $chk = $this->generations->checkDirect(['title' => $title, 'area_id' => $areaId, 'duration' => $l['duration'],
+                    'audience' => '', 'instructions' => $note], false);
+                if (! $chk['ok']) {
+                    $reason = implode('; ', $chk['problems']);
+                }
+            }
+            $seen[$norm] = true;
+            $this->db->table('course_title_requests')->insert([
+                'brand_code' => $this->brandCode, 'title' => mb_substr($title !== '' ? $title : $l['line'], 0, 255), 'norm_title' => $norm,
+                'area_id' => $areaId, 'duration' => $l['duration'], 'source' => $source, 'note' => $note !== '' ? $note : null,
+                'status' => $reason === null ? 'waiting' : 'skipped', 'reason' => $reason === null ? null : mb_substr($reason, 0, 500),
+                'batch_uid' => $batch, 'created_by' => $actor->userId, 'created_at' => $now, 'updated_at' => $now,
+            ]);
+            if ($reason === null) {
+                $added++;
+            } else {
+                $skipped[] = ['title' => $title !== '' ? $title : $l['line'], 'reason' => $reason];
+            }
+        }
+        $this->audit->log($actor, 'generation.title_list_added', 'title_list', null, null,
+            ['batch' => $batch, 'added' => $added, 'skipped' => count($skipped), 'area_id' => $areaId, 'source' => $source]);
+
+        return ['added' => $added, 'skipped' => $skipped, 'queued' => $added > 0 ? $this->feed()['queued'] : 0];
+    }
+
+    /**
+     * Start waiting titles while today's generation limit has room. Safe to call often (the worker does, every minute).
+     *
+     * @return array{queued: int, skipped: int, waiting: int}
+     */
+    public function feed(int $max = 50): array
+    {
+        $queued = $skipped = 0;
+        if (! $this->enabled || ! $this->gate->isOperational(GenerationService::MODULE)) {
+            return ['queued' => 0, 'skipped' => 0, 'waiting' => $this->count('waiting')];
+        }
+        while ($max-- > 0 && $this->generations->roomToday() > 0) {
+            $row = $this->db->table('course_title_requests')->where(['brand_code' => $this->brandCode, 'status' => 'waiting'])
+                ->orderBy('id')->limit(1)->get()->getRowArray();
+            if (! $row) {
+                break;
+            }
+            // Claim it first, so two runs never start the same title.
+            $this->db->table('course_title_requests')->where(['id' => $row['id'], 'status' => 'waiting'])
+                ->update(['status' => 'starting', 'updated_at' => $this->clock->sql()]);
+            if ($this->db->affectedRows() !== 1) {
+                continue;
+            }
+            $actor = $row['created_by'] ? Actor::user((int) $row['created_by']) : Actor::system();
+            try {
+                $id = $this->generations->createDirect(['title' => $row['title'], 'area_id' => (int) $row['area_id'], 'duration' => (int) $row['duration'],
+                    'audience' => '', 'instructions' => (string) $row['note']], $actor, 'list');
+                $this->mark((int) $row['id'], 'queued', null, $id);
+                $queued++;
+            } catch (Throwable $e) {
+                if (str_contains($e->getMessage(), 'Daily generation limit') || str_contains($e->getMessage(), 'paused')) {
+                    $this->mark((int) $row['id'], 'waiting', null, null); // try again later
+
+                    break;
+                }
+                $this->mark((int) $row['id'], 'skipped', Util::safeError($e, 500), null);
+                $skipped++;
+            }
+        }
+
+        return ['queued' => $queued, 'skipped' => $skipped, 'waiting' => $this->count('waiting')];
+    }
+
+    public function remove(int $id, Actor $actor): void
+    {
+        $this->db->table('course_title_requests')->where(['id' => $id, 'brand_code' => $this->brandCode, 'status' => 'waiting'])
+            ->update(['status' => 'removed', 'reason' => 'removed by staff', 'updated_at' => $this->clock->sql()]);
+        if ($this->db->affectedRows() !== 1) {
+            throw new InvalidArgumentException('Only a title that is still waiting can be removed.');
+        }
+        $this->audit->log($actor, 'generation.title_list_removed', 'title_list', $id, null, null);
+    }
+
+    public function hasWaiting(): bool
+    {
+        return $this->db->table('course_title_requests')->select('id')->where(['brand_code' => $this->brandCode, 'status' => 'waiting'])
+            ->limit(1)->get()->getRowArray() !== null;
+    }
+
+    /** @return list<array> newest first, with the generated course's status */
+    public function rows(string $status = '', int $limit = 50, int $offset = 0): array
+    {
+        $b = $this->db->table('course_title_requests t')
+            ->select('t.*, g.status AS gen_status, g.course_id')
+            ->join('course_generations g', 'g.id = t.generation_id', 'left')
+            ->where('t.brand_code', $this->brandCode);
+        if ($status !== '') {
+            $b->where('t.status', $status);
+        }
+
+        return $b->orderBy('t.id', 'DESC')->limit($limit, $offset)->get()->getResultArray();
+    }
+
+    /** @return array<string, int> */
+    public function counts(): array
+    {
+        $out = ['waiting' => 0, 'queued' => 0, 'skipped' => 0, 'removed' => 0];
+        foreach ($this->db->table('course_title_requests')->select('status, COUNT(*) n')->where('brand_code', $this->brandCode)
+            ->groupBy('status')->get()->getResultArray() as $r) {
+            $out[$r['status']] = (int) $r['n'];
+        }
+
+        return $out;
+    }
+
+    private function count(string $status): int
+    {
+        return $this->db->table('course_title_requests')->where(['brand_code' => $this->brandCode, 'status' => $status])->countAllResults();
+    }
+
+    private function waitingOrQueued(string $norm): bool
+    {
+        return $this->db->table('course_title_requests')->select('id')->where(['brand_code' => $this->brandCode, 'norm_title' => $norm])
+            ->whereIn('status', ['waiting', 'starting'])->limit(1)->get()->getRowArray() !== null;
+    }
+
+    private function mark(int $id, string $status, ?string $reason, ?int $generationId): void
+    {
+        $this->db->table('course_title_requests')->where('id', $id)->update(['status' => $status,
+            'reason' => $reason === null ? null : mb_substr($reason, 0, 500), 'generation_id' => $generationId, 'updated_at' => $this->clock->sql()]);
+    }
+}

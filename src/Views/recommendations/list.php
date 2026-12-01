@@ -87,13 +87,7 @@ $query        = '?' . http_build_query(array_filter($filters + ['page' => $page 
         <?php endif ?>
     </form>
 
-    <?php if ($total > 50): $pages = (int) ceil($total / 50); ?>
-        <ul class="pagination pagination-sm">
-            <?php for ($p = 1; $p <= min($pages, 30); $p++): ?>
-                <li class="<?= $p === $page ? 'active' : '' ?>"><a href="<?= site_url($base) . '?' . http_build_query(array_filter($filters) + ['page' => $p]) ?>"><?= $p ?></a></li>
-            <?php endfor ?>
-        </ul>
-    <?php endif ?>
+    <?= view('Datacrest\\Automation\\Views\\_pager', ['total' => $total, 'page' => $page, 'per' => 50, 'params' => $filters]) ?>
 
     <h4>Recent requests</h4>
     <table class="table table-condensed small">

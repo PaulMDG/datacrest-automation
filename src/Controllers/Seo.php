@@ -43,8 +43,11 @@ class Seo extends AutomationController
         $rule   = (string) $this->request->getGet('rule');
         $rule   = isset(\Datacrest\Automation\Modules\AutoSeo\Crawl\PageRules::RULES[$rule]) ? $rule : '';
 
-        return $this->page('seo\issues', ['groups' => $is->groups($status), 'status' => $status, 'rule' => $rule,
-            'rows' => $rule ? $is->list($rule, $status, 300) : [], 'origin' => AutoSeoServices::for($this->c)->origin(),
+        $page   = max(1, (int) $this->request->getGet('page'));
+
+        return $this->page('seo\issues', ['groups' => $is->groups($status), 'status' => $status, 'rule' => $rule, 'pageNo' => $page,
+            'rows' => $rule ? $is->list($rule, $status, 100, ($page - 1) * 100) : [], 'total' => $rule ? $is->countFor($rule, $status) : 0,
+            'origin' => AutoSeoServices::for($this->c)->origin(),
             'rules' => \Datacrest\Automation\Modules\AutoSeo\Crawl\PageRules::RULES]);
     }
 
@@ -377,7 +380,8 @@ class Seo extends AutomationController
 
         return view('templates/admin-header')
             . view('Datacrest\Automation\Views\seo\_nav', $data)
-            . view('Datacrest\Automation\Views\\' . $view, $data)
+            . '<div class="dc-auto">' . view('Datacrest\Automation\Views\\' . $view, $data) . '</div>'
+            . view('Datacrest\Automation\Views\_ui')
             . view('templates/admin-footer');
     }
 }

@@ -47,7 +47,8 @@ abstract class AutomationController extends Controller
 
         return view('templates/admin-header')
             . view('Datacrest\Automation\Views\recommendations\_nav', $data)
-            . view('Datacrest\Automation\Views\\' . $view, $data)
+            . '<div class="dc-auto">' . view('Datacrest\Automation\Views\\' . $view, $data) . '</div>'
+            . view('Datacrest\Automation\Views\_ui')
             . view('templates/admin-footer');
     }
 

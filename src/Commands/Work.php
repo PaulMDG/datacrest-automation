@@ -3,6 +3,7 @@
 namespace Datacrest\Automation\Commands;
 
 use CodeIgniter\CLI\CLI;
+use Datacrest\Automation\Modules\AutoCourse\AutoCourseServices;
 use Throwable;
 
 /**
@@ -43,6 +44,19 @@ class Work extends AutomationCommand
         } finally {
             flock($fh, LOCK_UN);
             fclose($fh);
+        }
+
+        // Title list: start waiting titles while today's generation limit has room (they run on the next worker pass).
+        try {
+            $list = AutoCourseServices::for($this->c())->titleList();
+            if ($list->hasWaiting()) {
+                $f = $list->feed();
+                if ($f['queued'] || $f['skipped']) {
+                    CLI::write(gmdate('Y-m-d H:i:s') . " UTC title list: started {$f['queued']}, skipped {$f['skipped']}, waiting {$f['waiting']}");
+                }
+            }
+        } catch (Throwable $e) {
+            CLI::write(gmdate('Y-m-d H:i:s') . ' UTC title list: ' . \Datacrest\Automation\Foundation\Support\Util::safeError($e, 300));
         }
 
         if (! $quiet || $sum['processed'] > 0 || $sum['recovered'] > 0) {

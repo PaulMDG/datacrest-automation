@@ -37,6 +37,5 @@ $cls = ['needs_review' => 'info', 'manual_review' => 'warning', 'content_approve
         <?php endforeach ?>
         </tbody>
     </table>
-    <?php if ($total > 50): ?><ul class="pagination pagination-sm"><?php for ($p = 1; $p <= min((int) ceil($total / 50), 30); $p++): ?>
-        <li class="<?= $p === $page ? 'active' : '' ?>"><a href="<?= site_url($base) . '?' . http_build_query(array_filter($filters) + ['page' => $p]) ?>"><?= $p ?></a></li><?php endfor ?></ul><?php endif ?>
+    <?= view('Datacrest\\Automation\\Views\\_pager', ['total' => $total, 'page' => $page, 'per' => 50, 'params' => $filters]) ?>
 </div>

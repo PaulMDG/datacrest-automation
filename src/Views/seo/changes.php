@@ -27,8 +27,6 @@ $pages = max(1, (int) ceil($res['total'] / 50));
                 </tr>
             <?php endforeach ?>
         </table>
-        <?php if ($pages > 1): ?><p class="small">Page <?= $pageNo ?> of <?= $pages ?>
-            <?php if ($pageNo > 1): ?><a href="?status=<?= esc($status) ?>&page=<?= $pageNo - 1 ?>">&larr; newer</a><?php endif ?>
-            <?php if ($pageNo < $pages): ?><a href="?status=<?= esc($status) ?>&page=<?= $pageNo + 1 ?>">older &rarr;</a><?php endif ?></p><?php endif ?>
+        <?= view('Datacrest\\Automation\\Views\\_pager', ['total' => $res['total'], 'page' => $pageNo, 'per' => 50, 'params' => ['status' => $status]]) ?>
     <?php endif ?>
 </div>

@@ -49,6 +49,9 @@ final class AutomationRoutes
             $routes->get('courses', 'Generations::index', $view);
             $routes->get('courses/new', 'Generations::new', $gen);
             $routes->post('courses/new', 'Generations::create', $gen);
+            $routes->get('courses/list', 'TitleList::index', $gen);
+            $routes->post('courses/list', 'TitleList::add', $gen);
+            $routes->post('courses/list/(:num)/remove', 'TitleList::remove/$1', $gen);
             $routes->get('courses/(:num)', 'Generations::show/$1', $view);
             $routes->post('courses/(:num)/approve', 'Generations::approve/$1', $app);
             $routes->post('courses/(:num)/reject', 'Generations::reject/$1', $app);

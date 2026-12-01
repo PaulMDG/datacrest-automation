@@ -162,7 +162,14 @@ class PublishService
     {
         $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($gen['title'])), '-');
 
-        return 'AC-' . $this->brandCode . '-' . $gen['id'] . '-' . substr($slug, 0, 80) . '.docx';
+        // The whole title (Drive allows long names; the file is tracked by its ID, not its name). Only an extreme title
+        // is shortened, and then at a word boundary, never mid-word ("…-training-cours" before 1 Dec 2026).
+        if (strlen($slug) > 180) {
+            $cut  = substr($slug, 0, 181);
+            $slug = rtrim(substr($cut, 0, (int) strrpos($cut, '-') ?: 180), '-');
+        }
+
+        return 'AC-' . $this->brandCode . '-' . $gen['id'] . '-' . $slug . '.docx';
     }
 
     // ------------------------------------------------------------------ sending

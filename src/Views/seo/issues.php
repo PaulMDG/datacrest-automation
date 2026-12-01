@@ -1,5 +1,5 @@
 <?php
-/** @var array $groups @var string $status @var string $rule @var array $rows @var string $origin @var array $rules @var callable $can */
+/** @var array $groups @var string $status @var string $rule @var int $pageNo @var int $total @var array $rows @var string $origin @var array $rules @var callable $can */
 $sevCls = ['P0' => 'danger', 'P1' => 'warning', 'P2' => 'info', 'P3' => 'default'];
 $ev     = static function (array $e): string {
     unset($e['scope']);
@@ -49,6 +49,7 @@ $ev     = static function (array $e): string {
                         <?php endif ?></td></tr>
                 <?php endforeach ?>
             </table>
+            <?= view('Datacrest\\Automation\\Views\\_pager', ['total' => $total, 'page' => $pageNo, 'per' => 100, 'params' => ['status' => $status, 'rule' => $rule]]) ?>
         </div>
         <?php endif ?>
     </div>

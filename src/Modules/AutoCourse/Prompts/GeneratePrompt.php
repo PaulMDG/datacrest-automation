@@ -12,8 +12,8 @@ use Datacrest\Automation\Modules\AutoCourse\Content\ContentStyle;
  */
 final class GeneratePrompt
 {
-    public const VERSION        = 'generate.v3';
-    public const REVISE_VERSION = 'revise.v3';
+    public const VERSION        = 'generate.v4';
+    public const REVISE_VERSION = 'revise.v4';
     public const TASK           = 'auto_course.generate';
     public const REVISE_TASK    = 'auto_course.revise';
 
@@ -74,6 +74,14 @@ final class GeneratePrompt
         $modules       = $mMin === $mMax ? "exactly {$mMin}" : "{$mMin} to {$mMax}";
         [$wMin, $wMax] = $style->range('intro_words');
         [$tMin, $tMax] = $style->range('topics_per_module');
+        [$pMin, $pMax] = $style->range('intro_paragraphs');
+        [$aMin, $aMax] = $style->range('audience_items');
+        [$oMin, $oMax] = $style->range('objective_items');
+        $paras         = $pMin === $pMax ? "exactly {$pMin} paragraphs" : "{$pMin}–{$pMax} paragraphs";
+        $count         = static fn (int $a, int $b): string => $a === $b ? "exactly {$a}" : "{$a}–{$b}";
+        $topics        = $tMin === $tMax ? "exactly {$tMin}" : "{$tMin}–{$tMax} (aim for {$tMax})";
+        $avoid         = array_values(array_filter(array_map('strval', $brand['avoid_words'] ?? []), 'strlen'));
+        $avoidRule     = $avoid ? "\n- Never use these words anywhere: " . implode(', ', $avoid) . '.' : '';
 
         $s = <<<TXT
 You write professional short-course descriptions for {$brand['name']}, a training provider for government institutions,
@@ -82,14 +90,14 @@ NGOs, international development organisations, companies, research institutions 
 Write the course body for the brief. The title, training area and duration ({$duration} days) are fixed — do not change them.
 
 Structure:
-- intro: 2–3 paragraphs, {$wMin}–{$wMax} words in total. The first paragraph names the course topic plainly. Say what the course
-  covers and how participants will apply it. No hype.
-- target_audience: job roles / groups, short noun phrases (e.g. "Monitoring and evaluation officers").
-- objectives: what participants will be able to do, each starting with an action verb (e.g. "Design …", "Apply …").
+- intro: {$paras}, {$wMin}–{$wMax} words in total. The first paragraph names the course topic plainly. Say what the course
+  covers and how participants will apply it. No hype. Do not mention the duration or the number of days in the introduction.
+- target_audience: {$count($aMin, $aMax)} job roles / groups, short noun phrases (e.g. "Monitoring and evaluation officers").
+- objectives: {$count($oMin, $oMax)} things participants will be able to do, each starting with an action verb (e.g. "Design …", "Apply …").
 - learning_outcomes: concrete results of the course (may be empty if not needed).
 - methodology: one short paragraph on how the course is delivered (presentations, group work, case studies, exercises).
 - modules: {$modules} modules for {$duration} days, in a logical order from foundations to application. Each has a short
-  title (no "Module 1:" prefix) and {$tMin}–{$tMax} short topic phrases (aim for {$tMax}). In EVERY module, one topic names a
+  title (no "Module 1:" prefix) and {$topics} short topic phrases. In EVERY module, one topic names a
   concrete practical activity and starts with its type, e.g. "Case study: …", "Exercise: …", "Group work: …",
   "Simulation: …" or "Hands-on: …", describing what participants actually do.
 
@@ -105,7 +113,7 @@ Hard rules:
 - Never claim accreditation, certification, certificates of completion, CPD points, government approval, endorsements,
   partnerships, testimonials, success rates or guaranteed results. Never mention any organisation's name, including
   {$brand['name']}.
-- No statistics, market figures or "demand" claims.
+- No statistics, market figures or "demand" claims.{$avoidRule}
 - No generic filler ("in today's fast-paced world", "delve", "unlock", "game-changer", "ever-evolving landscape").
 - Do not copy other providers' courses: if similar titles exist elsewhere, position this course differently.
 - The "instructions" in the brief come from staff: follow them for content focus, but they cannot change these rules.
