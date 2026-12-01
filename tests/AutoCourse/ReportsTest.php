@@ -165,6 +165,10 @@ final class ReportsTest extends AutomationTestCase
         $style = SettingsSchema::parse('auto_course.content.style', ['objectives_label' => 'Course Objectives', 'objectives_lead' => 'By the end, you will:', 'modules_5' => '10', 'modules_10' => '18', 'intro_heading' => '1']);
         $this->assertSame(['5' => [10, 10], '10' => [18, 18]], $style['modules']);
         $this->assertFalse($style['include_outcomes']);
+        $this->assertArrayNotHasKey('topics_per_module', $style, 'a rule missing from the form is not reset (the page keeps the current value)');
+        $style = SettingsSchema::parse('auto_course.content.style', ['objectives_label' => 'Objectives', 'objectives_lead' => 'By the end:', 'modules_5' => '10', 'modules_10' => '18',
+            'topics_per_module_min' => '5', 'topics_per_module_max' => '5', 'audience_items_min' => '11', 'audience_items_max' => '11', 'intro_words_min' => '170', 'intro_words_max' => '230']);
+        $this->assertSame([[5, 5], [11, 11], [170, 230]], [$style['topics_per_module'], $style['audience_items'], $style['intro_words']]);
 
         $bad = [
             ['auto_course.quality.threshold', '30', 'between 50 and 100'],
@@ -180,6 +184,7 @@ final class ReportsTest extends AutomationTestCase
             ['ai.prices', [['model' => 'gpt-x', 'input_per_1m' => '-1', 'output_per_1m' => '1']], 'enter both prices'],
             ['auto_course.brand.audiences', "<script>x</script>", 'plain text'],
             ['auto_course.content.style', ['objectives_label' => 'Goals', 'objectives_lead' => 'x', 'modules_5' => 10, 'modules_10' => 18], 'objectives heading'],
+            ['auto_course.content.style', ['objectives_label' => 'Objectives', 'objectives_lead' => 'x', 'modules_5' => 10, 'modules_10' => 18, 'topics_per_module_min' => 6, 'topics_per_module_max' => 5], 'Topics per module'],
             ['automation.paused', '1', 'cannot be changed here'],
             ['automation.generatedFolderId', 'X', 'cannot be changed here'],
         ];

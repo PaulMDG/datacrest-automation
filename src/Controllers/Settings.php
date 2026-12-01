@@ -66,6 +66,10 @@ class Settings extends AutomationController
                 }
                 $raw ??= in_array($type, ['bool'], true) ? '0' : ($type === 'areas' ? [] : '');
                 $value = SettingsSchema::parse($key, $raw, $areaIds);
+                if ($type === 'style') {
+                    // Keep every house-style rule the form does not show, instead of dropping it back to the default.
+                    $value = array_replace((array) $this->c->settings()->get($key), $value);
+                }
                 if (json_encode($value) !== json_encode($this->c->settings()->get($key))) {
                     $changes[$key] = $value;
                 }

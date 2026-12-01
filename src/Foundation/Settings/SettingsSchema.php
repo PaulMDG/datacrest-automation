@@ -69,6 +69,15 @@ final class SettingsSchema
      *
      * @param array<int, string> $areaIds existing facultyIDs (for "areas")
      */
+    /** House-style counts editable on the settings page: key => [lowest, highest, label]. */
+    public const STYLE_RANGES = [
+        'topics_per_module' => [1, 10, 'Topics per module'],
+        'audience_items'    => [1, 20, 'Target audience items'],
+        'objective_items'   => [1, 20, 'Objectives'],
+        'intro_paragraphs'  => [1, 5, 'Introduction paragraphs'],
+        'intro_words'       => [40, 800, 'Introduction words'],
+    ];
+
     public static function parse(string $key, mixed $raw, array $areaIds = []): mixed
     {
         [, $label, $type, $o] = self::FIELDS[$key] ?? throw new InvalidArgumentException("{$key} cannot be changed here.");
@@ -216,6 +225,17 @@ final class SettingsSchema
                         throw $bad("modules for {$d} days must be {$lo}–{$hi}.");
                     }
                     $s['modules'][$d] = [$n, $n];
+                }
+                // Counts and lengths (added 1 Dec 2026). A rule missing from the form is left as it is (see Settings::save).
+                foreach (self::STYLE_RANGES as $k => [$lo, $hi, $label]) {
+                    if (! isset($raw[$k . '_min'], $raw[$k . '_max'])) {
+                        continue;
+                    }
+                    [$a, $b] = [(int) $raw[$k . '_min'], (int) $raw[$k . '_max']];
+                    if ($a < $lo || $b > $hi || $a > $b) {
+                        throw $bad("{$label} must be from {$lo} to {$hi}, the first number not above the second.");
+                    }
+                    $s[$k] = [$a, $b];
                 }
 
                 return $s;

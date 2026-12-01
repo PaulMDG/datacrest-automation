@@ -90,6 +90,13 @@ $areaNames = $areas; // facultyID => name
                             <label class="checkbox-inline"><input type="checkbox" name="<?= $n ?>[include_outcomes]" value="1"<?= $st['include_outcomes'] ? ' checked' : '' ?>> Learning Outcomes section</label>
                             <label class="checkbox-inline"><input type="checkbox" name="<?= $n ?>[include_methodology]" value="1"<?= $st['include_methodology'] ? ' checked' : '' ?>> Training Methodology section</label>
                         </div>
+                        <div class="form-inline small" style="margin-top:4px">
+                            <?php foreach (\Datacrest\Automation\Foundation\Settings\SettingsSchema::STYLE_RANGES as $rk => [$rlo, $rhi, $rlabel]): $rv = (array) $st[$rk]; ?>
+                                <span style="white-space:nowrap;margin-right:10px"><?= esc($rlabel) ?>
+                                    <input type="number" min="<?= $rlo ?>" max="<?= $rhi ?>" name="<?= $n ?>[<?= $rk ?>_min]" value="<?= (int) $rv[0] ?>" class="form-control input-sm" style="width:65px">–<input type="number" min="<?= $rlo ?>" max="<?= $rhi ?>" name="<?= $n ?>[<?= $rk ?>_max]" value="<?= (int) $rv[1] ?>" class="form-control input-sm" style="width:65px"></span>
+                            <?php endforeach ?>
+                            <span class="help-block">Same number twice = exactly that many (e.g. 5–5 topics, 11–11 audience items).</span>
+                        </div>
                         <input name="<?= $n ?>[objectives_lead]" value="<?= esc((string) $st['objectives_lead'], 'attr') ?>" class="form-control input-sm" style="margin-top:4px" placeholder="Lead line above the objectives">
                     <?php endif ?>
                 </div>
