@@ -40,6 +40,8 @@ final class SettingsSchema
         'auto_course.quality.weights'               => ['Generation', 'Quality score weights (%)', 'weights', ['keys' => ['relevance', 'structure', 'practical', 'originality', 'writing', 'seo']]],
         'auto_course.specialist_topics'             => ['Generation', 'Specialist topics (one per line; never auto-approved)', 'lines', ['max_items' => 200, 'max_len' => 80]],
         'auto_course.content.style'                 => ['Generation', 'House style', 'style', []],
+        'auto_course.content.avoid_words'           => ['Generation', 'Words never used in course content (one per line, e.g. Kenya)', 'lines', ['max_items' => 30, 'max_len' => 60]],
+        'auto_course.title_list.enabled'            => ['Generation', 'Start titles from the Title list automatically', 'bool', []],
         'auto_course.brand.writing_guidelines'      => ['Brand', 'Writing guidelines (sent to the AI)', 'text', ['max_len' => 4000]],
         'auto_course.brand.audiences'               => ['Brand', 'Typical audiences (one per line)', 'lines', ['max_items' => 30, 'max_len' => 120]],
         'auto_course.brand.priority_industries'     => ['Brand', 'Priority industries (one per line)', 'lines', ['max_items' => 30, 'max_len' => 120]],
