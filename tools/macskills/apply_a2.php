@@ -1,6 +1,8 @@
 <?php
 // A2 (Macskills importer change for AUTO_COURSE), applied to ONE site copy: php apply_a2.php <site-root>
 // Each replacement must match exactly once, or nothing is written. Backups: *.pre-automation next to each file.
+// Every file and its folder must be writable, and every backup is made before any file is changed. If a write still
+// fails, the files already changed are put back from their backups and the tool exits non-zero (exit 4 or 5).
 $root = rtrim($argv[1] ?? '', '/');
 if ($root === '' || ! is_file("$root/app/Libraries/CourseImporter.php")) { fwrite(STDERR, "usage: php apply_a2.php <site-root>\n"); exit(1); }
 
@@ -83,7 +85,8 @@ PHP],
 
 $new = [];
 foreach ($edits as $rel => $pairs) {
-    $src = file_get_contents("$root/$rel");
+    $src = @file_get_contents("$root/$rel");
+    if ($src === false) { fwrite(STDERR, "$rel: cannot be read\nNothing was written.\n"); exit(4); }
     if (str_contains($src, 'extraFolderIds')) { fwrite(STDERR, "$rel already has extraFolderIds: nothing changed\n"); exit(2); }
     foreach ($pairs as [$old, $rep]) {
         $n = substr_count($src, $old);
@@ -92,8 +95,31 @@ foreach ($edits as $rel => $pairs) {
     }
     $new[$rel] = $src;
 }
-foreach ($new as $rel => $src) {
-    copy("$root/$rel", "$root/$rel.pre-automation");
-    file_put_contents("$root/$rel", $src);
-    echo "patched $rel\n";
+// 1. Pre-flight: every file and every backup location must be writable, before anything is touched.
+$problems = [];
+foreach (array_keys($new) as $rel) {
+    if (! is_writable("$root/$rel")) { $problems[] = "$rel is not writable by " . (function_exists('posix_geteuid') ? (posix_getpwuid(posix_geteuid())['name'] ?? 'this user') : 'this user'); }
+    if (! is_writable(dirname("$root/$rel"))) { $problems[] = dirname($rel) . '/ is not writable (needed for the .pre-automation backup)'; }
 }
+if ($problems !== []) { fwrite(STDERR, implode("\n", $problems) . "\nNothing was written.\n"); exit(4); }
+
+// 2. Back up every file before changing any.
+foreach (array_keys($new) as $rel) {
+    if (! @copy("$root/$rel", "$root/$rel.pre-automation")) { fwrite(STDERR, "$rel: backup to $rel.pre-automation failed\nNothing was patched.\n"); exit(4); }
+}
+
+// 3. Write; on any failure put back what was already changed.
+$done = [];
+foreach ($new as $rel => $src) {
+    if (@file_put_contents("$root/$rel", $src) !== strlen($src)) {
+        $done[] = $rel; // it may be half-written: restore it too
+        foreach ($done as $r) {
+            $ok = @copy("$root/$r.pre-automation", "$root/$r");
+            fwrite(STDERR, ($ok ? "restored " : "COULD NOT RESTORE ") . "$r from $r.pre-automation\n");
+        }
+        fwrite(STDERR, "$rel: write FAILED; A2 is NOT applied.\n");
+        exit(5);
+    }
+    $done[] = $rel;
+}
+foreach ($done as $rel) { echo "patched $rel\n"; }
