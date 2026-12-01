@@ -21,7 +21,10 @@ use Throwable;
 final class TitleList
 {
     public const SOURCES  = ['client_request' => 'Client request', 'industry' => 'Experience in the industry', 'other' => 'Other'];
-    public const MAX_LINES = 200;
+    public const MAX_LINES = 1000;
+
+    /** Seconds one "Add" may spend on full checks; titles beyond it are fully checked when they start (the proxy cuts at ~100 s). */
+    public float $checkBudget = 40.0;
 
     public function __construct(
         private readonly BaseConnection $db,
@@ -74,7 +77,7 @@ final class TitleList
     }
 
     /**
-     * @return array{added: int, skipped: list<array{title: string, reason: string}>, queued: int}
+     * @return array{added: int, skipped: list<array{title: string, reason: string}>, queued: int, unchecked: int}
      */
     public function add(string $text, int $areaId, int $duration, string $source, string $note, Actor $actor): array
     {
@@ -85,14 +88,16 @@ final class TitleList
             throw new InvalidArgumentException('Paste at least one course title, one per line.');
         }
         if (count($lines) > self::MAX_LINES) {
-            throw new InvalidArgumentException('At most ' . self::MAX_LINES . ' titles at a time.');
+            throw new InvalidArgumentException('At most ' . number_format(self::MAX_LINES) . ' titles at a time.');
         }
 
         $batch   = Util::uuid();
         $now     = $this->clock->sql();
         $seen    = [];
         $added   = 0;
-        $skipped = [];
+        $skipped   = [];
+        $unchecked = 0;
+        $deadline  = microtime(true) + $this->checkBudget;
         foreach ($lines as $l) {
             $title  = $l['title'];
             $norm   = mb_substr(TitleText::normalise($title), 0, 255);
@@ -103,12 +108,14 @@ final class TitleList
                 $reason = 'twice in this list';
             } elseif ($this->waitingOrQueued($norm)) {
                 $reason = 'already in the title list';
-            } else {
+            } elseif (microtime(true) < $deadline || $unchecked === 0 && $added === 0 && $skipped === []) {
                 $chk = $this->generations->checkDirect(['title' => $title, 'area_id' => $areaId, 'duration' => $l['duration'],
                     'audience' => '', 'instructions' => $note], false);
                 if (! $chk['ok']) {
                     $reason = implode('; ', $chk['problems']);
                 }
+            } else {
+                $unchecked++; // waits; the same checks run when it starts (createDirect), and a failing title is marked "Not added" then
             }
             $seen[$norm] = true;
             $this->db->table('course_title_requests')->insert([
@@ -124,9 +131,12 @@ final class TitleList
             }
         }
         $this->audit->log($actor, 'generation.title_list_added', 'title_list', null, null,
-            ['batch' => $batch, 'added' => $added, 'skipped' => count($skipped), 'area_id' => $areaId, 'source' => $source]);
+            ['batch' => $batch, 'added' => $added, 'skipped' => count($skipped), 'unchecked' => $unchecked, 'area_id' => $areaId, 'source' => $source]);
 
-        return ['added' => $added, 'skipped' => $skipped, 'queued' => $added > 0 ? $this->feed()['queued'] : 0];
+        // Start the first titles now only when the checks finished within the time limit; otherwise the worker starts them within a minute.
+        $queued = $added > 0 && $unchecked === 0 && microtime(true) < $deadline ? $this->feed()['queued'] : 0;
+
+        return ['added' => $added, 'skipped' => $skipped, 'queued' => $queued, 'unchecked' => $unchecked];
     }
 
     /**

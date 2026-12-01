@@ -117,6 +117,29 @@ final class TitleListTest extends AutomationTestCase
         $this->assertContains(74, $this->s->analysis()->pickGapAreas(10, [74]), 'unless it is a priority area');
     }
 
+    public function testTitlesBeyondTheTimeLimitWaitAndAreCheckedWhenTheyStart(): void
+    {
+        $this->c->settings()->set('auto_course.limits.generations_per_day', 0, Actor::cli());
+        $list = $this->s->titleList();
+        $list->checkBudget = 0.0;
+        $r = $list->add("Ripple Effects Mapping\nMonitoring and Evaluation\nMost Significant Change Technique\nRipple effects mapping", 10, 5, 'client_request', '', Actor::user(1));
+        $this->assertSame(['added' => 3, 'unchecked' => 2], ['added' => $r['added'], 'unchecked' => $r['unchecked']], 'first title fully checked, the rest wait');
+        $this->assertSame('twice in this list', $r['skipped'][0]['reason'], 'the quick checks still run on every line');
+
+        $this->c->settings()->set('auto_course.limits.generations_per_day', 10, Actor::cli());
+        $f = $list->feed();
+        $this->assertSame(['queued' => 2, 'skipped' => 1, 'waiting' => 0], $f);
+        $this->assertStringContainsString('existing course', (string) $this->db->table('course_title_requests')
+            ->where('title', 'Monitoring and Evaluation Training Course')->get()->getRow('reason'));
+    }
+
+    public function testUpToAThousandTitles(): void
+    {
+        $this->assertSame(1000, TitleList::MAX_LINES);
+        $this->expectExceptionMessage('At most 1,000 titles');
+        $this->s->titleList()->add(implode("\n", array_map(static fn ($i) => "Topic {$i}", range(1, 1001))), 10, 5, 'other', '', Actor::user(1));
+    }
+
     public function testEmptyOrTooLongListsAreRefused(): void
     {
         $this->expectException(InvalidArgumentException::class);

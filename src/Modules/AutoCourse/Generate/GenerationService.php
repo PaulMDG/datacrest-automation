@@ -162,7 +162,7 @@ class GenerationService
         ];
         $problems = ItemPolicy::problems(['title' => $input['title'], 'duration' => $input['duration'], 'concept' => '', 'reason' => '', 'gap' => '',
             'target_audience' => $input['audience'], 'outcomes' => [$input['instructions']]], array_map('intval', (array) $this->settings->get('auto_course.durations', [5, 10])));
-        if (! isset($this->analysis->areaNames()[$input['area_id']])) {
+        if (! isset($this->areaNames()[$input['area_id']])) {
             $problems[] = 'choose an existing training area';
         } elseif (in_array($input['area_id'], array_map('intval', (array) $this->settings->get('auto_course.avoid_areas', [])), true)) {
             $problems[] = 'this area is on the brand\'s "avoid" list';
@@ -710,7 +710,7 @@ class GenerationService
         }
 
         $val = $this->validator->validate($content, $style, ['area_id' => (int) $gen['area_id'],
-            'valid_area_ids' => array_keys($this->analysis->areaNames()), 'generation_id' => (int) $gen['id'],
+            'valid_area_ids' => array_keys($this->areaNames()), 'generation_id' => (int) $gen['id'],
             'recommendation_id' => $gen['recommendation_id'] ? (int) $gen['recommendation_id'] : null], $review);
         $this->db->table('course_validation_results')->insert([
             'generation_id' => $gen['id'], 'version_no' => $gen['current_version'], 'mandatory' => Util::json($val['mandatory']),
@@ -762,7 +762,7 @@ class GenerationService
 
         return [
             'title'        => $gen['title'],
-            'area'         => $this->analysis->areaNames()[(int) $gen['area_id']] ?? '',
+            'area'         => $this->areaNames()[(int) $gen['area_id']] ?? '',
             'duration'     => (int) $gen['duration'],
             'audience'     => (string) ($gen['audience_hint'] ?? $rec['target_audience'] ?? ''),
             'industry'     => (string) ($rec['industry'] ?? ''),
@@ -810,6 +810,20 @@ class GenerationService
             [$this->brandCode, sha1(implode(' ', TitleText::tokens($title)))])->getRow()->id ?? null;
 
         return $id ? (int) $id : null;
+    }
+
+    private ?array $areaNamesMemo = null;
+    private float $areaNamesAt   = 0.0;
+
+    /** The site's training areas, read at most every 30 s (a long Title list checks hundreds of titles in one request). */
+    private function areaNames(): array
+    {
+        if ($this->areaNamesMemo === null || microtime(true) - $this->areaNamesAt > 30) {
+            $this->areaNamesMemo = $this->analysis->areaNames();
+            $this->areaNamesAt   = microtime(true);
+        }
+
+        return $this->areaNamesMemo;
     }
 
     /** Courses that can still be started today under auto_course.limits.generations_per_day. */
