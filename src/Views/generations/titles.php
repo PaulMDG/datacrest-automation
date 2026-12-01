@@ -16,7 +16,7 @@ $lbl = ['waiting' => ['Waiting', 'default'], 'starting' => ['Starting', 'primary
     <?php if (! $enabled): ?><div class="alert alert-warning">Starting titles from this list is switched off (setting auto_course.title_list.enabled). Titles can be added and wait.</div><?php endif ?>
     <form method="post" action="<?= site_url($base) ?>">
         <?= csrf_field() ?>
-        <div class="form-group"><label>Course titles (one per line, up to 200)</label>
+        <div class="form-group"><label>Course titles (one per line, up to 1,000)</label>
             <textarea name="titles" class="form-control" rows="10" required placeholder="Outcome Harvesting for NGO Programmes&#10;Climate Finance Proposal Writing | 10&#10;Data Analysis with Power BI Training Course"><?= esc($o('titles')) ?></textarea></div>
         <div class="form-group"><label>Training area (for all titles in this list)</label><select name="area_id" class="form-control" required>
             <option value="">Choose…</option>

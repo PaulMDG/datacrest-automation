@@ -39,11 +39,12 @@ class TitleList extends AutomationController
         try {
             $this->c->gate()->assert(GenerationService::MODULE, $this->userId(), 'auto_course.generate');
             $r = $this->s->titleList()->add($in['titles'], $in['area_id'], $in['duration'], $in['source'], $in['note'], $this->actor());
-            $msg = "{$r['added']} title(s) added to the list" . ($r['queued'] ? ", {$r['queued']} started now" : '') . '.'
+            $msg = number_format($r['added']) . ' title(s) added to the list' . ($r['queued'] ? ", {$r['queued']} started now" : '') . '.'
+                . ($r['unchecked'] ? ' ' . number_format($r['unchecked']) . ' of them are checked against existing courses when they start (time limit of one page); the first ones start within a minute.' : '')
                 . ($r['skipped'] ? ' ' . count($r['skipped']) . ' could not be added (see below).' : '');
 
             return redirect()->to(site_url(self::BASE))->with($r['added'] ? 'success' : 'warning', $msg)
-                ->with('title_list_skipped', array_slice($r['skipped'], 0, 200));
+                ->with('title_list_skipped', array_slice($r['skipped'], 0, 300));
         } catch (Throwable $e) {
             return redirect()->to(site_url(self::BASE))->with('error', $this->safe($e))->with('title_list_old', $in);
         }
