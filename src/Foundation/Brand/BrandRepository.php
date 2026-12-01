@@ -10,7 +10,8 @@ use RuntimeException;
 /** Loads/synchronises the single brand row for this install from the site's configuration. */
 class BrandRepository
 {
-    public const SCHEDULERS = ['schedulekeeper', 'coursescheduler'];
+    /** SFA: schedulekeeper; DA: coursescheduler; Macskills .com: comcentres; Macskills .org: nairobiweekly. */
+    public const SCHEDULERS = ['schedulekeeper', 'coursescheduler', 'comcentres', 'nairobiweekly'];
 
     public function __construct(
         private readonly BaseConnection $db,

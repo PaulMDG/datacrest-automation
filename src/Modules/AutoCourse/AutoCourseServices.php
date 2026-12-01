@@ -213,17 +213,39 @@ final class AutoCourseServices
         };
     }
 
-    /** The same scheduler call the importer makes (SFA: ScheduleKeeper, 9 cities; DA: CourseScheduler, Nairobi). */
+    /**
+     * The same scheduler call the importer makes: SFA ScheduleKeeper (9 cities); DA CourseScheduler (Nairobi);
+     * Macskills .com ComSchedules (5 centres, ScheduleRules); Macskills .org NairobiSchedules (Nairobi, every Monday).
+     * Fees always come from the site's own rules, never from AI output.
+     */
     private function siteScheduler(): Closure
     {
-        $which = strtolower($this->c->config->scheduler);
+        return self::schedulerFor($this->c->config->scheduler);
+    }
+
+    /** @return Closure(int, string, int): int dates added for (courseId, slug, days) */
+    public static function schedulerFor(string $scheduler): Closure
+    {
+        $which = strtolower($scheduler);
 
         return static function (int $courseId, string $slug, int $days) use ($which): int {
             return match ($which) {
                 'schedulekeeper'  => (int) (\App\Libraries\ScheduleKeeper::scheduleNewCourse($courseId, $slug, $days, null, 0)['added'] ?? 0),
                 'coursescheduler' => (int) \App\Libraries\CourseScheduler::scheduleCourse($courseId, $slug, $days, 0),
-                default           => throw new \RuntimeException('automation.scheduler is not set (schedulekeeper or coursescheduler).'),
+                'comcentres'      => (int) \App\Services\ComSchedules::create($courseId, $days, 0),
+                'nairobiweekly'   => self::nairobiWeekly($courseId, $days),
+                default           => throw new \RuntimeException('automation.scheduler is not set (schedulekeeper, coursescheduler, comcentres or nairobiweekly).'),
             };
         };
+    }
+
+    private static function nairobiWeekly(int $courseId, int $days): int
+    {
+        $r = \App\Services\NairobiSchedules::create($courseId, $days, (float) \App\Services\NairobiSchedules::feeFor($days), 0, 0);
+        if (! empty($r['error'])) {
+            throw new \RuntimeException('NairobiSchedules: ' . $r['error']);
+        }
+
+        return (int) ($r['created'] ?? 0);
     }
 }
