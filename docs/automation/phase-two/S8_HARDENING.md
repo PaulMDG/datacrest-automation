@@ -1,6 +1,6 @@
 # S8 — hardening (1 Dec 2026)
 
-Branch `s8-hardening` (from `main`, with the live line merged in). Full suite 208/208 OK (1 Dec). **Not live yet.**
+Branch `s8-hardening` (from `main`, with the live line merged in). Full suite 208/208 OK (1 Dec). **LIVE on both sites since 1 Dec 2026 09:46 UTC** (release `2026-12-01e`, owner approved "Yes, push to live").
 
 ## Security pass (AI courses + SEO, all admin pages and actions)
 | Area | Checked | Result |
@@ -37,3 +37,11 @@ and for MacSkills comes from one line. All older milestone branches are containe
 ## Documents
 - [RUNBOOK.md](../RUNBOOK.md) (new): cron jobs, health, pausing, releasing, rollback, page cache, logs, server notes.
 - [ADMIN_GUIDE.md](../ADMIN_GUIDE.md): Title list, house style, SEO pages (issues, duplicates, bulk, changes and undo), page bars.
+
+## Go-live — 1 Dec 2026 (times UTC)
+| Time | Step |
+|---|---|
+| 09:46 | Backup `/root/automation-backups/s8-golive-202612010946/` (automation_settings of both sites) + `rollback.sh`. Tag `release-2026-12-01e` (f246206), worktree, `current` → `2026-12-01e`, `php-fpm8.5 -t`, reload. |
+| 09:47 | 13 module pages × 2 sites 200 for user #4; settings 302 logged out; home 200. Settings → House style shows every rule (topics 5–5 …), "Words never used" = Kenya, the Title list switch. Stored house style unchanged on both sites. Health 10 OK each. No new errors. |
+
+**Rollback:** `rollback.sh` (points `current` back to `2026-12-01d` and reloads PHP). `main` now equals this release.
