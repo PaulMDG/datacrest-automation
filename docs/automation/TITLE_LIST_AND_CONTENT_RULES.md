@@ -1,6 +1,6 @@
 # AUTO_COURSE — content rules (1 Dec 2026) and the title list
 
-**Status:** content rules set on live (settings only) 1 Dec 2026; code built and tried on the isolated SFA staging copy. **Not live yet.**
+**Status:** content rules set on live (settings only) 1 Dec 2026; **code LIVE on both sites since 1 Dec 2026 07:34 UTC** (release `2026-12-01c`, owner approved "Yes, push to live").
 Branch `auto-course-title-list`.
 
 ## 1. Content rules requested by the owner (1 Dec 2026)
@@ -50,3 +50,14 @@ nothing starts while paused; empty list refused. `GenerationTest`: `intro_no_dur
 New release + `automation:install` on both sites (creates the one new table), `php-fpm8.5 -t` + reload, then
 `automation:setting set auto_course.content.avoid_words '["Kenya"]'` on both sites. Rollback: point `current` back to the previous release
 and reload (the new table can stay; it is unused by the old code).
+
+## Go-live — 1 Dec 2026 (times UTC)
+| Time | Step |
+|---|---|
+| 07:34 | Backup `/root/automation-backups/titlelist-golive-202612010734/` (automation_settings + migrations of both sites) + `rollback.sh`. Tag `release-2026-12-01c` (f276b5c), worktree, `current` → `2026-12-01c`, `php-fpm8.5 -t`, reload. |
+| 07:34 | `automation:install` on both sites: `course_title_requests` created (migration batch 7). `auto_course.content.avoid_words` = ["Kenya"] on both. Both modules ON and running. |
+| 07:35–07:37 | Title list, Generated courses, Write a specific course, Overview, SEO (and SFA bulk) pages 200 for user #4 on both sites; title list 302 when logged out; home pages 200. Room today: SFA 9, DA 10. Health OK (30 tables). No new errors after the switch (only the usual bot URLs). |
+
+Unrelated, noted: MySQL was restarted by unattended-upgrades at 06:05:50 UTC (libevent update), about 4 s; DA logged ~190 "Unable to connect" errors then.
+
+**Rollback:** `rollback.sh` in the backup folder (points `current` back to `2026-12-01b` and reloads PHP). The new table and setting can stay.
