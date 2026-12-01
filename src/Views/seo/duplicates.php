@@ -46,8 +46,5 @@ $qs = static fn (array $over) => '?' . http_build_query(array_filter($over + $f,
                 <td><?= esc($st[$g['status']] ?? $g['status']) ?><?= $g['decision'] ? ' · ' . esc($g['decision']) : '' ?></td></tr>
         <?php endforeach ?>
     </table>
-    <?php if ($res['total'] > 50): ?>
-        <ul class="pager"><?php if ($pageNo > 1): ?><li><a href="<?= $qs(['page' => $pageNo - 1]) ?>">Previous</a></li><?php endif ?>
-            <?php if ($pageNo * 50 < $res['total']): ?><li><a href="<?= $qs(['page' => $pageNo + 1]) ?>">Next</a></li><?php endif ?></ul>
-    <?php endif ?>
+    <?= view('Datacrest\\Automation\\Views\\_pager', ['total' => $res['total'], 'page' => $pageNo, 'per' => 50, 'params' => $f]) ?>
 </div>

@@ -31,6 +31,5 @@ $qs = static fn (array $extra) => http_build_query(array_filter($extra + ['from'
         <?php if (! $res['rows']): ?><tr><td colspan="8" class="text-muted">Nothing published in this period.</td></tr><?php endif ?>
         </tbody>
     </table>
-    <?php if ($res['total'] > $page * 50): ?><a class="btn btn-default btn-sm" href="?<?= $qs(['page' => $page + 1]) ?>">Next page</a><?php endif ?>
-    <?php if ($page > 1): ?><a class="btn btn-default btn-sm" href="?<?= $qs(['page' => $page - 1]) ?>">Previous page</a><?php endif ?>
+    <?= view('Datacrest\\Automation\\Views\\_pager', ['total' => $res['total'], 'page' => $page, 'per' => 50, 'params' => ['from' => $res['from'], 'to' => $res['to'], 'area_id' => $filters['area_id'], 'q' => $filters['q']]]) ?>
 </div>

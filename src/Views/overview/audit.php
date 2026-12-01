@@ -38,6 +38,5 @@ $j  = static function (?string $json): string {
         <?php endforeach ?>
         </tbody>
     </table>
-    <?php if ($res['total'] > $page * 50): ?><a class="btn btn-default btn-sm" href="?<?= $qs(['page' => $page + 1]) ?>">Older</a><?php endif ?>
-    <?php if ($page > 1): ?><a class="btn btn-default btn-sm" href="?<?= $qs(['page' => $page - 1]) ?>">Newer</a><?php endif ?>
+    <?= view('Datacrest\\Automation\\Views\\_pager', ['total' => $res['total'], 'page' => $page, 'per' => 50, 'params' => $filters + ['from' => $res['from'], 'to' => $res['to']]]) ?>
 </div>

@@ -189,7 +189,7 @@ final class TitleList
     }
 
     /** @return list<array> newest first, with the generated course's status */
-    public function rows(string $status = '', int $limit = 300): array
+    public function rows(string $status = '', int $limit = 50, int $offset = 0): array
     {
         $b = $this->db->table('course_title_requests t')
             ->select('t.*, g.status AS gen_status, g.course_id')
@@ -199,7 +199,7 @@ final class TitleList
             $b->where('t.status', $status);
         }
 
-        return $b->orderBy('t.id', 'DESC')->limit($limit)->get()->getResultArray();
+        return $b->orderBy('t.id', 'DESC')->limit($limit, $offset)->get()->getResultArray();
     }
 
     /** @return array<string, int> */

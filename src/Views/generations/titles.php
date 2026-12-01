@@ -67,5 +67,6 @@ $lbl = ['waiting' => ['Waiting', 'default'], 'starting' => ['Starting', 'primary
         <?php endforeach ?>
         </tbody>
     </table>
+    <?= view('Datacrest\\Automation\\Views\\_pager', ['total' => $total, 'page' => $pageNo, 'per' => 50, 'params' => ['status' => $status]]) ?>
 </div>
 </div></div>

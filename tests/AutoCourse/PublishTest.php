@@ -77,6 +77,17 @@ final class PublishTest extends AutomationTestCase
         parent::tearDown();
     }
 
+    public function testFileNameKeepsTheWholeTitle(): void
+    {
+        $p     = $this->s->publisher();
+        $title = 'International Trade Policy and Structural Economic Transformation Training Course';
+        $this->assertSame('AC-SFA-3-international-trade-policy-and-structural-economic-transformation-training-course.docx',
+            $p->fileName(['id' => 3, 'title' => $title]), 'not cut at 80 characters any more');
+        $long = $p->fileName(['id' => 4, 'title' => str_repeat('Monitoring Evaluation Learning ', 12) . 'Training Course']);
+        $this->assertLessThanOrEqual(strlen('AC-SFA-4-.docx') + 180, strlen($long));
+        $this->assertMatchesRegularExpression('/-(monitoring|evaluation|learning)\.docx$/', $long, 'an extreme title is cut at a word boundary');
+    }
+
     private function useFakes(array $scanned, bool $autoPost = true): void
     {
         $this->s->useFakes($this->drive, $this->sheet, new ImporterBridge($this->db, 'SHEET1', $scanned, $autoPost),

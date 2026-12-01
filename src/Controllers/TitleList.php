@@ -16,9 +16,13 @@ class TitleList extends AutomationController
     {
         $list   = $this->s->titleList();
         $status = (string) $this->request->getGet('status');
+        $status = in_array($status, ['waiting', 'queued', 'skipped', 'removed'], true) ? $status : '';
+        $page   = max(1, (int) $this->request->getGet('page'));
+        $counts = $list->counts();
 
         return $this->page('generations\titles', [
-            'rows' => $list->rows(in_array($status, ['waiting', 'queued', 'skipped', 'removed'], true) ? $status : ''), 'counts' => $list->counts(),
+            'rows' => $list->rows($status, 50, ($page - 1) * 50), 'counts' => $counts, 'pageNo' => $page,
+            'total' => $status === '' ? array_sum($counts) : (int) ($counts[$status] ?? 0),
             'status' => $status, 'areas' => $this->s->analysis()->areas(), 'areaNames' => $this->s->analysis()->areaNames(),
             'durations' => $this->s->recommendations()->durations(), 'sources' => Titles::SOURCES, 'genLabels' => GenerationService::LABELS,
             'room' => $this->s->generations()->roomToday(), 'perDay' => (int) $this->c->settings()->get('auto_course.limits.generations_per_day', 10),
