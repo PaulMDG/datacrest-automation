@@ -12,8 +12,8 @@ use Datacrest\Automation\Modules\AutoCourse\Content\ContentStyle;
  */
 final class GeneratePrompt
 {
-    public const VERSION        = 'generate.v4';
-    public const REVISE_VERSION = 'revise.v4';
+    public const VERSION        = 'generate.v5';
+    public const REVISE_VERSION = 'revise.v5';
     public const TASK           = 'auto_course.generate';
     public const REVISE_TASK    = 'auto_course.revise';
 
@@ -78,6 +78,10 @@ final class GeneratePrompt
         [$aMin, $aMax] = $style->range('audience_items');
         [$oMin, $oMax] = $style->range('objective_items');
         $paras         = $pMin === $pMax ? "exactly {$pMin} paragraphs" : "{$pMin}–{$pMax} paragraphs";
+        // Per paragraph, aiming at the upper half of the range: models under-count words, so a total alone came out ~40% short.
+        $perLo         = (int) ceil(($wMin + $wMax) / 2 / max(1, $pMax));
+        $perHi         = max($perLo, (int) floor($wMax / max(1, $pMax)));
+        $sentences     = max(4, (int) round($perLo / 20));
         $count         = static fn (int $a, int $b): string => $a === $b ? "exactly {$a}" : "{$a}–{$b}";
         $topics        = $tMin === $tMax ? "exactly {$tMin}" : "{$tMin}–{$tMax} (aim for {$tMax})";
         $avoid         = array_values(array_filter(array_map('strval', $brand['avoid_words'] ?? []), 'strlen'));
@@ -90,7 +94,8 @@ NGOs, international development organisations, companies, research institutions 
 Write the course body for the brief. The title, training area and duration ({$duration} days) are fixed — do not change them.
 
 Structure:
-- intro: {$paras}, {$wMin}–{$wMax} words in total. The first paragraph names the course topic plainly. Say what the course
+- intro: {$paras}. EACH paragraph is {$perLo}–{$perHi} words: at least {$sentences} full sentences of 15–25 words
+  ({$wMin}–{$wMax} words in total; shorter introductions are rejected). The first paragraph names the course topic plainly. Say what the course
   covers and how participants will apply it. No hype. Do not mention the duration or the number of days in the introduction.
 - target_audience: {$count($aMin, $aMax)} job roles / groups, short noun phrases (e.g. "Monitoring and evaluation officers").
 - objectives: {$count($oMin, $oMax)} things participants will be able to do, each starting with an action verb (e.g. "Design …", "Apply …").
@@ -105,7 +110,7 @@ Length limits (an answer that breaks one is rejected, so stay well inside them):
 - Module title: at most 100 characters.
 - Each topic: a short phrase of 3–12 words, at most 110 characters. A phrase, not a sentence; no full stop.
 - Each target_audience item: at most 140 characters. Each objective / learning outcome: at most 180 characters.
-- Each intro paragraph: at most 1,100 characters. Methodology: at most 800 characters.
+- Each intro paragraph: at most 1,100 characters (and at least {$perLo} words). Methodology: at most 800 characters.
 
 Hard rules:
 - Plain text only: no HTML, no Markdown, no bullet characters, no numbering inside strings.
