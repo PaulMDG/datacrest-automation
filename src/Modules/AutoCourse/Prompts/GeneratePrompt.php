@@ -12,8 +12,8 @@ use Datacrest\Automation\Modules\AutoCourse\Content\ContentStyle;
  */
 final class GeneratePrompt
 {
-    public const VERSION        = 'generate.v5';
-    public const REVISE_VERSION = 'revise.v5';
+    public const VERSION        = 'generate.v6';
+    public const REVISE_VERSION = 'revise.v6';
     public const TASK           = 'auto_course.generate';
     public const REVISE_TASK    = 'auto_course.revise';
 
@@ -79,8 +79,9 @@ final class GeneratePrompt
         [$oMin, $oMax] = $style->range('objective_items');
         $paras         = $pMin === $pMax ? "exactly {$pMin} paragraphs" : "{$pMin}–{$pMax} paragraphs";
         // Per paragraph, aiming at the upper half of the range: models under-count words, so a total alone came out ~40% short.
-        $perLo         = (int) ceil(($wMin + $wMax) / 2 / max(1, $pMax));
-        $perHi         = max($perLo, (int) floor($wMax / max(1, $pMax)));
+        // Measured 2 Dec 2026: asked for 100–115, gpt-4o wrote a median of 166 in total; so ask ~10 words above the middle.
+        $perLo         = (int) ceil(($wMin + $wMax) / 2 / max(1, $pMax)) + 10;
+        $perHi         = $perLo + 10;
         $sentences     = max(4, (int) round($perLo / 20));
         $count         = static fn (int $a, int $b): string => $a === $b ? "exactly {$a}" : "{$a}–{$b}";
         $topics        = $tMin === $tMax ? "exactly {$tMin}" : "{$tMin}–{$tMax} (aim for {$tMax})";
