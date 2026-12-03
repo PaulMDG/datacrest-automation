@@ -1,6 +1,6 @@
 # Title list: duplicates, repeated clicks, subject wording (3 Dec 2026)
 
-Branch `title-list-duplicates` (from release `2026-12-02b`). Full suite 219/219 OK (3 Dec).
+**LIVE on both sites since 3 Dec 2026 10:19 UTC** (release `2026-12-03a`, owner approved "Yes, push to live"). Branch `title-list-duplicates` (from release `2026-12-02b`). Full suite 219/219 OK (3 Dec).
 
 ## Why
 On 3 Dec 07:20 UTC the same 500-title list (Trade and Trade Policy) was sent twice, 45 s apart. The second copy was correctly
@@ -31,3 +31,12 @@ Same 4-line list posted twice: second refused, 4 rows only. Re-sent 10 min later
 ## Go-live plan (needs approval)
 Release only, no migration. Data: SFA's 501 rows of 3 Dec with reason "already in the title list" → status `duplicate`
 (backup of `course_title_requests` first; undo = restore). The 2 refused titles (transit guarantee, accreditation) can then be re-added.
+
+## Go-live — 3 Dec 2026 (times UTC)
+| Time | Step |
+|---|---|
+| 10:19 | Backup `/root/automation-backups/titledup-golive-202612031019/` (`course_title_requests` of both sites) + `rollback.sh`. Tag `release-2026-12-03a` (066394a), worktree, `current` → `2026-12-03a`, `php-fpm8.5 -t`, reload. |
+| 10:20 | SFA: 499 rows "already in the title list" → `duplicate` (DA: none). SFA list: Waiting 297, Started 399, Not added 5, Already in the list 499. |
+| 10:21 | 7 module pages × 2 sites 200 for user #4, logged out 302, home 200; duplicate rows show their original. Health OK (queue empty, worker running). No new errors. |
+
+**Rollback:** `rollback.sh` (release `2026-12-02b`, reload, duplicate rows back to "skipped").
