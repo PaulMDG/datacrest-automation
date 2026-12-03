@@ -1,6 +1,6 @@
 # Rectifying the Title list, and AI edits of courses on the website (3 Dec 2026)
 
-Branch `rectify-ai-edit` (from release `2026-12-03a`). Full suite 223/223 OK (3 Dec). Owner's request: "Create an option of rectifying errors: clear duplication,
+**LIVE on both sites since 3 Dec 2026 11:36 UTC** (release `2026-12-03b`, owner approved "Yes, push to live"). Branch `rectify-ai-edit` (from release `2026-12-03a`). Full suite 223/223 OK (3 Dec). Owner's request: "Create an option of rectifying errors: clear duplication,
 edit long titles, add sort by, and bulk rectification. Also AI-edit course details if need be (e.g. course 30349)."
 
 ## 1. Title list (AI courses → Title list)
@@ -43,3 +43,11 @@ introduction range (Settings → House style) so every new course is shorter.
 Course page shows "Edit with AI" for a published course; request queued (job `auto_course.live_edit`, no AI key on staging, so not run).
 Generated courses: checkboxes on published rows, filter + sort pages 200. Title list: a skipped title fixed (moved to area 72 → it was
 a duplicate there), ticked titles set to 10 days and checked again (one now waiting, one still matching an existing course), 3 duplicates cleared.
+
+## Go-live — 3 Dec 2026 (times UTC)
+| Time | Step |
+|---|---|
+| 11:36 | Backup `/root/automation-backups/aiedit-golive-202612031136/` (`course_title_requests` + `automation_settings`, both sites) + `rollback.sh`. Tag `release-2026-12-03b` (6eadfdb), worktree, `current` → `2026-12-03b`, `php-fpm8.5 -t`, reload. `automation:install` on SFA and DA: `course_live_edits` created (31 tables). |
+| 11:37 | 8 module pages × 2 sites 200 for user #4 (Title list with sort/search/duplicate tab, Generated courses with "House style not met" + sort, a published course with "Edit with AI"); logged out 302; home 200. Health OK, queue empty, worker running. No new errors. No AI edit run on live yet (owner's first use). |
+
+**Rollback:** `rollback.sh` (release `2026-12-03a`, reload). The table stays; undo any applied AI edits from their course pages first.
