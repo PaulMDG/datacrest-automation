@@ -162,6 +162,10 @@ class GenerationService
         ];
         $problems = ItemPolicy::problems(['title' => $input['title'], 'duration' => $input['duration'], 'concept' => '', 'reason' => '', 'gap' => '',
             'target_audience' => $input['audience'], 'outcomes' => [$input['instructions']]], array_map('intval', (array) $this->settings->get('auto_course.durations', [5, 10])));
+        // A person may name the subject with claim-like words ("Transit Guarantee Systems"): accepted in the title only; held later.
+        $topicWords = array_diff(array_intersect(ItemPolicy::hits($input['title']), ItemPolicy::TOPIC_WORDS),
+            ItemPolicy::hits($input['audience'] . "\n" . $input['instructions']));
+        $problems = array_values(array_diff($problems, array_map(static fn ($w) => "contains {$w}", $topicWords)));
         if (! isset($this->areaNames()[$input['area_id']])) {
             $problems[] = 'choose an existing training area';
         } elseif (in_array($input['area_id'], array_map('intval', (array) $this->settings->get('auto_course.avoid_areas', [])), true)) {
@@ -182,9 +186,14 @@ class GenerationService
             }
         }
         $warnings = $dup['verdict'] === 'possible_duplicate' ? ['Close to existing courses — check the list below.'] : [];
-        $spec     = $this->validator->specialistHits(CourseContent::fromArray($input['title'], $input['duration'], []));
+        $wording  = $this->validator->titleWording($input['title']);
+        $spec     = array_diff($this->validator->specialistHits(CourseContent::fromArray($input['title'], $input['duration'], [])), $wording);
         if ($spec) {
             $warnings[] = 'Specialist topic (' . implode(', ', $spec) . '): the result will need review by a subject expert.';
+        }
+        if ($wording) {
+            $warnings[] = 'The title uses wording normally kept out of courses (' . implode(', ', array_map(static fn ($w) => substr($w, 15), $wording))
+                . '): the course will be held for a person to check before it is published.';
         }
 
         return ['ok' => $problems === [], 'problems' => $problems, 'warnings' => $warnings, 'duplicate' => $dup, 'estimate_usd' => $this->estimateUsd, 'input' => $input];

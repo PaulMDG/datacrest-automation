@@ -16,12 +16,15 @@ use Throwable;
  * Title list: staff paste course titles they want written (client requests, experience in the industry).
  * Each title is checked when it is added (same checks as "Write a specific course", except the daily limit), then waits.
  * feed() turns waiting titles into ordinary generated courses while today's generation limit has room (the background
- * worker calls it every minute), oldest first. The written courses go through review and approval as usual.
+ * worker calls it every minute), oldest first.
+ * A title already on the list is recorded as "duplicate" (shown apart, with where the original is), and sending the same list
+ * again within REPEAT_SECONDS (a second click while the first one is still being checked) is refused as a whole.
  */
 final class TitleList
 {
     public const SOURCES  = ['client_request' => 'Client request', 'industry' => 'Experience in the industry', 'other' => 'Other'];
     public const MAX_LINES = 1000;
+    public const REPEAT_SECONDS = 180;
 
     /** Seconds one "Add" may spend on full checks; titles beyond it are fully checked when they start (the proxy cuts at ~100 s). */
     public float $checkBudget = 40.0;
@@ -77,7 +80,7 @@ final class TitleList
     }
 
     /**
-     * @return array{added: int, skipped: list<array{title: string, reason: string}>, queued: int, unchecked: int}
+     * @return array{added: int, skipped: list<array{title: string, reason: string}>, duplicates: int, queued: int, unchecked: int}
      */
     public function add(string $text, int $areaId, int $duration, string $source, string $note, Actor $actor): array
     {
@@ -91,23 +94,27 @@ final class TitleList
             throw new InvalidArgumentException('At most ' . number_format(self::MAX_LINES) . ' titles at a time.');
         }
 
+        $this->assertNotRepeated($lines, $areaId, $actor);
+
         $batch   = Util::uuid();
         $now     = $this->clock->sql();
         $seen    = [];
         $added   = 0;
         $skipped   = [];
+        $duplicates = 0;
         $unchecked = 0;
         $deadline  = microtime(true) + $this->checkBudget;
         foreach ($lines as $l) {
             $title  = $l['title'];
             $norm   = mb_substr(TitleText::normalise($title), 0, 255);
             $reason = null;
+            $orig   = null;
             if ($title === '' || mb_strlen($title) > 150) {
                 $reason = $title === '' ? 'not a title' : 'title longer than 150 characters';
             } elseif (isset($seen[$norm])) {
                 $reason = 'twice in this list';
-            } elseif ($this->waitingOrQueued($norm)) {
-                $reason = 'already in the title list';
+            } elseif (($orig = $this->original($norm)) !== null) {
+                $reason = 'already in the title list (#' . $orig . ')';
             } elseif (microtime(true) < $deadline || $unchecked === 0 && $added === 0 && $skipped === []) {
                 $chk = $this->generations->checkDirect(['title' => $title, 'area_id' => $areaId, 'duration' => $l['duration'],
                     'audience' => '', 'instructions' => $note], false);
@@ -121,22 +128,24 @@ final class TitleList
             $this->db->table('course_title_requests')->insert([
                 'brand_code' => $this->brandCode, 'title' => mb_substr($title !== '' ? $title : $l['line'], 0, 255), 'norm_title' => $norm,
                 'area_id' => $areaId, 'duration' => $l['duration'], 'source' => $source, 'note' => $note !== '' ? $note : null,
-                'status' => $reason === null ? 'waiting' : 'skipped', 'reason' => $reason === null ? null : mb_substr($reason, 0, 500),
+                'status' => $reason === null ? 'waiting' : ($orig !== null ? 'duplicate' : 'skipped'), 'reason' => $reason === null ? null : mb_substr($reason, 0, 500),
                 'batch_uid' => $batch, 'created_by' => $actor->userId, 'created_at' => $now, 'updated_at' => $now,
             ]);
             if ($reason === null) {
                 $added++;
+            } elseif ($orig !== null) {
+                $duplicates++;
             } else {
                 $skipped[] = ['title' => $title !== '' ? $title : $l['line'], 'reason' => $reason];
             }
         }
         $this->audit->log($actor, 'generation.title_list_added', 'title_list', null, null,
-            ['batch' => $batch, 'added' => $added, 'skipped' => count($skipped), 'unchecked' => $unchecked, 'area_id' => $areaId, 'source' => $source]);
+            ['batch' => $batch, 'added' => $added, 'skipped' => count($skipped), 'duplicates' => $duplicates, 'unchecked' => $unchecked, 'area_id' => $areaId, 'source' => $source]);
 
         // Start the first titles now only when the checks finished within the time limit; otherwise the worker starts them within a minute.
         $queued = $added > 0 && $unchecked === 0 && microtime(true) < $deadline ? $this->feed()['queued'] : 0;
 
-        return ['added' => $added, 'skipped' => $skipped, 'queued' => $queued, 'unchecked' => $unchecked];
+        return ['added' => $added, 'skipped' => $skipped, 'duplicates' => $duplicates, 'queued' => $queued, 'unchecked' => $unchecked];
     }
 
     /**
@@ -198,7 +207,7 @@ final class TitleList
             ->limit(1)->get()->getRowArray() !== null;
     }
 
-    /** @return list<array> newest first, with the generated course's status */
+    /** @return list<array> newest first, with the generated course's status; a duplicate also carries its original ("orig") */
     public function rows(string $status = '', int $limit = 50, int $offset = 0): array
     {
         $b = $this->db->table('course_title_requests t')
@@ -208,14 +217,31 @@ final class TitleList
         if ($status !== '') {
             $b->where('t.status', $status);
         }
+        $rows = $b->orderBy('t.id', 'DESC')->limit($limit, $offset)->get()->getResultArray();
 
-        return $b->orderBy('t.id', 'DESC')->limit($limit, $offset)->get()->getResultArray();
+        // The original of each duplicate: the earliest row with the same title that was accepted.
+        $norms = array_values(array_unique(array_column(array_filter($rows, static fn ($r) => $r['status'] === 'duplicate'), 'norm_title')));
+        if ($norms !== []) {
+            $orig = [];
+            foreach ($this->db->table('course_title_requests t')->select('t.id, t.norm_title, t.status, t.generation_id, g.status AS gen_status, g.course_id')
+                ->join('course_generations g', 'g.id = t.generation_id', 'left')
+                ->where('t.brand_code', $this->brandCode)->whereIn('t.norm_title', $norms)->whereIn('t.status', ['waiting', 'starting', 'queued', 'removed'])
+                ->orderBy('t.id')->get()->getResultArray() as $o) {
+                $orig[$o['norm_title']] ??= $o;
+            }
+            foreach ($rows as &$r) {
+                $r['orig'] = $r['status'] === 'duplicate' ? ($orig[$r['norm_title']] ?? null) : null;
+            }
+            unset($r);
+        }
+
+        return $rows;
     }
 
     /** @return array<string, int> */
     public function counts(): array
     {
-        $out = ['waiting' => 0, 'queued' => 0, 'skipped' => 0, 'removed' => 0];
+        $out = ['waiting' => 0, 'queued' => 0, 'skipped' => 0, 'duplicate' => 0, 'removed' => 0];
         foreach ($this->db->table('course_title_requests')->select('status, COUNT(*) n')->where('brand_code', $this->brandCode)
             ->groupBy('status')->get()->getResultArray() as $r) {
             $out[$r['status']] = (int) $r['n'];
@@ -229,10 +255,47 @@ final class TitleList
         return $this->db->table('course_title_requests')->where(['brand_code' => $this->brandCode, 'status' => $status])->countAllResults();
     }
 
-    private function waitingOrQueued(string $norm): bool
+    /**
+     * The row this title would repeat: still waiting or starting, or started and its course not rejected or failed (those may be
+     * asked for again). Null when the title is new.
+     */
+    private function original(string $norm): ?int
     {
-        return $this->db->table('course_title_requests')->select('id')->where(['brand_code' => $this->brandCode, 'norm_title' => $norm])
-            ->whereIn('status', ['waiting', 'starting'])->limit(1)->get()->getRowArray() !== null;
+        $row = $this->db->table('course_title_requests t')->select('t.id')
+            ->join('course_generations g', 'g.id = t.generation_id', 'left')
+            ->where(['t.brand_code' => $this->brandCode, 't.norm_title' => $norm])
+            ->groupStart()
+                ->whereIn('t.status', ['waiting', 'starting'])
+                ->orGroupStart()->where('t.status', 'queued')->groupStart()->where('g.id IS NULL')->orWhereNotIn('g.status', ['rejected', 'failed'])->groupEnd()->groupEnd()
+            ->groupEnd()
+            ->orderBy('t.id')->limit(1)->get()->getRowArray();
+
+        return $row ? (int) $row['id'] : null;
+    }
+
+    /**
+     * The same person sending the same list again within a few minutes (a second click while the first is still being checked,
+     * which can take up to a minute for a long list): refused as a whole, so nothing shows up twice.
+     *
+     * @param list<array{title: string}> $lines
+     */
+    private function assertNotRepeated(array $lines, int $areaId, Actor $actor): void
+    {
+        $last = $this->db->table('course_title_requests')->select('batch_uid, MIN(id) AS first_id, MIN(created_at) AS at')
+            ->where(['brand_code' => $this->brandCode, 'created_by' => $actor->userId, 'area_id' => $areaId])
+            ->where('created_at >=', $this->clock->sql(-self::REPEAT_SECONDS))
+            ->groupBy('batch_uid')->orderBy('first_id', 'DESC')->limit(1)->get()->getRowArray();
+        if (! $last) {
+            return;
+        }
+        $before = array_column($this->db->table('course_title_requests')->select('norm_title')->where('batch_uid', $last['batch_uid'])
+            ->orderBy('id')->get()->getResultArray(), 'norm_title');
+        $now = array_map(static fn ($l) => mb_substr(TitleText::normalise($l['title']), 0, 255), $lines);
+        // The earlier list may still be being saved: it is a repeat when what was saved so far starts this list.
+        if ($before !== [] && count($before) <= count($now) && array_slice($now, 0, count($before)) === $before) {
+            throw new InvalidArgumentException('This list was already added at ' . substr((string) $last['at'], 11, 8) . ' UTC'
+                . ' (a long list takes up to a minute to check). Nothing was added twice; see the list on the right.');
+        }
     }
 
     private function mark(int $id, string $status, ?string $reason, ?int $generationId): void

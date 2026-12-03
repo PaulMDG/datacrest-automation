@@ -7,6 +7,7 @@ use Datacrest\Automation\Modules\AutoCourse\AutoCourseServices;
 use Datacrest\Automation\Modules\AutoCourse\Generate\TitleList;
 use Datacrest\Automation\Tests\Support\AutomationTestCase;
 use Datacrest\Automation\Tests\Support\CatalogueFixture;
+use Datacrest\Automation\Tests\Support\ContentFactory;
 use InvalidArgumentException;
 
 /** Title list: staff paste titles; they are checked, wait, and are started within the daily generation limit. */
@@ -59,7 +60,7 @@ final class TitleListTest extends AutomationTestCase
         $this->assertSame(['Most Significant Change Technique Training Course', 'Outcome Harvesting for NGOs Training Course'], array_column($g, 'title'));
         $this->assertSame(['list', 'list'], array_column($g, 'source'));
         $this->assertSame('Client works with county health teams', $g[0]['instructions']);
-        $this->assertEquals(['waiting' => 1, 'queued' => 2, 'skipped' => 2, 'removed' => 0], $list->counts());
+        $this->assertEquals(['waiting' => 1, 'queued' => 2, 'skipped' => 2, 'duplicate' => 0, 'removed' => 0], $list->counts());
 
         // Nothing more today; the next day the last one starts.
         $this->assertSame(0, $list->feed()['queued']);
@@ -73,8 +74,11 @@ final class TitleListTest extends AutomationTestCase
         $this->c->settings()->set('auto_course.limits.generations_per_day', 0, Actor::cli());
         $list = $this->s->titleList();
         $this->assertSame(1, $list->add('Ripple Effects Mapping', 10, 10, 'industry', '', Actor::user(1))['added']);
+        $this->clock->advance(TitleList::REPEAT_SECONDS + 1);
         $again = $list->add('Ripple Effects Mapping Course', 10, 10, 'industry', '', Actor::user(1));
-        $this->assertSame('already in the title list', $again['skipped'][0]['reason']);
+        $this->assertSame(['added' => 0, 'duplicates' => 1, 'skipped' => []], ['added' => $again['added'], 'duplicates' => $again['duplicates'], 'skipped' => $again['skipped']]);
+        $dup = $this->db->table('course_title_requests')->where('status', 'duplicate')->get()->getRowArray();
+        $this->assertMatchesRegularExpression('/^already in the title list \(#\d+\)$/', $dup['reason']);
 
         $id = (int) $this->db->table('course_title_requests')->where('status', 'waiting')->get()->getRow('id');
         $list->remove($id, Actor::user(1));
@@ -131,6 +135,74 @@ final class TitleListTest extends AutomationTestCase
         $this->assertSame(['queued' => 2, 'skipped' => 1, 'waiting' => 0], $f);
         $this->assertStringContainsString('existing course', (string) $this->db->table('course_title_requests')
             ->where('title', 'Monitoring and Evaluation Training Course')->get()->getRow('reason'));
+    }
+
+    public function testTheSameListSentTwiceIsNotAddedTwiceAndDuplicatesShowTheirOriginal(): void
+    {
+        $this->c->settings()->set('auto_course.limits.generations_per_day', 1, Actor::cli());
+        $list  = $this->s->titleList();
+        $text  = "Ripple Effects Mapping\nOutcome Harvesting for NGOs\nMost Significant Change Technique";
+        $first = $list->add($text, 10, 5, 'client_request', '', Actor::user(1));
+        $this->assertSame([3, 1], [$first['added'], $first['queued']]);
+
+        // A second click 45 seconds later: refused as a whole, nothing saved.
+        $this->clock->advance(45);
+        try {
+            $list->add($text, 10, 5, 'client_request', '', Actor::user(1));
+            $this->fail('the repeated list was accepted');
+        } catch (InvalidArgumentException $e) {
+            $this->assertStringContainsString('already added at', $e->getMessage());
+        }
+        $this->assertSame(3, $this->db->table('course_title_requests')->countAllResults());
+
+        // Another list, or the same list for another area, is not a repeat.
+        $this->assertSame(1, $list->add('Contribution Analysis', 10, 5, 'client_request', '', Actor::user(1))['added']);
+
+        // Later, the same titles again: recorded as "already in the list", apart from real refusals, each with its original.
+        $this->clock->advance(TitleList::REPEAT_SECONDS + 1);
+        $again = $list->add($text . "\nMonitoring and Evaluation", 10, 5, 'client_request', '', Actor::user(1));
+        $this->assertSame([0, 3, 1], [$again['added'], $again['duplicates'], count($again['skipped'])]);
+        $counts = $list->counts();
+        $this->assertSame([3, 1], [$counts['duplicate'], $counts['skipped']]);
+        $rows = array_column($list->rows('duplicate'), null, 'title');
+        $started = $rows['Ripple Effects Mapping Training Course']['orig'];
+        $this->assertSame('queued', $started['status'], 'the first one was started');
+        $this->assertNotEmpty($started['generation_id']);
+        $this->assertSame('waiting', $rows['Outcome Harvesting for NGOs Training Course']['orig']['status']);
+    }
+
+    public function testATitleNamingGuaranteesOrAccreditationIsAcceptedButAlwaysHeldForAPerson(): void
+    {
+        $this->c->settings()->set('auto_course.publishing.as_is', true, Actor::cli());
+        $this->c->settings()->set('auto_course.generation.max_revisions', 0, Actor::cli());
+        $list = $this->s->titleList();
+        $r    = $list->add("Customs Bond Management and Transit Guarantee Systems\nProduct Certification, Accreditation and International Trade", 10, 5, 'client_request', '', Actor::user(1));
+        $this->assertSame(2, $r['added'], json_encode($r['skipped']));
+        $chk = $this->s->generations()->checkDirect(['title' => 'Transit Guarantee Systems Training Course', 'area_id' => 10, 'duration' => 5], false);
+        $this->assertTrue($chk['ok']);
+        $this->assertStringContainsString('held for a person', implode(' ', $chk['warnings']));
+        // A claim in the note to the writer is still refused.
+        $bad = $this->s->generations()->checkDirect(['title' => 'Transit Systems Training Course', 'area_id' => 10, 'duration' => 5, 'instructions' => 'Guaranteed results'], false);
+        $this->assertContains('contains a guarantee', $bad['problems']);
+
+        // Written as usual (the subject's own words in the text are fine), then held, even with "publish as generated".
+        foreach (['Customs Bond Management and Transit Guarantee Systems Training Course', 'Product Certification, Accreditation and International Trade Training Course'] as $t) {
+            $c = ContentFactory::valid($t);
+            $c['intro'][1] .= ' It explains how guarantee and accreditation schemes work in practice.';
+            $this->ai->willReturn($c)->willReturn(ContentFactory::review());
+        }
+        $this->c->worker()->run(10, 5);
+        $g = $this->db->table('course_generations')->orderBy('id')->get()->getResultArray();
+        $this->assertCount(2, $g);
+        foreach ($g as $row) {
+            $this->assertNotContains($row['status'], ['content_approved', 'queued', 'generating'], $row['title'] . ': ' . $row['review_reason']);
+            $this->assertSame('1', (string) $row['specialist_flag']);
+            $this->assertStringContainsString('title wording', (string) $row['specialist_reasons']);
+        }
+        $claims = array_column(json_decode((string) $this->db->table('course_validation_results')->where('generation_id', $g[0]['id'])
+            ->get()->getRow('mandatory'), true), null, 'check')['claims'] ?? null;
+        $this->assertNotNull($claims);
+        $this->assertTrue((bool) $claims['ok'], 'the word from the title does not count as a claim');
     }
 
     public function testUpToAThousandTitles(): void

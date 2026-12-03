@@ -20,6 +20,23 @@ final class ItemPolicy
         'a date or venue'             => '/\b(january|february|march|april|june|july|august|september|october|november|december)\s+\d{1,2}\b|\bvenue\b/i',
     ];
 
+    /** Claims that may appear in a title a person typed when they name the subject itself ("Transit Guarantee Systems",
+     *  "Product Certification and Accreditation"): accepted there, but the course is always held for a person. */
+    public const TOPIC_WORDS = ['an accreditation claim', 'a market-demand claim', 'a guarantee'];
+
+    /** @return list<string> the kinds of banned wording found in the text, e.g. ['a guarantee'] */
+    public static function hits(string $text): array
+    {
+        $out = [];
+        foreach (self::BANNED as $what => $re) {
+            if (preg_match($re, $text)) {
+                $out[] = $what;
+            }
+        }
+
+        return $out;
+    }
+
     /**
      * @param array{title: string, duration: int, concept: string, reason: string, gap: string, target_audience: string, outcomes: list<string>} $item
      *

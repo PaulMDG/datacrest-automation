@@ -10,6 +10,7 @@ use Datacrest\Automation\Modules\AutoCourse\Content\ContentStyle;
 use Datacrest\Automation\Modules\AutoCourse\Content\CourseContent;
 use Datacrest\Automation\Modules\AutoCourse\Document\ParserRoundTrip;
 use Datacrest\Automation\Modules\AutoCourse\Recommend\DuplicateDetector;
+use Datacrest\Automation\Modules\AutoCourse\Recommend\ItemPolicy;
 use Datacrest\Automation\Modules\AutoCourse\Text\TitleText;
 
 /**
@@ -168,6 +169,11 @@ class ContentValidator
         $claims = [];
         $all    = implode("\n", $c->allText());
         foreach (self::CLAIMS as $what => $re) {
+            // Wording that is the subject of a title a person typed ("Transit Guarantee Systems") is allowed in the text:
+            // such a course is always held for a person (see titleWording()).
+            if (preg_match($re, $c->title)) {
+                continue;
+            }
             if (preg_match($re, $all, $hit)) {
                 $claims[] = "{$what} (\"" . mb_substr($hit[0], 0, 40) . '")';
             }
@@ -234,7 +240,26 @@ class ContentValidator
             }
         }
 
-        return array_values(array_unique($hits));
+        return array_values(array_unique([...$hits, ...$this->titleWording($c->title)]));
+    }
+
+    /**
+     * Claim-like words in the title itself, which only a person can put there (Title list, "Write a specific course"): the
+     * subject of the course, e.g. "Customs Bond Management and Transit Guarantee Systems". Listed with the specialist topics,
+     * so the course is never published by itself and the approver names who checked it.
+     *
+     * @return list<string>
+     */
+    public function titleWording(string $title): array
+    {
+        $kinds = array_intersect(ItemPolicy::hits($title), ItemPolicy::TOPIC_WORDS);
+        foreach (self::CLAIMS as $what => $re) {
+            if (preg_match($re, $title)) {
+                $kinds[] = $what;
+            }
+        }
+
+        return array_map(static fn ($k) => 'title wording: ' . $k, array_values(array_unique($kinds)));
     }
 
     /** @return list<string> */

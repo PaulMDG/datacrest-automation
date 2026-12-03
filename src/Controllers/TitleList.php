@@ -16,7 +16,7 @@ class TitleList extends AutomationController
     {
         $list   = $this->s->titleList();
         $status = (string) $this->request->getGet('status');
-        $status = in_array($status, ['waiting', 'queued', 'skipped', 'removed'], true) ? $status : '';
+        $status = in_array($status, ['waiting', 'queued', 'skipped', 'duplicate', 'removed'], true) ? $status : '';
         $page   = max(1, (int) $this->request->getGet('page'));
         $counts = $list->counts();
 
@@ -27,6 +27,7 @@ class TitleList extends AutomationController
             'durations' => $this->s->recommendations()->durations(), 'sources' => Titles::SOURCES, 'genLabels' => GenerationService::LABELS,
             'room' => $this->s->generations()->roomToday(), 'perDay' => (int) $this->c->settings()->get('auto_course.limits.generations_per_day', 10),
             'enabled' => (bool) $this->c->settings()->get('auto_course.title_list.enabled', true),
+            'asIs' => $this->s->generations()->asIs(),
             'old' => (array) (session()->getFlashdata('title_list_old') ?? []), 'skipped' => (array) (session()->getFlashdata('title_list_skipped') ?? []),
         ]);
     }
@@ -41,9 +42,10 @@ class TitleList extends AutomationController
             $r = $this->s->titleList()->add($in['titles'], $in['area_id'], $in['duration'], $in['source'], $in['note'], $this->actor());
             $msg = number_format($r['added']) . ' title(s) added to the list' . ($r['queued'] ? ", {$r['queued']} started now" : '') . '.'
                 . ($r['unchecked'] ? ' ' . number_format($r['unchecked']) . ' of them are checked against existing courses when they start (time limit of one page); the first ones start within a minute.' : '')
+                . ($r['duplicates'] ? ' ' . number_format($r['duplicates']) . ' were already on the list and were not added again.' : '')
                 . ($r['skipped'] ? ' ' . count($r['skipped']) . ' could not be added (see below).' : '');
 
-            return redirect()->to(site_url(self::BASE))->with($r['added'] ? 'success' : 'warning', $msg)
+            return redirect()->to(site_url(self::BASE))->with($r['added'] || ! $r['skipped'] ? 'success' : 'warning', $msg)
                 ->with('title_list_skipped', array_slice($r['skipped'], 0, 300));
         } catch (Throwable $e) {
             return redirect()->to(site_url(self::BASE))->with('error', $this->safe($e))->with('title_list_old', $in);
