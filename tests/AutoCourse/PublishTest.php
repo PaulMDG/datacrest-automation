@@ -539,4 +539,112 @@ final class PublishTest extends AutomationTestCase
         $statuses = array_map(static fn ($r) => $r[1] ?? '', array_slice($this->sheet->grid, 1));
         $this->assertContains($C::ST_REMOVED, $statuses, 'removing the folder from the list behaves like removing the file (as before)');
     }
+
+    // ---------------------------------------------------------------- AI edits of a course on the website (3 Dec 2026)
+
+    private function publishedCourse(): array
+    {
+        $id = $this->approvedCourse();
+        $this->s->publisher()->send($id, Actor::user(1));
+        $this->c->worker()->run(5, 5);
+        $this->importerScan();
+        [$courseId] = $this->importerPost();
+        $this->s->publisher()->monitor();
+        $this->assertSame('published', $this->gen($id)['status']);
+
+        return [$id, $courseId];
+    }
+
+    private function edited(string $marker, array $over = []): array
+    {
+        $c = ContentFactory::valid(self::TITLE);
+        $c['intro'][1] .= ' ' . $marker;
+
+        return array_replace($c, $over);
+    }
+
+    public function testAiEditReplacesTheCourseTextOnTheWebsiteAndCanBeUndone(): void
+    {
+        [$id, $courseId] = $this->publishedCourse();
+        $this->c->settings()->set('auto_course.publishing.as_is', true, Actor::cli());
+        $before = $this->db->table('courses')->where('courseID', $courseId)->get()->getRowArray();
+        $base   = (int) $this->pub($id)['version_no'];
+
+        $edits = $this->s->liveEdits();
+        $eid   = $edits->request($id, 'intro', Actor::user(1));
+        $this->assertStringStartsWith('Rewrite only the introduction', $edits->find($eid)['instruction'], 'a ready-made instruction');
+        try {
+            $edits->request($id, 'Shorten it', Actor::user(1));
+            $this->fail('a second edit while one is in progress');
+        } catch (TransitionException) {
+        }
+        $this->ai->willReturn($this->edited('Participants also compare harvesting with contribution analysis.'));
+        $this->c->worker()->run(5, 5);
+
+        $e = $edits->find($eid);
+        $this->assertSame('applied', $e['status'], (string) $e['reason']);
+        $after = $this->db->table('courses')->where('courseID', $courseId)->get()->getRowArray();
+        $this->assertStringContainsString('contribution analysis', $after['introText']);
+        foreach (['courseName', 'slug', 'feeUsd', 'meta_desc', 'duration', 'facultyID'] as $k) {
+            $this->assertSame($before[$k], $after[$k], "{$k} is never changed by an AI edit");
+        }
+        $this->assertSame((int) $e['new_version'], (int) $this->pub($id)['version_no']);
+        $this->assertTrue($this->s->publisher()->recheck($id, false), 'the website matches the new version');
+        $this->assertSame('published', $this->gen($id)['status']);
+        $this->seeInDatabase('course_generation_history', ['generation_id' => $id, 'action' => 'ai_edit_applied']);
+
+        // Undo puts the old text back, and the old version is the website version again.
+        $edits->undo($eid, Actor::user(1));
+        $this->assertSame($before['introText'], $this->db->table('courses')->where('courseID', $courseId)->get()->getRow('introText'));
+        $this->assertSame($base, (int) $this->pub($id)['version_no']);
+        $this->assertSame('undone', $edits->find($eid)['status']);
+        $this->assertTrue($this->s->publisher()->recheck($id, false));
+    }
+
+    public function testAiEditIsHeldWhenASafetyCheckFailsAndWaitsForAPersonWithoutPublishAsGenerated(): void
+    {
+        [$id, $courseId] = $this->publishedCourse();
+        $edits = $this->s->liveEdits();
+        $text  = $this->db->table('courses')->where('courseID', $courseId)->get()->getRow('introText');
+
+        // A fee in the text: held, nothing changes on the website, it cannot be applied.
+        $held = $edits->request($id, 'Mention the price', Actor::user(1));
+        $this->ai->willReturn($this->edited('Course fees: KES 120,000 per participant.'));
+        $this->c->worker()->run(5, 5);
+        $this->assertSame('held', $edits->find($held)['status']);
+        $this->assertStringContainsString('Not allowed', (string) $edits->find($held)['reason']);
+        $this->assertSame($text, $this->db->table('courses')->where('courseID', $courseId)->get()->getRow('introText'));
+        try {
+            $edits->apply($held, Actor::user(1));
+            $this->fail('a held edit was applied');
+        } catch (TransitionException) {
+        }
+        $edits->discard($held, Actor::user(1));
+
+        // "Publish as generated" off: a passing edit waits; only someone who may publish applies it.
+        $ok = $edits->request($id, 'house_style', Actor::user(1));
+        $this->ai->willReturn($this->edited('Participants also practise sense-making workshops.'));
+        $this->c->worker()->run(5, 5);
+        $this->assertSame('ready', $edits->find($ok)['status']);
+        $this->assertSame($text, $this->db->table('courses')->where('courseID', $courseId)->get()->getRow('introText'), 'not applied by itself');
+        try {
+            $edits->apply($ok, Actor::user(2));
+            $this->fail('a viewer applied an edit');
+        } catch (PermissionDeniedException) {
+        }
+        $edits->apply($ok, Actor::user(1));
+        $this->assertStringContainsString('sense-making', $this->db->table('courses')->where('courseID', $courseId)->get()->getRow('introText'));
+
+        // Changed by hand afterwards: undo is refused instead of overwriting the hand edit.
+        $this->db->table('courses')->where('courseID', $courseId)->update(['introText' => '<p>Edited by hand</p>']);
+        $this->expectException(TransitionException::class);
+        $edits->undo($ok, Actor::user(1));
+    }
+
+    public function testOnlyCoursesOnTheWebsiteCanBeEditedThisWay(): void
+    {
+        $id = $this->approvedCourse();
+        $this->expectExceptionMessage('Only a course that is on the website');
+        $this->s->liveEdits()->request($id, 'house_style', Actor::user(1));
+    }
 }

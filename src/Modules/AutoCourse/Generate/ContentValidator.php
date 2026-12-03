@@ -64,7 +64,7 @@ class ContentValidator
     }
 
     /**
-     * @param array{area_id: int, valid_area_ids: list<int>, generation_id: ?int, recommendation_id?: ?int} $ctx
+     * @param array{area_id: int, valid_area_ids: list<int>, generation_id: ?int, recommendation_id?: ?int, own_course_id?: ?int} $ctx
      * @param array|null $aiReview ReviewPrompt output, or null when not available
      *
      * @return array{mandatory: list<array{check: string, ok: bool, message: string}>, mandatory_ok: bool, quality: array, quality_score: float,
@@ -194,6 +194,14 @@ class ContentValidator
         // 10 duplicates (title + content)
         // The course's own source recommendation is not a duplicate of it.
         $dup        = $this->duplicates->check($c->title, $ctx['area_id'], isset($ctx['recommendation_id']) ? (int) $ctx['recommendation_id'] : null);
+        // A course already on the website is not a duplicate of itself (AI edits of published courses).
+        if (! empty($ctx['own_course_id'])) {
+            $own = (int) $ctx['own_course_id'];
+            $dup['matches'] = array_values(array_filter($dup['matches'], static fn ($x) => ! ($x['source'] === 'course' && (int) $x['id'] === $own)));
+            if (! array_filter($dup['matches'], static fn ($x) => $x['score'] >= 85)) {
+                $dup['verdict'] = $dup['verdict'] === 'duplicate' ? 'none' : $dup['verdict'];
+            }
+        }
         $titleClash = in_array($dup['verdict'], ['duplicate', 'previously_rejected'], true)
             && array_filter($dup['matches'], static fn ($x) => $x['source'] === 'course' && $x['score'] >= 85);
         $content    = $this->contentSimilarity($c, $dup['matches']);

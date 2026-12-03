@@ -205,6 +205,47 @@ final class TitleListTest extends AutomationTestCase
         $this->assertTrue((bool) $claims['ok'], 'the word from the title does not count as a claim');
     }
 
+    public function testNotAddedTitlesCanBeFixedCheckedAgainClearedAndSorted(): void
+    {
+        $this->c->settings()->set('auto_course.limits.generations_per_day', 0, Actor::cli());
+        $list = $this->s->titleList();
+        $long = 'Future of Global Trade: Artificial Intelligence, Geoeconomic Fragmentation, Economic Diplomacy and Sustainable Development in an Era of Systemic Uncertainty';
+        $list->add("{$long}\nRipple Effects Mapping\nMonitoring and Evaluation", 10, 5, 'client_request', '', Actor::user(1));
+        $this->clock->advance(TitleList::REPEAT_SECONDS + 1);
+        $list->add('Ripple Effects Mapping', 10, 5, 'client_request', '', Actor::user(1));
+        $id = fn (string $like) => (int) $this->db->table('course_title_requests')->like('title', $like, 'after')->orderBy('id')->get()->getRow('id');
+        $this->assertEquals(['waiting' => 1, 'queued' => 0, 'skipped' => 2, 'duplicate' => 1, 'removed' => 0], $list->counts());
+
+        // The long title, shortened: now waits.
+        $r = $list->fix($id('Future of Global Trade'), 'Future of Global Trade: AI, Geoeconomic Fragmentation and Economic Diplomacy', null, null, Actor::user(1));
+        $this->assertSame(['status' => 'waiting', 'reason' => null], $r);
+        $this->assertSame('Future of Global Trade: AI, Geoeconomic Fragmentation and Economic Diplomacy Training Course',
+            $this->db->table('course_title_requests')->where('id', $id('Future of Global Trade'))->get()->getRow('title'));
+
+        // A title that still matches an existing course stays "Not added", with the new reason.
+        $this->assertSame('skipped', $list->fix($id('Monitoring and Evaluation'), null, 10, null, Actor::user(1))['status']);
+        $this->assertSame(10, (int) $this->db->table('course_title_requests')->where('id', $id('Monitoring and Evaluation'))->get()->getRow('duration'));
+
+        // Bulk: move to another area and check again; a started title is left alone; remove.
+        $b = $list->bulk([$id('Future of Global Trade'), $id('Monitoring and Evaluation')], 'area', 20, Actor::user(1));
+        $this->assertSame(2, $b['waiting'] + $b['not_added']);
+        $this->assertSame(20, (int) $this->db->table('course_title_requests')->where('id', $id('Future of Global Trade'))->get()->getRow('area_id'));
+        $this->assertSame(1, $list->bulk([$id('Monitoring and Evaluation')], 'remove', null, Actor::user(1))['removed']);
+
+        // Clearing duplicates keeps the original.
+        $this->assertSame(1, $list->clearDuplicates(Actor::user(1)));
+        $c = $list->counts();
+        $this->assertSame([0, 2, 2], [$c['duplicate'], $c['waiting'], $c['removed']]);
+
+        // Sorting and searching.
+        $titles = array_column($list->rows('', 50, 0, 'title'), 'title');
+        $sorted = $titles;
+        sort($sorted, SORT_STRING | SORT_FLAG_CASE);
+        $this->assertSame($sorted, $titles);
+        $this->assertCount(2, $list->rows('', 50, 0, '', 'Ripple'));
+        $this->assertSame(2, $list->countFor('', 'Ripple'));
+    }
+
     public function testUpToAThousandTitles(): void
     {
         $this->assertSame(1000, TitleList::MAX_LINES);

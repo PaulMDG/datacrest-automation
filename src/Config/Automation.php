@@ -157,6 +157,7 @@ class Automation extends BaseConfig
         'auto_course.recommend' => \Datacrest\Automation\Modules\AutoCourse\Jobs\RecommendHandler::class,
         'auto_course.generate'  => \Datacrest\Automation\Modules\AutoCourse\Jobs\GenerateHandler::class,
         'auto_course.upload'    => \Datacrest\Automation\Modules\AutoCourse\Jobs\UploadHandler::class,
+        'auto_course.live_edit' => \Datacrest\Automation\Modules\AutoCourse\Jobs\LiveEditHandler::class,
         'auto_seo_geo.inventory' => \Datacrest\Automation\Modules\AutoSeo\Jobs\InventoryHandler::class,
         'auto_seo_geo.crawl'     => \Datacrest\Automation\Modules\AutoSeo\Jobs\CrawlHandler::class,
         'auto_seo_geo.duplicates' => \Datacrest\Automation\Modules\AutoSeo\Jobs\DuplicatesHandler::class,

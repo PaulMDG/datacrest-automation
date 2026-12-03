@@ -66,6 +66,14 @@ final class AutomationRoutes
             $routes->post('courses/(:num)/recheck', 'Generations::recheck/$1', $pub);
             $routes->post('courses/(:num)/dates', 'Generations::dates/$1', $pub);
             $routes->get('courses/(:num)/docx', 'Generations::docx/$1', $view);
+            // AI edits of courses already on the website, and bulk actions (3 Dec 2026).
+            $routes->post('courses/(:num)/ai-edit', 'Generations::aiEdit/$1', $gen);
+            $routes->post('courses/ai-edit', 'Generations::aiEditMany', $gen);
+            $routes->post('courses/edits/(:num)/apply', 'Generations::applyEdit/$1', $pub);
+            $routes->post('courses/edits/(:num)/undo', 'Generations::undoEdit/$1', $pub);
+            $routes->post('courses/edits/(:num)/discard', 'Generations::discardEdit/$1', $gen);
+            $routes->post('courses/list/bulk', 'TitleList::bulk', $gen);
+            $routes->post('courses/list/(:num)/fix', 'TitleList::fix/$1', $gen);
             $routes->get('recommendations/(:num)', 'Recommendations::show/$1', $view);
 
             // AUTO_SEO_GEO (Phase Two, milestone S1): module AUTO_SEO_GEO and its own permissions.

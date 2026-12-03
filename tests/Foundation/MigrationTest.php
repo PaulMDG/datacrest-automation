@@ -37,7 +37,9 @@ final class MigrationTest extends AutomationTestCase
             'namespace' => 'App', 'time' => time(), 'batch' => 99]);
         $u = new \Datacrest\Automation\Foundation\Support\Uninstaller($this->db);
         try {
-            $this->assertCount(10, $u->installed());
+            $this->assertCount(11, $u->installed());
+            $this->assertSame(['Datacrest\\Automation\\Database\\Migrations\\CreateAutoCourseLiveEdits'], $u->rollback(1));
+            $this->assertFalse($this->db->tableExists('course_live_edits', false), 'live edits table removed');
             $this->assertSame(['Datacrest\\Automation\\Database\\Migrations\\CreateAutoCourseTitleList'], $u->rollback(1));
             $this->assertFalse($this->db->tableExists('course_title_requests', false), 'title list table removed');
             $this->assertSame(['Datacrest\\Automation\\Database\\Migrations\\CreateAutoSeoChangeManagement'], $u->rollback(1));

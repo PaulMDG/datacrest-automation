@@ -14,6 +14,7 @@ use Datacrest\Automation\Foundation\Google\ServiceAccountAuth;
 use Datacrest\Automation\Foundation\Google\SheetGateway;
 use Datacrest\Automation\Modules\AutoCourse\Document\ParserRoundTrip;
 use Datacrest\Automation\Modules\AutoCourse\Publish\ImporterBridge;
+use Datacrest\Automation\Modules\AutoCourse\Publish\LiveEditService;
 use Datacrest\Automation\Modules\AutoCourse\Publish\PublishService;
 use Datacrest\Automation\Modules\AutoCourse\Report\DigestService;
 use Datacrest\Automation\Modules\AutoCourse\Report\InsightsService;
@@ -192,6 +193,12 @@ final class AutoCourseServices
             $this->generations(), $this->importer(), new ParserRoundTrip(), $this->drive(), $this->sheets(), $this->c->audit(), $this->c->notifier(),
             $this->httpGetOverride ?? self::pageFetcher(), $this->schedulerOverride ?? $this->siteScheduler(),
         );
+    }
+
+    public function liveEdits(): LiveEditService
+    {
+        return $this->made[__FUNCTION__] ??= new LiveEditService($this->c->db, $this->c->clock, $this->c->brandCode(), $this->c->settings(), $this->c->gate(),
+            $this->c->queue(), $this->generations(), new ParserRoundTrip(), $this->c->audit());
     }
 
     // ------------------------------------------------------------------ reporting (Milestone 5)

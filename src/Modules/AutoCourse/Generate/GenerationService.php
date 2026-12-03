@@ -467,6 +467,40 @@ class GenerationService
         return ['row' => $this->find($id), 'validation' => $val];
     }
 
+    /**
+     * AI edit of a course already on the website (LiveEditService): the AI revises the version on the website following the
+     * staff instruction (and fixes what the checks found); the result is saved as a new version and checked with the rules.
+     * The generation's status does not change. Returns the new version and its checks.
+     *
+     * @return array{version: int, validation: array, style_only: bool, specialist: bool}
+     */
+    public function aiEdit(int $id, int $baseVersion, string $instruction, ?Job $job): array
+    {
+        $gen     = $this->find($id) ?? throw new PermanentJobException("Course #{$id} not found.");
+        $base    = $this->content($id, $baseVersion) ?? throw new PermanentJobException("Version {$baseVersion} of course #{$id} not found.");
+        $style   = ContentStyle::fromSettings($this->settings);
+        $brief   = $this->brief($gen);
+        $check   = $this->validator->validate($base, $style, ['area_id' => (int) $gen['area_id'], 'valid_area_ids' => array_keys($this->areaNames()),
+            'generation_id' => null, 'recommendation_id' => null, 'own_course_id' => $gen['course_id'] ? (int) $gen['course_id'] : null], null);
+        $problems = array_merge(['Staff request: ' . mb_substr($instruction, 0, 1500)],
+            array_values(array_filter(array_column(array_filter($check['mandatory'], static fn ($m) => ! $m['ok']), 'message'))));
+        $r = $this->ai->run(GeneratePrompt::revise($brief, $this->brandContext($gen), $style, $base->toArray(), $problems, $job?->id, $gen['gen_uid']));
+        $this->saveVersion($gen, CourseContent::fromArray($gen['title'], (int) $gen['duration'], $r->data)->forStyle($style), 'ai_edit', $r->usageLogId,
+            GeneratePrompt::REVISE_VERSION, $r->model, 'AI edit of the website version ' . $baseVersion . ': ' . mb_substr($instruction, 0, 300), $r->costUsd);
+        $gen = $this->find($id);
+        $val = $this->validateCurrent($gen, $style, $brief, $job, false);
+
+        return ['version' => (int) $gen['current_version'], 'validation' => $val,
+            'style_only' => ! $val['mandatory_ok'] && self::onlyStyleFails($val['mandatory']), 'specialist' => (bool) $val['specialist']];
+    }
+
+    /** A line in the course's history without a status change (AI edits of the website version). */
+    public function note(int $id, string $action, Actor $actor, string $note): void
+    {
+        $gen = $this->find($id) ?? throw new TransitionException("Course #{$id} not found.");
+        $this->addHistory($id, $gen['status'], $gen['status'], $action, $actor, $note);
+    }
+
     public function retry(int $id, Actor $actor): void
     {
         $this->gate->assert(self::MODULE, $actor->userId, 'auto_course.generate');
@@ -507,9 +541,17 @@ class GenerationService
         if (! empty($f['q'])) {
             $b->like('title', mb_substr((string) $f['q'], 0, 100));
         }
+        if (($f['style'] ?? '') === 'missed') {
+            // Published (or approved) although the house style was not fully met, or still failing a check.
+            $b->groupStart()->like('review_reason', 'house style not fully met')->orWhere('mandatory_ok', 0)->groupEnd();
+        }
         $total = (int) $b->countAllResults(false);
+        [$col, $dir] = match ($f['sort'] ?? '') {
+            'title' => ['title', 'ASC'], 'quality' => ['quality_score', 'ASC'], 'oldest' => ['id', 'ASC'], 'status' => ['status', 'ASC'],
+            default => ['id', 'DESC'],
+        };
 
-        return ['rows' => $b->orderBy('id', 'DESC')->limit($perPage, max(0, ($page - 1) * $perPage))->get()->getResultArray(), 'total' => $total];
+        return ['rows' => $b->orderBy($col, $dir)->orderBy('id', 'DESC')->limit($perPage, max(0, ($page - 1) * $perPage))->get()->getResultArray(), 'total' => $total];
     }
 
     /** @return array<string, int> */
@@ -720,7 +762,8 @@ class GenerationService
 
         $val = $this->validator->validate($content, $style, ['area_id' => (int) $gen['area_id'],
             'valid_area_ids' => array_keys($this->areaNames()), 'generation_id' => (int) $gen['id'],
-            'recommendation_id' => $gen['recommendation_id'] ? (int) $gen['recommendation_id'] : null], $review);
+            'recommendation_id' => $gen['recommendation_id'] ? (int) $gen['recommendation_id'] : null,
+            'own_course_id' => $gen['course_id'] ? (int) $gen['course_id'] : null], $review);
         $this->db->table('course_validation_results')->insert([
             'generation_id' => $gen['id'], 'version_no' => $gen['current_version'], 'mandatory' => Util::json($val['mandatory']),
             'mandatory_ok' => $val['mandatory_ok'] ? 1 : 0, 'quality' => Util::json($val['quality']), 'quality_score' => $val['quality_score'],

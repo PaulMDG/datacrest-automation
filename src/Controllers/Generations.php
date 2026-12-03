@@ -6,6 +6,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\RedirectResponse;
 use Datacrest\Automation\Modules\AutoCourse\Content\ContentStyle;
 use Datacrest\Automation\Modules\AutoCourse\Generate\GenerationService;
+use Datacrest\Automation\Modules\AutoCourse\Publish\LiveEditService;
 use Throwable;
 
 /** Generated courses: list, content approval page, direct "write a specific course" (mode B). */
@@ -24,13 +25,15 @@ class Generations extends AutomationController
     public function index(): string
     {
         $f = ['status' => (string) $this->request->getGet('status'), 'area_id' => (int) $this->request->getGet('area_id'),
-            'specialist' => (string) $this->request->getGet('specialist'), 'q' => trim((string) $this->request->getGet('q'))];
+            'specialist' => (string) $this->request->getGet('specialist'), 'q' => trim((string) $this->request->getGet('q')),
+            'style' => (string) $this->request->getGet('style'), 'sort' => (string) $this->request->getGet('sort')];
         $page = max(1, (int) $this->request->getGet('page'));
         $res  = $this->svc->search($f, $page);
 
         return $this->page('generations\list', ['filters' => $f, 'page' => $page, 'rows' => $res['rows'], 'total' => $res['total'],
             'counts' => $this->svc->statusCounts(), 'areas' => $this->s->analysis()->areaNames(), 'genLabels' => GenerationService::LABELS,
-            'threshold' => (float) $this->c->settings()->get('auto_course.quality.threshold', 85)]);
+            'threshold' => (float) $this->c->settings()->get('auto_course.quality.threshold', 85),
+            'presets' => LiveEditService::PRESETS, 'canGenerate' => $this->c->permissions()->has($this->userId(), 'auto_course.generate')]);
     }
 
     /** Mode B: type a title → checks + estimate → confirm. */
@@ -77,6 +80,8 @@ class Generations extends AutomationController
             'canGenerate' => $this->c->permissions()->has($uid, 'auto_course.generate'),
             'maxManual' => (int) $this->c->settings()->get('auto_course.generation.max_manual_revisions', 3),
             'publish' => $this->publishPanel($g),
+            'edits' => $this->s->liveEdits()->forGeneration($id), 'presets' => LiveEditService::PRESETS, 'editLabels' => LiveEditService::LABELS,
+            'live' => in_array($g['status'], LiveEditService::LIVE_STATUSES, true) && $g['course_id'],
         ]);
     }
 
@@ -184,6 +189,63 @@ class Generations extends AutomationController
         } catch (Throwable $e) {
             return redirect()->to(site_url(self::BASE . '/' . $id))->with('error', $this->safe($e));
         }
+    }
+
+    // ------------------------------------------------------------------ AI edits of courses on the website
+
+    public function aiEdit(int $id): RedirectResponse
+    {
+        return $this->act($id, fn () => $this->s->liveEdits()->request($id, $this->instruction(), $this->actor()),
+            'AI edit queued. The edited course appears below in a few minutes' . ($this->svc->asIs() ? ' and replaces the website text if it passes the checks.' : '; then apply it.'));
+    }
+
+    public function aiEditMany(): RedirectResponse
+    {
+        $back = site_url(self::BASE) . (($q = (string) $this->request->getPost('back')) !== '' && str_starts_with($q, '?') ? $q : '');
+        try {
+            $ids = array_map('intval', (array) $this->request->getPost('ids'));
+            if (! $ids) {
+                throw new \InvalidArgumentException('Tick at least one course.');
+            }
+            $r = $this->s->liveEdits()->requestMany($ids, $this->instruction(), $this->actor());
+            $msg = number_format($r['queued']) . ' AI edit(s) queued.' . ($r['skipped'] ? ' ' . count($r['skipped']) . ' skipped: '
+                . implode('; ', array_map(static fn ($x) => '#' . $x['id'] . ' ' . $x['reason'], array_slice($r['skipped'], 0, 5))) . (count($r['skipped']) > 5 ? '; …' : '') : '');
+
+            return redirect()->to($back)->with($r['queued'] ? 'success' : 'warning', $msg);
+        } catch (Throwable $e) {
+            return redirect()->to($back)->with('error', $this->safe($e));
+        }
+    }
+
+    public function applyEdit(int $editId): RedirectResponse
+    {
+        return $this->editAct($editId, fn () => $this->s->liveEdits()->apply($editId, $this->actor()), 'Applied: the website now shows the edited course text.');
+    }
+
+    public function undoEdit(int $editId): RedirectResponse
+    {
+        return $this->editAct($editId, fn () => $this->s->liveEdits()->undo($editId, $this->actor()), 'Undone: the previous course text is back on the website.');
+    }
+
+    public function discardEdit(int $editId): RedirectResponse
+    {
+        return $this->editAct($editId, fn () => $this->s->liveEdits()->discard($editId, $this->actor()), 'Discarded. The website text was not changed.');
+    }
+
+    private function instruction(): string
+    {
+        $preset = (string) $this->request->getPost('preset');
+        $text   = trim((string) $this->request->getPost('instruction'));
+        $base   = LiveEditService::PRESETS[$preset] ?? '';
+
+        return trim($base . ($base !== '' && $text !== '' ? ' Also: ' : '') . $text);
+    }
+
+    private function editAct(int $editId, callable $fn, string $ok): RedirectResponse
+    {
+        $e = $this->s->liveEdits()->find($editId) ?? throw PageNotFoundException::forPageNotFound();
+
+        return $this->act((int) $e['generation_id'], $fn, $ok);
     }
 
     private function act(int $id, callable $fn, string $ok): RedirectResponse

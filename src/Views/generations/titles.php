@@ -1,6 +1,7 @@
 <?php
 /** @var list<array> $rows @var array $counts @var string $status @var list<array> $areas @var array $areaNames @var list<int> $durations
- *  @var array $sources @var array $genLabels @var int $room @var int $perDay @var bool $enabled @var bool $asIs @var array $old @var array $skipped @var string $base @var callable $can */
+ *  @var array $sources @var array $genLabels @var int $room @var int $perDay @var bool $enabled @var bool $asIs @var array $old
+ *  @var string $sort @var string $q @var array $sorts @var int $pageNo @var array $skipped @var string $base @var callable $can */
 $o   = static fn ($k, $d = '') => $old[$k] ?? $d;
 $lbl = ['waiting' => ['Waiting', 'default'], 'starting' => ['Starting', 'primary'], 'queued' => ['Started', 'info'], 'skipped' => ['Not added', 'warning'], 'duplicate' => ['Already in the list', 'default'], 'removed' => ['Removed', 'default']];
 ?>
@@ -41,19 +42,65 @@ $lbl = ['waiting' => ['Waiting', 'default'], 'starting' => ['Starting', 'primary
     <?php endif ?>
 </div>
 <div class="col-md-7">
+    <?php $keep = array_filter(['status' => $status, 'sort' => $sort, 'q' => $q]); $back = '?' . http_build_query($keep + ($pageNo > 1 ? ['page' => $pageNo] : [])); ?>
     <ul class="list-inline">
-        <li><a href="<?= site_url($base) ?>" class="<?= $status === '' ? 'label label-primary' : '' ?>">All (<?= array_sum($counts) ?>)</a></li>
+        <li><a href="<?= site_url($base) . '?' . http_build_query(array_filter(['sort' => $sort, 'q' => $q])) ?>" class="<?= $status === '' ? 'label label-primary' : '' ?>">All (<?= array_sum($counts) ?>)</a></li>
         <?php foreach (['waiting', 'queued', 'skipped', 'duplicate', 'removed'] as $k): if (empty($counts[$k])) { continue; } ?>
-            <li><a href="<?= site_url($base) . '?status=' . $k ?>" class="<?= $status === $k ? 'label label-primary' : '' ?>"><?= esc($lbl[$k][0]) ?> (<?= $counts[$k] ?>)</a></li>
+            <li><a href="<?= site_url($base) . '?' . http_build_query(array_filter(['status' => $k, 'sort' => $sort, 'q' => $q])) ?>" class="<?= $status === $k ? 'label label-primary' : '' ?>"><?= esc($lbl[$k][0]) ?> (<?= $counts[$k] ?>)</a></li>
         <?php endforeach ?>
     </ul>
+    <form class="form-inline" method="get" action="<?= site_url($base) ?>" style="margin-bottom:8px">
+        <?php if ($status !== ''): ?><input type="hidden" name="status" value="<?= esc($status, 'attr') ?>"><?php endif ?>
+        <input type="text" name="q" class="form-control input-sm" placeholder="Title contains" value="<?= esc($q, 'attr') ?>">
+        <select name="sort" class="form-control input-sm"><?php foreach ($sorts as $k => $l): ?><option value="<?= esc($k, 'attr') ?>" <?= $sort === $k ? 'selected' : '' ?>><?= esc($l) ?></option><?php endforeach ?></select>
+        <button class="btn btn-default btn-sm">Show</button>
+    </form>
+    <?php if ($status === 'duplicate' && ! empty($counts['duplicate'])): ?>
+    <form method="post" action="<?= site_url($base . '/bulk') ?>" style="margin-bottom:8px" onsubmit="return confirm('Clear all <?= (int) $counts['duplicate'] ?> duplicates? They move to Removed; the originals stay.')">
+        <?= csrf_field() ?><input type="hidden" name="action" value="clear_duplicates"><input type="hidden" name="back" value="?status=removed">
+        <button class="btn btn-warning btn-sm">Clear all duplicates (<?= number_format($counts['duplicate']) ?>)</button>
+        <span class="small text-muted">They are only records of a title sent twice; the original of each stays on the list.</span>
+    </form>
+    <?php endif ?>
+    <form id="tl-bulk" method="post" action="<?= site_url($base . '/bulk') ?>" class="form-inline well well-sm" style="margin-bottom:8px">
+        <?= csrf_field() ?>
+        <input type="hidden" name="back" value="<?= esc($back, 'attr') ?>">
+        <strong>Ticked titles:</strong>
+        <select name="action" class="form-control input-sm no-select2">
+            <option value="retry">Check again (after a fix elsewhere)</option>
+            <option value="duration5">Set to 5 days and check again</option>
+            <option value="duration10">Set to 10 days and check again</option>
+            <option value="area">Move to the area below and check again</option>
+            <option value="remove">Remove from the list</option>
+        </select>
+        <select name="area_id" class="form-control input-sm"><option value="">(area, for “Move”)</option>
+            <?php foreach ($areas as $a): ?><option value="<?= $a['area_id'] ?>"><?= esc($a['area']) ?></option><?php endforeach ?>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="return document.querySelectorAll('.tl-pick:checked').length ? true : (alert('Tick at least one title.'), false)">Apply</button>
+    </form>
     <table class="table table-condensed table-bordered small">
-        <thead><tr><th>Title</th><th>Area</th><th>Days</th><th>From</th><th>Status</th><th>Added (UTC)</th><th></th></tr></thead>
+        <thead><tr><th><input type="checkbox" onclick="document.querySelectorAll('.tl-pick:not(:disabled)').forEach(c => c.checked = this.checked)" title="Tick all on this page"></th>
+            <th>Title</th><th>Area</th><th>Days</th><th>From</th><th>Status</th><th>Added (UTC)</th><th></th></tr></thead>
         <tbody>
-        <?php if (! $rows): ?><tr><td colspan="7"><em>No titles yet.</em></td></tr><?php endif ?>
-        <?php foreach ($rows as $r): [$l, $c] = $lbl[$r['status']] ?? [$r['status'], 'default']; ?>
+        <?php if (! $rows): ?><tr><td colspan="8"><em><?= $q !== '' ? 'No titles match.' : 'No titles yet.' ?></em></td></tr><?php endif ?>
+        <?php foreach ($rows as $r): [$l, $c] = $lbl[$r['status']] ?? [$r['status'], 'default']; $fixable = in_array($r['status'], ['waiting', 'skipped', 'duplicate', 'removed'], true); ?>
             <tr>
-                <td><?= esc($r['title']) ?><?= $r['note'] ? '<br><span class="text-muted">' . esc(mb_substr($r['note'], 0, 120)) . '</span>' : '' ?></td>
+                <td><input type="checkbox" class="tl-pick" name="ids[]" value="<?= (int) $r['id'] ?>" form="tl-bulk" <?= $fixable ? '' : 'disabled' ?>></td>
+                <td><?= esc($r['title']) ?><?= $r['note'] ? '<br><span class="text-muted">' . esc(mb_substr($r['note'], 0, 120)) . '</span>' : '' ?>
+                    <?php if ($fixable): ?>
+                    <details style="margin-top:4px"><summary class="text-primary" style="cursor:pointer">Fix<?= $r['status'] === 'waiting' ? ' / edit' : '' ?></summary>
+                        <form method="post" action="<?= site_url($base . '/' . $r['id'] . '/fix') ?>" style="margin-top:4px">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="back" value="<?= esc($back, 'attr') ?>">
+                            <textarea name="title" class="form-control input-sm" rows="2" maxlength="300"><?= esc(preg_replace('/\s*Training Course$/u', '', $r['title'])) ?></textarea>
+                            <span class="text-muted">At most 150 characters with “Training Course”, which is added.</span>
+                            <div class="form-inline" style="margin-top:4px">
+                                <select name="duration" class="form-control input-sm no-select2"><?php foreach ($durations as $d): ?><option value="<?= $d ?>" <?= (int) $r['duration'] === $d ? 'selected' : '' ?>><?= $d ?> days</option><?php endforeach ?></select>
+                                <button class="btn btn-primary btn-xs">Save and check</button>
+                            </div>
+                        </form>
+                    </details>
+                    <?php endif ?></td>
                 <td><?= esc($areaNames[$r['area_id']] ?? '#' . $r['area_id']) ?></td>
                 <td><?= (int) $r['duration'] ?></td>
                 <td><?= esc($sources[$r['source']] ?? $r['source']) ?></td>
@@ -71,6 +118,6 @@ $lbl = ['waiting' => ['Waiting', 'default'], 'starting' => ['Starting', 'primary
         <?php endforeach ?>
         </tbody>
     </table>
-    <?= view('Datacrest\\Automation\\Views\\_pager', ['total' => $total, 'page' => $pageNo, 'per' => 50, 'params' => ['status' => $status]]) ?>
+    <?= view('Datacrest\\Automation\\Views\\_pager', ['total' => $total, 'page' => $pageNo, 'per' => 50, 'params' => $keep]) ?>
 </div>
 </div></div>

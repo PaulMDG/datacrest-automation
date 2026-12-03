@@ -191,6 +191,104 @@ final class TitleList
         return ['queued' => $queued, 'skipped' => $skipped, 'waiting' => $this->count('waiting')];
     }
 
+    public const FIXABLE = ['waiting', 'skipped', 'duplicate', 'removed'];
+
+    /**
+     * Correct one title (wording, duration, area) and check it again. A title that now passes waits to be started; one that still
+     * fails keeps "Not added" with the new reason. $full = false runs only the quick checks (the full ones run when it starts).
+     *
+     * @return array{status: string, reason: ?string}
+     */
+    public function fix(int $id, ?string $title, ?int $duration, ?int $areaId, Actor $actor, bool $full = true): array
+    {
+        $this->gate->assert(GenerationService::MODULE, $actor->userId, 'auto_course.generate');
+        $row = $this->db->table('course_title_requests')->where(['id' => $id, 'brand_code' => $this->brandCode])->get()->getRowArray()
+            ?? throw new InvalidArgumentException("Title #{$id} not found.");
+        if (! in_array($row['status'], self::FIXABLE, true)) {
+            throw new InvalidArgumentException('This title has already been started; open its course instead.');
+        }
+        $title    = $title !== null && trim($title) !== '' ? self::cleanTitle($title) : self::cleanTitle((string) $row['title']);
+        $duration = $duration ?: (int) $row['duration'];
+        $areaId   = $areaId ?: (int) $row['area_id'];
+        $norm     = mb_substr(TitleText::normalise($title), 0, 255);
+        $reason   = null;
+        $orig     = null;
+        if ($title === '' || mb_strlen($title) > 150) {
+            $reason = $title === '' ? 'not a title' : 'title longer than 150 characters (' . mb_strlen($title) . ')';
+        } elseif (($orig = $this->original($norm, $id)) !== null) {
+            $reason = 'already in the title list (#' . $orig . ')';
+        } elseif ($full) {
+            $chk = $this->generations->checkDirect(['title' => $title, 'area_id' => $areaId, 'duration' => $duration, 'audience' => '', 'instructions' => (string) $row['note']], false);
+            if (! $chk['ok']) {
+                $reason = implode('; ', $chk['problems']);
+            }
+        }
+        $status = $reason === null ? 'waiting' : ($orig !== null ? 'duplicate' : 'skipped');
+        $this->db->table('course_title_requests')->where('id', $id)->update(['title' => mb_substr($title !== '' ? $title : (string) $row['title'], 0, 255),
+            'norm_title' => $norm, 'duration' => $duration, 'area_id' => $areaId, 'status' => $status,
+            'reason' => $reason === null ? null : mb_substr($reason, 0, 500), 'updated_at' => $this->clock->sql()]);
+        if ($title !== $row['title'] || $duration !== (int) $row['duration'] || $areaId !== (int) $row['area_id'] || $status !== $row['status']) {
+            $this->audit->log($actor, 'generation.title_list_fixed', 'title_list', $id, ['title' => $row['title'], 'status' => $row['status']],
+                ['title' => $title, 'duration' => $duration, 'area_id' => $areaId, 'status' => $status]);
+        }
+
+        return ['status' => $status, 'reason' => $reason];
+    }
+
+    /**
+     * Bulk correction of ticked titles: check again, remove, set duration or area (then check again).
+     *
+     * @param list<int> $ids
+     * @return array{waiting: int, not_added: int, removed: int, ignored: int}
+     */
+    public function bulk(array $ids, string $action, ?int $areaId, Actor $actor): array
+    {
+        $this->gate->assert(GenerationService::MODULE, $actor->userId, 'auto_course.generate');
+        $ids = array_slice(array_values(array_unique(array_map('intval', $ids))), 0, self::MAX_LINES);
+        if ($ids === []) {
+            throw new InvalidArgumentException('Tick at least one title.');
+        }
+        if (! in_array($action, ['retry', 'remove', 'duration5', 'duration10', 'area'], true)) {
+            throw new InvalidArgumentException('Choose what to do with the ticked titles.');
+        }
+        if ($action === 'area' && ! $areaId) {
+            throw new InvalidArgumentException('Choose the training area to move the ticked titles to.');
+        }
+        $out      = ['waiting' => 0, 'not_added' => 0, 'removed' => 0, 'ignored' => 0];
+        $deadline = microtime(true) + $this->checkBudget;
+        foreach ($ids as $id) {
+            if ($action === 'remove') {
+                $this->db->table('course_title_requests')->where(['id' => $id, 'brand_code' => $this->brandCode])->whereIn('status', ['waiting', 'skipped', 'duplicate'])
+                    ->update(['status' => 'removed', 'reason' => 'removed by staff', 'updated_at' => $this->clock->sql()]);
+                $this->db->affectedRows() === 1 ? $out['removed']++ : $out['ignored']++;
+
+                continue;
+            }
+            try {
+                $r = $this->fix($id, null, match ($action) { 'duration5' => 5, 'duration10' => 10, default => null }, $action === 'area' ? $areaId : null,
+                    $actor, microtime(true) < $deadline);
+                $r['status'] === 'waiting' ? $out['waiting']++ : $out['not_added']++;
+            } catch (InvalidArgumentException) {
+                $out['ignored']++;
+            }
+        }
+        $this->audit->log($actor, 'generation.title_list_bulk', 'title_list', null, null, ['action' => $action, 'count' => count($ids)] + $out);
+
+        return $out;
+    }
+
+    /** "Already in the list" rows are records only: clearing them moves them to "Removed". @return int rows cleared */
+    public function clearDuplicates(Actor $actor): int
+    {
+        $this->gate->assert(GenerationService::MODULE, $actor->userId, 'auto_course.generate');
+        $this->db->table('course_title_requests')->where(['brand_code' => $this->brandCode, 'status' => 'duplicate'])
+            ->update(['status' => 'removed', 'reason' => 'duplicate cleared by staff', 'updated_at' => $this->clock->sql()]);
+        $n = $this->db->affectedRows();
+        $this->audit->log($actor, 'generation.title_list_duplicates_cleared', 'title_list', null, null, ['count' => $n]);
+
+        return $n;
+    }
+
     public function remove(int $id, Actor $actor): void
     {
         $this->db->table('course_title_requests')->where(['id' => $id, 'brand_code' => $this->brandCode, 'status' => 'waiting'])
@@ -208,7 +306,9 @@ final class TitleList
     }
 
     /** @return list<array> newest first, with the generated course's status; a duplicate also carries its original ("orig") */
-    public function rows(string $status = '', int $limit = 50, int $offset = 0): array
+    public const SORTS = ['' => 'Newest first', 'oldest' => 'Oldest first', 'title' => 'Title A–Z', 'title_desc' => 'Title Z–A', 'status' => 'Status', 'reason' => 'Reason'];
+
+    public function rows(string $status = '', int $limit = 50, int $offset = 0, string $sort = '', string $q = ''): array
     {
         $b = $this->db->table('course_title_requests t')
             ->select('t.*, g.status AS gen_status, g.course_id')
@@ -217,7 +317,14 @@ final class TitleList
         if ($status !== '') {
             $b->where('t.status', $status);
         }
-        $rows = $b->orderBy('t.id', 'DESC')->limit($limit, $offset)->get()->getResultArray();
+        if (($q = trim($q)) !== '') {
+            $b->like('t.title', mb_substr($q, 0, 100));
+        }
+        [$col, $dir] = match ($sort) {
+            'oldest' => ['t.id', 'ASC'], 'title' => ['t.title', 'ASC'], 'title_desc' => ['t.title', 'DESC'], 'status' => ['t.status', 'ASC'], 'reason' => ['t.reason', 'ASC'],
+            default => ['t.id', 'DESC'],
+        };
+        $rows = $b->orderBy($col, $dir)->orderBy('t.id', 'DESC')->limit($limit, $offset)->get()->getResultArray();
 
         // The original of each duplicate: the earliest row with the same title that was accepted.
         $norms = array_values(array_unique(array_column(array_filter($rows, static fn ($r) => $r['status'] === 'duplicate'), 'norm_title')));
@@ -236,6 +343,16 @@ final class TitleList
         }
 
         return $rows;
+    }
+
+    public function countFor(string $status, string $q): int
+    {
+        $b = $this->db->table('course_title_requests')->where('brand_code', $this->brandCode);
+        if ($status !== '') {
+            $b->where('status', $status);
+        }
+
+        return $b->like('title', mb_substr(trim($q), 0, 100))->countAllResults();
     }
 
     /** @return array<string, int> */
@@ -259,11 +376,11 @@ final class TitleList
      * The row this title would repeat: still waiting or starting, or started and its course not rejected or failed (those may be
      * asked for again). Null when the title is new.
      */
-    private function original(string $norm): ?int
+    private function original(string $norm, int $exceptId = 0): ?int
     {
         $row = $this->db->table('course_title_requests t')->select('t.id')
             ->join('course_generations g', 'g.id = t.generation_id', 'left')
-            ->where(['t.brand_code' => $this->brandCode, 't.norm_title' => $norm])
+            ->where(['t.brand_code' => $this->brandCode, 't.norm_title' => $norm, 't.id <>' => $exceptId])
             ->groupStart()
                 ->whereIn('t.status', ['waiting', 'starting'])
                 ->orGroupStart()->where('t.status', 'queued')->groupStart()->where('g.id IS NULL')->orWhereNotIn('g.status', ['rejected', 'failed'])->groupEnd()->groupEnd()
